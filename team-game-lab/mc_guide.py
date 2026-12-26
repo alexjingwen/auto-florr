@@ -122,3 +122,20 @@ def knowledge_titles():
         except OSError:
             continue
     return out
+
+
+MC_AUTO_INSTRUCTION = "根据画面自主选择游戏目标，持续评估进展并更新任务。"
+
+
+def view_instruction(instruction, kind, provider):
+    """保留当前任务，并说明画面来源。仅 Ollama 的示意图提示需要 JSON。"""
+    if kind == "voxel":
+        return "这是机器人第一人称体素简图，缺少实体和界面。 " + instruction
+    if kind == "offscreen":
+        return "这是机器人的第一人称游戏画面。 " + instruction
+    if kind == "schematic":
+        task = "这是机器人周围的状态示意图，上方代表前进方向，黄色代表机器人，蓝色代表水域。 " + instruction
+        if provider == "ollama":
+            task += " 只输出合法动作 JSON，把要按的键放进 keys_33ms。"
+        return task
+    return instruction

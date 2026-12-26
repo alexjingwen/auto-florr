@@ -1,0 +1,686 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1224" viewBox="0 0 1200 1224" role="img" aria-labelledby="fig-title fig-desc" stroke-linejoin="round" stroke-linecap="round">
+<title id="fig-title">Minecraft 通关规划、官方资料查询与双模型控制架构</title>
+<desc id="fig-desc">千问 Qwen3.8-Flash-Next 把击败末影龙拆成采集木材、制作工具、准备补给、探索下界、寻找要塞和进入末地等阶段。当前子目标是砍树并凑齐三块橡木原木。Lumine 2 自主根据画面寻找树木、砍树和拾取，Mineflayer 执行并回传状态。背包从一块增到三块，全程使用同一子目标。达标或受阻后再交给千问。千问在规划时可检索官方攻略，区分当前版本的更新说明和最新正式版。</desc>
+<style>
+text {font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+.panel,.math {font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.latin {font-family:Georgia,"Times New Roman",serif}
+.mono {font-family:Menlo,Consolas,monospace}
+</style>
+<defs>
+<marker id="inkArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 L2 5Z" fill="#354F65"/></marker>
+<marker id="tealArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 L2 5Z" fill="#00796B"/></marker>
+<marker id="softArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 L2 5Z" fill="#71879A"/></marker>
+<marker id="blueArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 L2 5Z" fill="#225BA0"/></marker>
+
+<marker id="planArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 L2 5Z" fill="#975218"/></marker>
+<marker id="actionArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 L2 5Z" fill="#674B9C"/></marker>
+<g id="hills">
+<rect x="0" y="0" width="160" height="90" rx="0" fill="#CBE6F6" stroke="none" stroke-width="1.4"/>
+<path d="M0 47 V35 H16 V30 H26 V22 H54 V28 H71 V36 H83 V30 H116 V21 H145 V30 H160 V50Z" stroke="none" stroke-width="0" fill="#92B5C1" />
+<path d="M0 46 V41 H32 V34 H50 V40 H81 V33 H93 V27 H107 V39 H160 V55Z" stroke="none" stroke-width="0" fill="#548E71" />
+<rect x="0" y="46" width="160" height="44" rx="0" fill="#A6CE80" stroke="none" stroke-width="1.4"/>
+<path d="M0 51 H160 V56 H0Z M0 73 H160 V85 H0Z" stroke="none" stroke-width="0" fill="#92C174" />
+<path d="M0 53 H54 L30 66 H0Z M78 48 H87 L106 65 H82Z M122 48 H135 L160 60 V83Z" stroke="none" stroke-width="0" fill="#76B371" />
+<path d="M0 73 H40 L66 60 H80 L65 73 H102 L124 90 H0Z" stroke="none" stroke-width="0" fill="#84B768" />
+<path d="M118 60 H160 V90 H83 L67 82Z" stroke="none" stroke-width="0" fill="#70B6DF" />
+<path d="M149 68 H160 V73 H111 L116 70Z M86 78 H134 V81 H79Z" stroke="none" stroke-width="0" fill="#B2DFEF" />
+<path d="M99 9 H132 V5 H149 V13 H137 V16 H99Z M13 15 H44 V10 H61 V18 H28 V20 H13Z" stroke="none" stroke-width="0" fill="#F6FCFF" />
+</g>
+<g id="tree">
+<path d="M-12 0 L14 0 L35 5 H3Z" stroke="none" stroke-width="0" fill="#4B935F" />
+<rect x="-6" y="-44" width="12" height="44" rx="0" fill="#86583F" stroke="none" stroke-width="1.4"/>
+<rect x="2" y="-44" width="5" height="44" rx="0" fill="#603D32" stroke="none" stroke-width="1.4"/>
+<rect x="-4" y="-32" width="2" height="17" rx="0" fill="#AD7A4A" stroke="none" stroke-width="1.4"/>
+<rect x="-2" y="-12" width="2" height="10" rx="0" fill="#764428" stroke="none" stroke-width="1.4"/>
+<path d="M-25 -26 V-44 H-18 V-56 H-9 V-65 H12 V-57 H21 V-44 H26 V-26Z" stroke="none" stroke-width="0" fill="#327953" />
+<path d="M-25 -31 V-44 H-18 V-56 H-9 V-65 H9 V-57 H16 V-44 H8 V-34 H-3 V-30Z" stroke="none" stroke-width="0" fill="#59A755" />
+<path d="M-18 -49 V-56 H-9 V-65 H7 V-60 H1 V-57 H-6 V-50Z M-24 -37 V-44 H-14 V-40 H-10 V-37Z" stroke="none" stroke-width="0" fill="#87C15C" />
+<path d="M-13 -48 H-8 V-44 H-13Z M-7 -41 H-1 V-37 H-7Z M12 -31 H19 V-36 H12Z" stroke="none" stroke-width="0" fill="#42894D" />
+</g>
+<clipPath id="viewport"><rect width="160" height="90"/></clipPath>
+<g id="frame0" clip-path="url(#viewport)">
+<use xlink:href="#hills" transform="translate(0 0) scale(1)"/>
+<use xlink:href="#tree" transform="translate(126 51) scale(0.57)"/>
+<use xlink:href="#tree" transform="translate(20 59) scale(0.79)"/>
+<use xlink:href="#tree" transform="translate(60 61) scale(0.88)"/>
+<path d="M74 45 H86 M80 39 V51" stroke="#fff" stroke-width="2" fill="none" />
+</g>
+<g id="frame1" clip-path="url(#viewport)">
+<use xlink:href="#hills" transform="translate(0 0) scale(1)"/>
+<use xlink:href="#tree" transform="translate(118 51) scale(0.57)"/>
+<use xlink:href="#tree" transform="translate(12 59) scale(0.79)"/>
+<use xlink:href="#tree" transform="translate(69 68) scale(1.04)"/>
+<path d="M74 45 H86 M80 39 V51" stroke="#fff" stroke-width="2" fill="none" />
+</g>
+<g id="frame2" clip-path="url(#viewport)">
+<use xlink:href="#hills" transform="translate(0 0) scale(1)"/>
+<use xlink:href="#tree" transform="translate(110 51) scale(0.57)"/>
+<use xlink:href="#tree" transform="translate(4 59) scale(0.79)"/>
+<use xlink:href="#tree" transform="translate(78 75) scale(1.2)"/>
+<path d="M74 45 H86 M80 39 V51" stroke="#fff" stroke-width="2" fill="none" />
+</g>
+
+<g id="world">
+<polygon points="134,455 238,507 138,557 34,505" fill="#E6EEF0" stroke="none" stroke-width="0"/>
+<polygon points="42,477 138,525 138,548 42,500" fill="#9D6E48" stroke="#9D6E48" stroke-width="0.65"/>
+<polygon points="234,477 138,525 138,548 234,500" fill="#6B4C40" stroke="#6B4C40" stroke-width="0.65"/>
+<polygon points="138,429 234,477 138,525 42,477" fill="#87634B" stroke="#87634B" stroke-width="0.65"/>
+<polygon points="44.08,494.04 47.76,495.88 47.76,492.88 44.08,491.04" fill="#B88759" stroke="none" stroke-width="0"/>
+<polygon points="231.92,494.04 228.24,495.88 228.24,492.88 231.92,491.04" fill="#593C34" stroke="none" stroke-width="0"/>
+<polygon points="47.6,499.8 51.28,501.64 51.28,498.64 47.6,496.8" fill="#815839" stroke="none" stroke-width="0"/>
+<polygon points="228.4,499.8 224.72,501.64 224.72,498.64 228.4,496.8" fill="#795344" stroke="none" stroke-width="0"/>
+<polygon points="51.12,488.56 54.8,490.4 54.8,487.4 51.12,485.56" fill="#B3804E" stroke="none" stroke-width="0"/>
+<polygon points="224.88,488.56 221.2,490.4 221.2,487.4 224.88,485.56" fill="#825949" stroke="none" stroke-width="0"/>
+<polygon points="60.08,495.04 63.76,496.88 63.76,493.88 60.08,492.04" fill="#B88759" stroke="none" stroke-width="0"/>
+<polygon points="215.92,495.04 212.24,496.88 212.24,493.88 215.92,492.04" fill="#593C34" stroke="none" stroke-width="0"/>
+<polygon points="63.6,500.8 67.28,502.64 67.28,499.64 63.6,497.8" fill="#815839" stroke="none" stroke-width="0"/>
+<polygon points="212.4,500.8 208.72,502.64 208.72,499.64 212.4,497.8" fill="#795344" stroke="none" stroke-width="0"/>
+<polygon points="67.12,506.56 70.8,508.4 70.8,505.4 67.12,503.56" fill="#B3804E" stroke="none" stroke-width="0"/>
+<polygon points="208.88,506.56 205.2,508.4 205.2,505.4 208.88,503.56" fill="#825949" stroke="none" stroke-width="0"/>
+<polygon points="76.08,513.04 79.76,514.88 79.76,511.88 76.08,510.04" fill="#B88759" stroke="none" stroke-width="0"/>
+<polygon points="199.92,513.04 196.24,514.88 196.24,511.88 199.92,510.04" fill="#593C34" stroke="none" stroke-width="0"/>
+<polygon points="79.6,501.8 83.28,503.64 83.28,500.64 79.6,498.8" fill="#815839" stroke="none" stroke-width="0"/>
+<polygon points="196.4,501.8 192.72,503.64 192.72,500.64 196.4,498.8" fill="#795344" stroke="none" stroke-width="0"/>
+<polygon points="83.12,507.56 86.8,509.4 86.8,506.4 83.12,504.56" fill="#B3804E" stroke="none" stroke-width="0"/>
+<polygon points="192.88,507.56 189.2,509.4 189.2,506.4 192.88,504.56" fill="#825949" stroke="none" stroke-width="0"/>
+<polygon points="92.08,514.04 95.76,515.88 95.76,512.88 92.08,511.04" fill="#B88759" stroke="none" stroke-width="0"/>
+<polygon points="183.92,514.04 180.24,515.88 180.24,512.88 183.92,511.04" fill="#593C34" stroke="none" stroke-width="0"/>
+<polygon points="95.6,519.8 99.28,521.64 99.28,518.64 95.6,516.8" fill="#815839" stroke="none" stroke-width="0"/>
+<polygon points="180.4,519.8 176.72,521.64 176.72,518.64 180.4,516.8" fill="#795344" stroke="none" stroke-width="0"/>
+<polygon points="99.12,525.56 102.8,527.4 102.8,524.4 99.12,522.56" fill="#B3804E" stroke="none" stroke-width="0"/>
+<polygon points="176.88,525.56 173.2,527.4 173.2,524.4 176.88,522.56" fill="#825949" stroke="none" stroke-width="0"/>
+<polygon points="108.08,515.04 111.76,516.88 111.76,513.88 108.08,512.04" fill="#B88759" stroke="none" stroke-width="0"/>
+<polygon points="167.92,515.04 164.24,516.88 164.24,513.88 167.92,512.04" fill="#593C34" stroke="none" stroke-width="0"/>
+<polygon points="111.6,520.8 115.28,522.64 115.28,519.64 111.6,517.8" fill="#815839" stroke="none" stroke-width="0"/>
+<polygon points="164.4,520.8 160.72,522.64 160.72,519.64 164.4,517.8" fill="#795344" stroke="none" stroke-width="0"/>
+<polygon points="115.12,526.56 118.8,528.4 118.8,525.4 115.12,523.56" fill="#B3804E" stroke="none" stroke-width="0"/>
+<polygon points="160.88,526.56 157.2,528.4 157.2,525.4 160.88,523.56" fill="#825949" stroke="none" stroke-width="0"/>
+<polygon points="124.08,533.04 127.76,534.88 127.76,531.88 124.08,530.04" fill="#B88759" stroke="none" stroke-width="0"/>
+<polygon points="151.92,533.04 148.24,534.88 148.24,531.88 151.92,530.04" fill="#593C34" stroke="none" stroke-width="0"/>
+<polygon points="127.6,538.8 131.28,540.64 131.28,537.64 127.6,535.8" fill="#815839" stroke="none" stroke-width="0"/>
+<polygon points="148.4,538.8 144.72,540.64 144.72,537.64 148.4,535.8" fill="#795344" stroke="none" stroke-width="0"/>
+<polygon points="131.12,527.56 134.8,529.4 134.8,526.4 131.12,524.56" fill="#B3804E" stroke="none" stroke-width="0"/>
+<polygon points="144.88,527.56 141.2,529.4 141.2,526.4 144.88,524.56" fill="#825949" stroke="none" stroke-width="0"/>
+<polygon points="122,433 138,441 138,447 122,439" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="154,433 138,441 138,447 154,439" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="138,425 154,433 138,441 122,433" fill="#A7CE70" stroke="#A7CE70" stroke-width="0.65"/>
+<polygon points="106,441 122,449 122,455 106,447" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="138,441 122,449 122,455 138,447" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="122,433 138,441 122,449 106,441" fill="#93C269" stroke="#93C269" stroke-width="0.65"/>
+<polygon points="90,449 106,457 106,463 90,455" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="122,449 106,457 106,463 122,455" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="106,441 122,449 106,457 90,449" fill="#A3CA65" stroke="#A3CA65" stroke-width="0.65"/>
+<polygon points="74,457 90,465 90,471 74,463" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="106,457 90,465 90,471 106,463" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="90,449 106,457 90,465 74,457" fill="#8DBC60" stroke="#8DBC60" stroke-width="0.65"/>
+<polygon points="58,465 74,473 74,479 58,471" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="90,465 74,473 74,479 90,471" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="74,457 90,465 74,473 58,465" fill="#A7CE70" stroke="#A7CE70" stroke-width="0.65"/>
+<polygon points="42,473 58,481 58,487 42,479" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="74,473 58,481 58,487 74,479" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="58,465 74,473 58,481 42,473" fill="#93C269" stroke="#93C269" stroke-width="0.65"/>
+<polygon points="138,441 154,449 154,455 138,447" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="170,441 154,449 154,455 170,447" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="154,433 170,441 154,449 138,441" fill="#A3CA65" stroke="#A3CA65" stroke-width="0.65"/>
+<polygon points="122,449 138,457 138,463 122,455" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="154,449 138,457 138,463 154,455" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="138,441 154,449 138,457 122,449" fill="#8DBC60" stroke="#8DBC60" stroke-width="0.65"/>
+<polygon points="106,457 122,465 122,471 106,463" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="138,457 122,465 122,471 138,463" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="122,449 138,457 122,465 106,457" fill="#A7CE70" stroke="#A7CE70" stroke-width="0.65"/>
+<polygon points="90,465 106,473 106,479 90,471" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="122,465 106,473 106,479 122,471" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="106,457 122,465 106,473 90,465" fill="#93C269" stroke="#93C269" stroke-width="0.65"/>
+<polygon points="74,473 90,481 90,487 74,479" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="106,473 90,481 90,487 106,479" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="90,465 106,473 90,481 74,473" fill="#A3CA65" stroke="#A3CA65" stroke-width="0.65"/>
+<polygon points="58,481 74,489 74,495 58,487" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="90,481 74,489 74,495 90,487" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="74,473 90,481 74,489 58,481" fill="#8DBC60" stroke="#8DBC60" stroke-width="0.65"/>
+<polygon points="154,449 170,457 170,463 154,455" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="186,449 170,457 170,463 186,455" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="170,441 186,449 170,457 154,449" fill="#A3CA65" stroke="#A3CA65" stroke-width="0.65"/>
+<polygon points="138,457 154,465 154,471 138,463" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="170,457 154,465 154,471 170,463" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="154,449 170,457 154,465 138,457" fill="#8DBC60" stroke="#8DBC60" stroke-width="0.65"/>
+<polygon points="122,465 138,473 138,479 122,471" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="154,465 138,473 138,479 154,471" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="138,457 154,465 138,473 122,465" fill="#A7CE70" stroke="#A7CE70" stroke-width="0.65"/>
+<polygon points="106,473 122,481 122,487 106,479" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="138,473 122,481 122,487 138,479" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="122,465 138,473 122,481 106,473" fill="#93C269" stroke="#93C269" stroke-width="0.65"/>
+<polygon points="90,481 106,489 106,495 90,487" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="122,481 106,489 106,495 122,487" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="106,473 122,481 106,489 90,481" fill="#A3CA65" stroke="#A3CA65" stroke-width="0.65"/>
+<polygon points="74,489 90,497 90,503 74,495" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="106,489 90,497 90,503 106,495" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="90,481 106,489 90,497 74,489" fill="#8DBC60" stroke="#8DBC60" stroke-width="0.65"/>
+<polygon points="170,459 186,467 186,471 170,463" fill="#4FAEC1" stroke="#4FAEC1" stroke-width="0.65"/>
+<polygon points="202,459 186,467 186,471 202,463" fill="#2E889F" stroke="#2E889F" stroke-width="0.65"/>
+<polygon points="186,451 202,459 186,467 170,459" fill="#6DC9D5" stroke="#6DC9D5" stroke-width="0.65"/>
+<path d="M184.6 455.79999999999995 L190.6 458.79999999999995" stroke="#BBF3ED" stroke-width="1.15" fill="none"/>
+<polygon points="154,465 170,473 170,479 154,471" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="186,465 170,473 170,479 186,471" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="170,457 186,465 170,473 154,465" fill="#93C269" stroke="#93C269" stroke-width="0.65"/>
+<polygon points="138,473 154,481 154,487 138,479" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="170,473 154,481 154,487 170,479" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="154,465 170,473 154,481 138,473" fill="#A3CA65" stroke="#A3CA65" stroke-width="0.65"/>
+<polygon points="122,481 138,489 138,495 122,487" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="154,481 138,489 138,495 154,487" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="138,473 154,481 138,489 122,481" fill="#8DBC60" stroke="#8DBC60" stroke-width="0.65"/>
+<polygon points="106,489 122,497 122,503 106,495" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="138,489 122,497 122,503 138,495" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="122,481 138,489 122,497 106,489" fill="#A7CE70" stroke="#A7CE70" stroke-width="0.65"/>
+<polygon points="90,497 106,505 106,511 90,503" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="122,497 106,505 106,511 122,503" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="106,489 122,497 106,505 90,497" fill="#93C269" stroke="#93C269" stroke-width="0.65"/>
+<polygon points="186,467 202,475 202,479 186,471" fill="#4FAEC1" stroke="#4FAEC1" stroke-width="0.65"/>
+<polygon points="218,467 202,475 202,479 218,471" fill="#2E889F" stroke="#2E889F" stroke-width="0.65"/>
+<polygon points="202,459 218,467 202,475 186,467" fill="#72C2D5" stroke="#72C2D5" stroke-width="0.65"/>
+<path d="M200.60000000000002 463.79999999999995 L206.60000000000002 466.79999999999995" stroke="#BBF3ED" stroke-width="1.15" fill="none"/>
+<polygon points="170,475 186,483 186,487 170,479" fill="#4FAEC1" stroke="#4FAEC1" stroke-width="0.65"/>
+<polygon points="202,475 186,483 186,487 202,479" fill="#2E889F" stroke="#2E889F" stroke-width="0.65"/>
+<polygon points="186,467 202,475 186,483 170,475" fill="#6DC9D5" stroke="#6DC9D5" stroke-width="0.65"/>
+<path d="M184.6 471.79999999999995 L190.6 474.79999999999995" stroke="#BBF3ED" stroke-width="1.15" fill="none"/>
+<polygon points="154,483 170,491 170,495 154,487" fill="#4FAEC1" stroke="#4FAEC1" stroke-width="0.65"/>
+<polygon points="186,483 170,491 170,495 186,487" fill="#2E889F" stroke="#2E889F" stroke-width="0.65"/>
+<polygon points="170,475 186,483 170,491 154,483" fill="#60BDD6" stroke="#60BDD6" stroke-width="0.65"/>
+<path d="M168.6 479.79999999999995 L174.6 482.79999999999995" stroke="#BBF3ED" stroke-width="1.15" fill="none"/>
+<polygon points="138,491 154,499 154,503 138,495" fill="#4FAEC1" stroke="#4FAEC1" stroke-width="0.65"/>
+<polygon points="170,491 154,499 154,503 170,495" fill="#2E889F" stroke="#2E889F" stroke-width="0.65"/>
+<polygon points="154,483 170,491 154,499 138,491" fill="#72C2D5" stroke="#72C2D5" stroke-width="0.65"/>
+<path d="M152.6 487.79999999999995 L158.6 490.79999999999995" stroke="#BBF3ED" stroke-width="1.15" fill="none"/>
+<polygon points="122,499 138,507 138,511 122,503" fill="#4FAEC1" stroke="#4FAEC1" stroke-width="0.65"/>
+<polygon points="154,499 138,507 138,511 154,503" fill="#2E889F" stroke="#2E889F" stroke-width="0.65"/>
+<polygon points="138,491 154,499 138,507 122,499" fill="#6DC9D5" stroke="#6DC9D5" stroke-width="0.65"/>
+<path d="M136.60000000000002 495.79999999999995 L142.60000000000002 498.79999999999995" stroke="#BBF3ED" stroke-width="1.15" fill="none"/>
+<polygon points="106,505 122,513 122,519 106,511" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="138,505 122,513 122,519 138,511" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="122,497 138,505 122,513 106,505" fill="#93C269" stroke="#93C269" stroke-width="0.65"/>
+<polygon points="202,473 218,481 218,487 202,479" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="234,473 218,481 218,487 234,479" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="218,465 234,473 218,481 202,473" fill="#A3CA65" stroke="#A3CA65" stroke-width="0.65"/>
+<polygon points="186,481 202,489 202,495 186,487" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="218,481 202,489 202,495 218,487" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="202,473 218,481 202,489 186,481" fill="#8DBC60" stroke="#8DBC60" stroke-width="0.65"/>
+<polygon points="170,489 186,497 186,503 170,495" fill="#659C4A" stroke="#659C4A" stroke-width="0.65"/>
+<polygon points="202,489 186,497 186,503 202,495" fill="#438357" stroke="#438357" stroke-width="0.65"/>
+<polygon points="186,481 202,489 186,497 170,489" fill="#A7CE70" stroke="#A7CE70" stroke-width="0.65"/>
+<polygon points="154,499 170,507 170,511 154,503" fill="#4FAEC1" stroke="#4FAEC1" stroke-width="0.65"/>
+<polygon points="186,499 170,507 170,511 186,503" fill="#2E889F" stroke="#2E889F" stroke-width="0.65"/>
+<polygon points="170,491 186,499 170,507 154,499" fill="#60BDD6" stroke="#60BDD6" stroke-width="0.65"/>
+<path d="M168.6 495.79999999999995 L174.6 498.79999999999995" stroke="#BBF3ED" stroke-width="1.15" fill="none"/>
+<polygon points="138,507 154,515 154,519 138,511" fill="#4FAEC1" stroke="#4FAEC1" stroke-width="0.65"/>
+<polygon points="170,507 154,515 154,519 170,511" fill="#2E889F" stroke="#2E889F" stroke-width="0.65"/>
+<polygon points="154,499 170,507 154,515 138,507" fill="#72C2D5" stroke="#72C2D5" stroke-width="0.65"/>
+<path d="M152.60000000000002 503.79999999999995 L158.60000000000002 506.79999999999995" stroke="#BBF3ED" stroke-width="1.15" fill="none"/>
+<polygon points="122,515 138,523 138,527 122,519" fill="#4FAEC1" stroke="#4FAEC1" stroke-width="0.65"/>
+<polygon points="154,515 138,523 138,527 154,519" fill="#2E889F" stroke="#2E889F" stroke-width="0.65"/>
+<polygon points="138,507 154,515 138,523 122,515" fill="#6DC9D5" stroke="#6DC9D5" stroke-width="0.65"/>
+<path d="M136.60000000000002 511.79999999999995 L142.60000000000002 514.8" stroke="#BBF3ED" stroke-width="1.15" fill="none"/>
+<polygon points="122,419 138,427 138,441 122,433" fill="#709F4A" stroke="#709F4A" stroke-width="0.65"/>
+<polygon points="154,419 138,427 138,441 154,433" fill="#4E8648" stroke="#4E8648" stroke-width="0.65"/>
+<polygon points="138,411 154,419 138,427 122,419" fill="#A1CB70" stroke="#A1CB70" stroke-width="0.65"/>
+<polygon points="138,428 154,436 154,449 138,441" fill="#709F4A" stroke="#709F4A" stroke-width="0.65"/>
+<polygon points="170,428 154,436 154,449 170,441" fill="#4E8648" stroke="#4E8648" stroke-width="0.65"/>
+<polygon points="154,420 170,428 154,436 138,428" fill="#A1CB70" stroke="#A1CB70" stroke-width="0.65"/>
+<polygon points="154,440 170,448 170,457 154,449" fill="#709F4A" stroke="#709F4A" stroke-width="0.65"/>
+<polygon points="186,440 170,448 170,457 186,449" fill="#4E8648" stroke="#4E8648" stroke-width="0.65"/>
+<polygon points="170,432 186,440 170,448 154,440" fill="#A1CB70" stroke="#A1CB70" stroke-width="0.65"/>
+<polygon points="106,427 122,435 122,449 106,441" fill="#709F4A" stroke="#709F4A" stroke-width="0.65"/>
+<polygon points="138,427 122,435 122,449 138,441" fill="#4E8648" stroke="#4E8648" stroke-width="0.65"/>
+<polygon points="122,419 138,427 122,435 106,427" fill="#A1CB70" stroke="#A1CB70" stroke-width="0.65"/>
+<polygon points="122,439 138,447 138,457 122,449" fill="#709F4A" stroke="#709F4A" stroke-width="0.65"/>
+<polygon points="154,439 138,447 138,457 154,449" fill="#4E8648" stroke="#4E8648" stroke-width="0.65"/>
+<polygon points="138,431 154,439 138,447 122,439" fill="#A1CB70" stroke="#A1CB70" stroke-width="0.65"/>
+<polygon points="90,440 106,448 106,457 90,449" fill="#709F4A" stroke="#709F4A" stroke-width="0.65"/>
+<polygon points="122,440 106,448 106,457 122,449" fill="#4E8648" stroke="#4E8648" stroke-width="0.65"/>
+<polygon points="106,432 122,440 106,448 90,440" fill="#A1CB70" stroke="#A1CB70" stroke-width="0.65"/>
+<polygon points="171.76,442.12 183.76,448.12 183.76,462.12 171.76,456.12" fill="#A0B6B5" stroke="#A0B6B5" stroke-width="0.65"/>
+<polygon points="194.16,442.92 183.76,448.12 183.76,462.12 194.16,456.92" fill="#6B8892" stroke="#6B8892" stroke-width="0.65"/>
+<polygon points="182.16,436.92 194.16,442.92 183.76,448.12 171.76,442.12" fill="#D5DDDA" stroke="#D5DDDA" stroke-width="0.65"/>
+<polygon points="161.04,453.48 173.04,459.48 173.04,467.48 161.04,461.48" fill="#A0B6B5" stroke="#A0B6B5" stroke-width="0.65"/>
+<polygon points="183.44,454.28 173.04,459.48 173.04,467.48 183.44,462.28" fill="#6B8892" stroke="#6B8892" stroke-width="0.65"/>
+<polygon points="171.44,448.28 183.44,454.28 173.04,459.48 161.04,453.48" fill="#D5DDDA" stroke="#D5DDDA" stroke-width="0.65"/>
+<polygon points="181.2,468.8 193.2,474.8 193.2,487.8 181.2,481.8" fill="#A0B6B5" stroke="#A0B6B5" stroke-width="0.65"/>
+<polygon points="203.6,469.6 193.2,474.8 193.2,487.8 203.6,482.6" fill="#6B8892" stroke="#6B8892" stroke-width="0.65"/>
+<polygon points="191.6,463.6 203.6,469.6 193.2,474.8 181.2,468.8" fill="#D5DDDA" stroke="#D5DDDA" stroke-width="0.65"/>
+<polygon points="174.64,480.28 186.64,486.28 186.64,494.28 174.64,488.28" fill="#A0B6B5" stroke="#A0B6B5" stroke-width="0.65"/>
+<polygon points="197.04,481.08 186.64,486.28 186.64,494.28 197.04,489.08" fill="#6B8892" stroke="#6B8892" stroke-width="0.65"/>
+<polygon points="185.04,475.08 197.04,481.08 186.64,486.28 174.64,480.28" fill="#D5DDDA" stroke="#D5DDDA" stroke-width="0.65"/>
+<polygon points="132.576,397.894 141.933,402.572 141.933,437.832 132.576,433.154" fill="#9B633C" stroke="#9B633C" stroke-width="0.65"/>
+<polygon points="150.464,398.306 141.933,402.572 141.933,437.832 150.464,433.566" fill="#714430" stroke="#714430" stroke-width="0.65"/>
+<polygon points="141.107,393.628 150.464,398.306 141.933,402.572 132.576,397.894" fill="#AB7341" stroke="#AB7341" stroke-width="0.65"/>
+<polygon points="113.312,392.08 141.52,406.184 141.52,420.804 113.312,406.7" fill="#478E51" stroke="#478E51" stroke-width="0.65"/>
+<polygon points="169.728,392.08 141.52,406.184 141.52,420.804 169.728,406.7" fill="#276C4D" stroke="#276C4D" stroke-width="0.65"/>
+<polygon points="141.52,377.976 169.728,392.08 141.52,406.184 113.312,392.08" fill="#79B15B" stroke="#79B15B" stroke-width="0.65"/>
+<polygon points="117.261,406.628 119.841,407.918 119.841,410.498 117.261,409.208" fill="#79B15B" stroke="none" stroke-width="0"/>
+<polygon points="129.391,406.406 131.971,407.696 131.971,410.276 129.391,408.986" fill="#79B15B" stroke="none" stroke-width="0"/>
+<polygon points="135.314,406.298 137.894,407.588 137.894,410.168 135.314,408.878" fill="#79B15B" stroke="none" stroke-width="0"/>
+<polygon points="118.403,381.76 141.52,393.318 141.52,405.358 118.403,393.8" fill="#5A9E52" stroke="#5A9E52" stroke-width="0.65"/>
+<polygon points="164.637,381.76 141.52,393.318 141.52,405.358 164.637,393.8" fill="#3F874C" stroke="#3F874C" stroke-width="0.65"/>
+<polygon points="141.52,370.202 164.637,381.76 141.52,393.318 118.403,381.76" fill="#91C459" stroke="#91C459" stroke-width="0.65"/>
+<polygon points="121.64,393.733 124.22,395.023 124.22,397.603 121.64,396.313" fill="#91C459" stroke="none" stroke-width="0"/>
+<polygon points="131.58,393.525 134.16,394.815 134.16,397.395 131.58,396.105" fill="#91C459" stroke="none" stroke-width="0"/>
+<polygon points="136.434,393.424 139.014,394.714 139.014,397.294 136.434,396.004" fill="#91C459" stroke="none" stroke-width="0"/>
+<polygon points="127.21,372.3 141.52,379.455 141.52,389.775 127.21,382.62" fill="#72B85B" stroke="#72B85B" stroke-width="0.65"/>
+<polygon points="155.83,372.3 141.52,379.455 141.52,389.775 155.83,382.62" fill="#488B46" stroke="#488B46" stroke-width="0.65"/>
+<polygon points="141.52,365.145 155.83,372.3 141.52,379.455 127.21,372.3" fill="#A9D967" stroke="#A9D967" stroke-width="0.65"/>
+<polygon points="129.213,382.177 131.793,383.467 131.793,386.047 129.213,384.757" fill="#A9D967" stroke="none" stroke-width="0"/>
+<polygon points="135.367,380.816 137.947,382.106 137.947,384.686 135.367,383.396" fill="#A9D967" stroke="none" stroke-width="0"/>
+<polygon points="138.372,380.151 140.952,381.441 140.952,384.021 138.372,382.731" fill="#A9D967" stroke="none" stroke-width="0"/>
+<polygon points="99.4,423.538 110.824,429.25 110.824,472.3 99.4,466.588" fill="#9B633C" stroke="#9B633C" stroke-width="0.65"/>
+<polygon points="121.24,424.042 110.824,429.25 110.824,472.3 121.24,467.092" fill="#714430" stroke="#714430" stroke-width="0.65"/>
+<polygon points="109.816,418.33 121.24,424.042 110.824,429.25 99.4,423.538" fill="#AB7341" stroke="#AB7341" stroke-width="0.65"/>
+<polygon points="75.88,416.44 110.32,433.66 110.32,451.51 75.88,434.29" fill="#478E51" stroke="#478E51" stroke-width="0.65"/>
+<polygon points="144.76,416.44 110.32,433.66 110.32,451.51 144.76,434.29" fill="#276C4D" stroke="#276C4D" stroke-width="0.65"/>
+<polygon points="110.32,399.22 144.76,416.44 110.32,433.66 75.88,416.44" fill="#79B15B" stroke="#79B15B" stroke-width="0.65"/>
+<polygon points="80.7016,434.202 83.8516,435.777 83.8516,438.927 80.7016,437.352" fill="#79B15B" stroke="none" stroke-width="0"/>
+<polygon points="95.5108,433.931 98.6608,435.506 98.6608,438.656 95.5108,437.081" fill="#79B15B" stroke="none" stroke-width="0"/>
+<polygon points="102.743,433.799 105.893,435.374 105.893,438.524 102.743,436.949" fill="#79B15B" stroke="none" stroke-width="0"/>
+<polygon points="82.096,403.84 110.32,417.952 110.32,432.652 82.096,418.54" fill="#5A9E52" stroke="#5A9E52" stroke-width="0.65"/>
+<polygon points="138.544,403.84 110.32,417.952 110.32,432.652 138.544,418.54" fill="#3F874C" stroke="#3F874C" stroke-width="0.65"/>
+<polygon points="110.32,389.728 138.544,403.84 110.32,417.952 82.096,403.84" fill="#91C459" stroke="#91C459" stroke-width="0.65"/>
+<polygon points="86.0474,418.458 89.1974,420.033 89.1974,423.183 86.0474,421.608" fill="#91C459" stroke="none" stroke-width="0"/>
+<polygon points="98.1837,418.205 101.334,419.78 101.334,422.93 98.1837,421.355" fill="#91C459" stroke="none" stroke-width="0"/>
+<polygon points="104.111,418.081 107.261,419.656 107.261,422.806 104.111,421.231" fill="#91C459" stroke="none" stroke-width="0"/>
+<polygon points="92.848,392.29 110.32,401.026 110.32,413.626 92.848,404.89" fill="#72B85B" stroke="#72B85B" stroke-width="0.65"/>
+<polygon points="127.792,392.29 110.32,401.026 110.32,413.626 127.792,404.89" fill="#488B46" stroke="#488B46" stroke-width="0.65"/>
+<polygon points="110.32,383.554 127.792,392.29 110.32,401.026 92.848,392.29" fill="#A9D967" stroke="#A9D967" stroke-width="0.65"/>
+<polygon points="95.2941,404.349 98.4441,405.924 98.4441,409.074 95.2941,407.499" fill="#A9D967" stroke="none" stroke-width="0"/>
+<polygon points="102.807,402.688 105.957,404.263 105.957,407.413 102.807,405.838" fill="#A9D967" stroke="none" stroke-width="0"/>
+<polygon points="106.476,401.876 109.626,403.451 109.626,406.601 106.476,405.026" fill="#A9D967" stroke="none" stroke-width="0"/>
+<polygon points="144.88,439.448 153.584,443.8 153.584,476.6 144.88,472.248" fill="#9B633C" stroke="#9B633C" stroke-width="0.65"/>
+<polygon points="161.52,439.832 153.584,443.8 153.584,476.6 161.52,472.632" fill="#714430" stroke="#714430" stroke-width="0.65"/>
+<polygon points="152.816,435.48 161.52,439.832 153.584,443.8 144.88,439.448" fill="#AB7341" stroke="#AB7341" stroke-width="0.65"/>
+<polygon points="126.96,434.04 153.2,447.16 153.2,460.76 126.96,447.64" fill="#478E51" stroke="#478E51" stroke-width="0.65"/>
+<polygon points="179.44,434.04 153.2,447.16 153.2,460.76 179.44,447.64" fill="#276C4D" stroke="#276C4D" stroke-width="0.65"/>
+<polygon points="153.2,420.92 179.44,434.04 153.2,447.16 126.96,434.04" fill="#79B15B" stroke="#79B15B" stroke-width="0.65"/>
+<polygon points="130.634,447.573 133.034,448.773 133.034,451.173 130.634,449.973" fill="#79B15B" stroke="none" stroke-width="0"/>
+<polygon points="141.917,447.366 144.317,448.566 144.317,450.966 141.917,449.766" fill="#79B15B" stroke="none" stroke-width="0"/>
+<polygon points="147.427,447.266 149.827,448.466 149.827,450.866 147.427,449.666" fill="#79B15B" stroke="none" stroke-width="0"/>
+<polygon points="131.696,424.44 153.2,435.192 153.2,446.392 131.696,435.64" fill="#5A9E52" stroke="#5A9E52" stroke-width="0.65"/>
+<polygon points="174.704,424.44 153.2,435.192 153.2,446.392 174.704,435.64" fill="#3F874C" stroke="#3F874C" stroke-width="0.65"/>
+<polygon points="153.2,413.688 174.704,424.44 153.2,435.192 131.696,424.44" fill="#91C459" stroke="#91C459" stroke-width="0.65"/>
+<polygon points="134.707,435.577 137.107,436.777 137.107,439.177 134.707,437.977" fill="#91C459" stroke="none" stroke-width="0"/>
+<polygon points="143.953,435.385 146.353,436.585 146.353,438.985 143.953,437.785" fill="#91C459" stroke="none" stroke-width="0"/>
+<polygon points="148.469,435.291 150.869,436.491 150.869,438.891 148.469,437.691" fill="#91C459" stroke="none" stroke-width="0"/>
+<polygon points="139.888,415.64 153.2,422.296 153.2,431.896 139.888,425.24" fill="#72B85B" stroke="#72B85B" stroke-width="0.65"/>
+<polygon points="166.512,415.64 153.2,422.296 153.2,431.896 166.512,425.24" fill="#488B46" stroke="#488B46" stroke-width="0.65"/>
+<polygon points="153.2,408.984 166.512,415.64 153.2,422.296 139.888,415.64" fill="#A9D967" stroke="#A9D967" stroke-width="0.65"/>
+<polygon points="141.752,424.828 144.152,426.028 144.152,428.428 141.752,427.228" fill="#A9D967" stroke="none" stroke-width="0"/>
+<polygon points="147.476,423.562 149.876,424.762 149.876,427.162 147.476,425.962" fill="#A9D967" stroke="none" stroke-width="0"/>
+<polygon points="150.271,422.944 152.671,424.144 152.671,426.544 150.271,425.344" fill="#A9D967" stroke="none" stroke-width="0"/>
+<path d="M86.0 480.6 l-3 -7 m3 7 l2 -8" stroke="#4E8A52" stroke-width="1.45" fill="none" />
+<rect x="86" y="471" width="4.9" height="4.7" rx="0.5" fill="#F2A64D" stroke="none" stroke-width="1.4"/>
+<path d="M117.36000000000001 489.56 l-3 -7 m3 7 l2 -8" stroke="#4E8A52" stroke-width="1.45" fill="none" />
+<rect x="117" y="480" width="4.9" height="4.7" rx="0.5" fill="#F2A64D" stroke="none" stroke-width="1.4"/>
+<path d="M123.28 503.4 l-3 -7 m3 7 l2 -8" stroke="#4E8A52" stroke-width="1.45" fill="none" />
+<path d="M69.2 467.4 l-3 -7 m3 7 l2 -8" stroke="#4E8A52" stroke-width="1.45" fill="none" />
+<rect x="69" y="457" width="4.9" height="4.7" rx="0.5" fill="#F2A64D" stroke="none" stroke-width="1.4"/>
+<path d="M120.4 478.6 l-3 -7 m3 7 l2 -8" stroke="#4E8A52" stroke-width="1.45" fill="none" />
+<rect x="120" y="469" width="4.9" height="4.7" rx="0.5" fill="#F2A64D" stroke="none" stroke-width="1.4"/>
+<path d="M106.80000000000001 498.2 l-3 -7 m3 7 l2 -8" stroke="#4E8A52" stroke-width="1.45" fill="none" />
+<rect x="107" y="488" width="4.9" height="4.7" rx="0.5" fill="#F2A64D" stroke="none" stroke-width="1.4"/>
+
+</g>
+<g id="visual-features">
+<path d="M695 460 L754 468" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 460 L754 487" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 460 L754 506" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 474 L754 468" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 474 L754 487" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 474 L754 506" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 488 L754 468" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 488 L754 487" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 488 L754 506" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 502 L754 468" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 502 L754 487" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 502 L754 506" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 516 L754 468" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 516 L754 487" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M695 516 L754 506" stroke="#C7BCDF" stroke-width="1.18" fill="none"/>
+<path d="M758 468 L794 470" stroke="#A899CA" stroke-width="1.5" fill="none"/>
+<path d="M758 468 L794 488" stroke="#A899CA" stroke-width="1.5" fill="none"/>
+<path d="M758 468 L794 506" stroke="#A899CA" stroke-width="1.5" fill="none"/>
+<path d="M758 487 L794 470" stroke="#A899CA" stroke-width="1.5" fill="none"/>
+<path d="M758 487 L794 488" stroke="#A899CA" stroke-width="1.5" fill="none"/>
+<path d="M758 487 L794 506" stroke="#A899CA" stroke-width="1.5" fill="none"/>
+<path d="M758 506 L794 470" stroke="#A899CA" stroke-width="1.5" fill="none"/>
+<path d="M758 506 L794 488" stroke="#A899CA" stroke-width="1.5" fill="none"/>
+<path d="M758 506 L794 506" stroke="#A899CA" stroke-width="1.5" fill="none"/>
+<rect x="654" y="465.0" width="7" height="8.5" rx="1.3" fill="#BDD7F4" stroke="none" stroke-width="1.4"/>
+<rect x="654" y="475.0" width="7" height="8.5" rx="1.3" fill="#BDD7F4" stroke="none" stroke-width="1.4"/>
+<rect x="654" y="485.0" width="7" height="8.5" rx="1.3" fill="#BDD7F4" stroke="none" stroke-width="1.4"/>
+<rect x="654" y="495.0" width="7" height="8.5" rx="1.3" fill="#4784C3" stroke="none" stroke-width="1.4"/>
+<rect x="654" y="505.0" width="7" height="8.5" rx="1.3" fill="#78ABDE" stroke="none" stroke-width="1.4"/>
+<rect x="662" y="462.4" width="7" height="8.5" rx="1.3" fill="#BDD7F4" stroke="none" stroke-width="1.4"/>
+<rect x="662" y="472.4" width="7" height="8.5" rx="1.3" fill="#BED49F" stroke="none" stroke-width="1.4"/>
+<rect x="662" y="482.4" width="7" height="8.5" rx="1.3" fill="#6FA46E" stroke="none" stroke-width="1.4"/>
+<rect x="662" y="492.4" width="7" height="8.5" rx="1.3" fill="#78ABDE" stroke="none" stroke-width="1.4"/>
+<rect x="662" y="502.4" width="7" height="8.5" rx="1.3" fill="#4784C3" stroke="none" stroke-width="1.4"/>
+<rect x="670" y="459.8" width="7" height="8.5" rx="1.3" fill="#78ABDE" stroke="none" stroke-width="1.4"/>
+<rect x="670" y="469.8" width="7" height="8.5" rx="1.3" fill="#6FA46E" stroke="none" stroke-width="1.4"/>
+<rect x="670" y="479.8" width="7" height="8.5" rx="1.3" fill="#548657" stroke="none" stroke-width="1.4"/>
+<rect x="670" y="489.8" width="7" height="8.5" rx="1.3" fill="#6FA46E" stroke="none" stroke-width="1.4"/>
+<rect x="670" y="499.8" width="7" height="8.5" rx="1.3" fill="#BED49F" stroke="none" stroke-width="1.4"/>
+<rect x="678" y="457.2" width="7" height="8.5" rx="1.3" fill="#78ABDE" stroke="none" stroke-width="1.4"/>
+<rect x="678" y="467.2" width="7" height="8.5" rx="1.3" fill="#548657" stroke="none" stroke-width="1.4"/>
+<rect x="678" y="477.2" width="7" height="8.5" rx="1.3" fill="#548657" stroke="none" stroke-width="1.4"/>
+<rect x="678" y="487.2" width="7" height="8.5" rx="1.3" fill="#BED49F" stroke="none" stroke-width="1.4"/>
+<rect x="678" y="497.2" width="7" height="8.5" rx="1.3" fill="#BED49F" stroke="none" stroke-width="1.4"/>
+<rect x="686" y="454.6" width="7" height="8.5" rx="1.3" fill="#BDD7F4" stroke="none" stroke-width="1.4"/>
+<rect x="686" y="464.6" width="7" height="8.5" rx="1.3" fill="#78ABDE" stroke="none" stroke-width="1.4"/>
+<rect x="686" y="474.6" width="7" height="8.5" rx="1.3" fill="#BDD7F4" stroke="none" stroke-width="1.4"/>
+<rect x="686" y="484.6" width="7" height="8.5" rx="1.3" fill="#BED49F" stroke="none" stroke-width="1.4"/>
+<rect x="686" y="494.6" width="7" height="8.5" rx="1.3" fill="#6FA46E" stroke="none" stroke-width="1.4"/>
+<circle cx="696" cy="460" r="4" fill="#AA92D0" stroke="white" stroke-width="1"/>
+<circle cx="696" cy="474" r="4" fill="#AA92D0" stroke="white" stroke-width="1"/>
+<circle cx="696" cy="488" r="4" fill="#AA92D0" stroke="white" stroke-width="1"/>
+<circle cx="696" cy="502" r="4" fill="#AA92D0" stroke="white" stroke-width="1"/>
+<circle cx="696" cy="516" r="4" fill="#AA92D0" stroke="white" stroke-width="1"/>
+<g transform="translate(712 448)">
+<path d="M0 0 L23 9 V77 L0 68Z" stroke="#8066B2" stroke-width="1.3" fill="#E8E0F7" />
+</g>
+<g transform="translate(721 451)">
+<path d="M0 0 L23 9 V77 L0 68Z" stroke="#8066B2" stroke-width="1.3" fill="#CABBE9" />
+</g>
+<g transform="translate(730 454)">
+<path d="M0 0 L23 9 V77 L0 68Z" stroke="#8066B2" stroke-width="1.3" fill="#A694CF" />
+<path d="M5 10 l13 5" stroke="#EFEBF9" stroke-width="2" fill="none" />
+<path d="M5 22 l13 5" stroke="#EFEBF9" stroke-width="2" fill="none" />
+<path d="M5 34 l13 5" stroke="#EFEBF9" stroke-width="2" fill="none" />
+<path d="M5 46 l13 5" stroke="#EFEBF9" stroke-width="2" fill="none" />
+<path d="M5 58 l13 5" stroke="#EFEBF9" stroke-width="2" fill="none" />
+</g>
+<circle cx="758" cy="468" r="5.5" fill="#8462B9" stroke="#FBF9FF" stroke-width="1.6"/>
+<circle cx="758" cy="487" r="5.5" fill="#8462B9" stroke="#FBF9FF" stroke-width="1.6"/>
+<circle cx="758" cy="506" r="5.5" fill="#8462B9" stroke="#FBF9FF" stroke-width="1.6"/>
+<rect x="788" y="464" width="21" height="12" rx="2.5" fill="#674B9C" stroke="none" stroke-width="1.4"/>
+<rect x="788" y="482" width="21" height="12" rx="2.5" fill="#9B82CC" stroke="none" stroke-width="1.4"/>
+<rect x="788" y="500" width="21" height="12" rx="2.5" fill="#674B9C" stroke="none" stroke-width="1.4"/>
+</g>
+
+<g id="oak">
+<polygon points="0,-32 34,-15 34,22 0,39 -34,22 -34,-15" fill="#805032" stroke="#704126" stroke-width="1.2"/>
+<polygon points="0,39 -34,22 -34,-15 0,2" fill="#AA7040" stroke="none" stroke-width="0"/>
+<polygon points="0,1.8 -4,-0.2 -4,15.8 0,17.8" fill="#80502C" stroke="none" stroke-width="0"/>
+<polygon points="0,34.8 -4,32.8 -4,24.8 0,26.8" fill="#80502C" stroke="none" stroke-width="0"/>
+<polygon points="-4.15,8.725 -8.15,6.725 -8.15,30.725 -4.15,32.725" fill="#BF8B55" stroke="none" stroke-width="0"/>
+<polygon points="-8.3,1.65 -12.3,-0.35 -12.3,13.65 -8.3,15.65" fill="#945C33" stroke="none" stroke-width="0"/>
+<polygon points="-8.3,30.65 -12.3,28.65 -12.3,20.65 -8.3,22.65" fill="#945C33" stroke="none" stroke-width="0"/>
+<polygon points="-12.45,-4.425 -16.45,-6.425 -16.45,14.575 -12.45,16.575" fill="#87522E" stroke="none" stroke-width="0"/>
+<polygon points="-16.6,5.5 -20.6,3.5 -20.6,17.5 -16.6,19.5" fill="#80502C" stroke="none" stroke-width="0"/>
+<polygon points="-16.6,26.5 -20.6,24.5 -20.6,16.5 -16.6,18.5" fill="#80502C" stroke="none" stroke-width="0"/>
+<polygon points="-20.75,-7.575 -24.75,-9.575 -24.75,20.425 -20.75,22.425" fill="#BF8B55" stroke="none" stroke-width="0"/>
+<polygon points="-24.9,-10.65 -28.9,-12.65 -28.9,-3.65 -24.9,-1.65" fill="#945C33" stroke="none" stroke-width="0"/>
+<polygon points="-24.9,22.35 -28.9,20.35 -28.9,12.35 -24.9,14.35" fill="#945C33" stroke="none" stroke-width="0"/>
+<polygon points="-29.05,-8.725 -33.05,-10.725 -33.05,10.275 -29.05,12.275" fill="#87522E" stroke="none" stroke-width="0"/>
+<polygon points="0,1.8 4,-0.2 4,15.8 0,17.8" fill="#704228" stroke="none" stroke-width="0"/>
+<polygon points="0,34.8 4,32.8 4,24.8 0,26.8" fill="#704228" stroke="none" stroke-width="0"/>
+<polygon points="4.15,8.725 8.15,6.725 8.15,30.725 4.15,32.725" fill="#603B28" stroke="none" stroke-width="0"/>
+<polygon points="8.3,1.65 12.3,-0.35 12.3,13.65 8.3,15.65" fill="#865831" stroke="none" stroke-width="0"/>
+<polygon points="8.3,30.65 12.3,28.65 12.3,20.65 8.3,22.65" fill="#865831" stroke="none" stroke-width="0"/>
+<polygon points="12.45,-4.425 16.45,-6.425 16.45,14.575 12.45,16.575" fill="#9B693D" stroke="none" stroke-width="0"/>
+<polygon points="16.6,5.5 20.6,3.5 20.6,17.5 16.6,19.5" fill="#704228" stroke="none" stroke-width="0"/>
+<polygon points="16.6,26.5 20.6,24.5 20.6,16.5 16.6,18.5" fill="#704228" stroke="none" stroke-width="0"/>
+<polygon points="20.75,-7.575 24.75,-9.575 24.75,20.425 20.75,22.425" fill="#603B28" stroke="none" stroke-width="0"/>
+<polygon points="24.9,-10.65 28.9,-12.65 28.9,-3.65 24.9,-1.65" fill="#865831" stroke="none" stroke-width="0"/>
+<polygon points="24.9,22.35 28.9,20.35 28.9,12.35 24.9,14.35" fill="#865831" stroke="none" stroke-width="0"/>
+<polygon points="29.05,-8.725 33.05,-10.725 33.05,10.275 29.05,12.275" fill="#9B693D" stroke="none" stroke-width="0"/>
+<polygon points="0,-32 34,-15 0,2 -34,-15" fill="#7C4A29" stroke="none" stroke-width="0"/>
+<polygon points="0,-30 30,-15 0,0 -30,-15" fill="#E7B16A" stroke="none" stroke-width="0"/>
+<polygon points="0,-27 24,-15 0,-3 -24,-15" fill="#B17B41" stroke="none" stroke-width="0"/>
+<polygon points="0,-25.5 21,-15 0,-4.5 -21,-15" fill="#F4CA85" stroke="none" stroke-width="0"/>
+<polygon points="0,-22.5 15,-15 0,-7.5 -15,-15" fill="#B77D3D" stroke="none" stroke-width="0"/>
+<polygon points="0,-21 12,-15 0,-9 -12,-15" fill="#E9B765" stroke="none" stroke-width="0"/>
+<polygon points="0,-18 6,-15 0,-12 -6,-15" fill="#B5753A" stroke="none" stroke-width="0"/>
+</g>
+<g id="checklist">
+<rect x="-17" y="-19" width="34" height="40" rx="4" fill="#FFFEFC" stroke="#975218" stroke-width="2.2"/>
+<rect x="-8" y="-22" width="16" height="7" rx="2" fill="#FFDA94" stroke="#975218" stroke-width="1.9"/>
+<path d="M-11 -6 l3 3 l5 -6 M2 -6 h9" stroke="#975218" stroke-width="2" fill="none" />
+<path d="M-11 5 l3 3 l5 -6 M2 5 h9" stroke="#975218" stroke-width="2" fill="none" />
+<path d="M-10 14 H10" stroke="#975218" stroke-width="1.8" fill="none" />
+</g>
+<g id="branch">
+<path d="M-25 0 H-11 V-13 H10 M-11 0 V13 H9" stroke="#975218" stroke-width="2.2" fill="none" />
+<path d="M-11 0 H17" stroke="#975218" stroke-width="2.2" fill="none" />
+<circle cx="-25" cy="0" r="4.25" fill="#FFFDF1" stroke="#975218" stroke-width="1.7"/>
+<circle cx="11" cy="13" r="4.25" fill="#FFE3AD" stroke="#975218" stroke-width="1.7"/>
+<circle cx="11" cy="-13" r="4.25" fill="#FFE3AD" stroke="#975218" stroke-width="1.7"/>
+<circle cx="18" cy="0" r="4.25" fill="#C57925" stroke="#975218" stroke-width="1.7"/>
+</g>
+<g id="tick">
+<circle cx="0" cy="0" r="13" fill="#E3F5EF" stroke="#00796B" stroke-width="2.2"/>
+<path d="M-6 0 l4 4 l8 -9" stroke="#00796B" stroke-width="2.7" fill="none" />
+</g>
+<g id="control">
+<path d="M-31 -8 H27 M18 -17 L28 -8 L18 1 M31 10 H-27 M-18 1 L-28 10 L-18 19" stroke="#00796B" stroke-width="3" fill="none" />
+</g>
+<g id="pick">
+<path d="M-31 24 L15 -22 L23 -14 L-24 33Z" stroke="#67452E" stroke-width="1.9" fill="#A57036" />
+<path d="M-25 25 L14 -14" stroke="#E9B574" stroke-width="2.7" fill="none" />
+<path d="M-21 -29 L-3 -29 L14 -23 L25 -10 L31 9 L29 23 L21 10 L11 -5 L3 -13 L-9 -20 L-26 -23Z" stroke="#384F60" stroke-width="2" fill="#9BAEB9" />
+<path d="M-21 -26 H-4 L11 -21 L23 -8 L28 7" stroke="#D6E3E9" stroke-width="3" fill="none" />
+<path d="M17 -18 L20 -21 L24 -17 L21 -14Z" stroke="#734324" stroke-width="2" fill="#D29948" />
+</g>
+<g id="shield">
+<path d="M0 -35 L29 -24 V-3 Q27 21 0 35 Q-27 21 -29 -3 V-24Z" stroke="#42637D" stroke-width="2.4" fill="#C1D3DE" />
+<path d="M0 -27 L22 -19 V-4 Q20 15 0 26 Q-20 15 -22 -4 V-19Z" stroke="#3B6791" stroke-width="1.3" fill="#5689B8" />
+<path d="M0 -27 L22 -19 V-4 Q20 15 0 26Z" stroke="none" stroke-width="0" fill="#396C99" />
+<path d="M-6 -13 H6 V-5 H14 V6 H6 V14 H-6 V6 H-14 V-5 H-6Z" stroke="none" stroke-width="0" fill="#F7FBFF" />
+</g>
+<g id="flame">
+<path d="M-5 -36 C15 -28 18 -16 16 -5 Q23 -8 25 -16 Q42 22 8 33 C-16 40 -40 18 -24 -9 Q-24 -2 -17 -1 Q-1 -12 -5 -36Z" stroke="#AE492B" stroke-width="2.2" fill="#E6713D" />
+<path d="M1 -17 Q16 -8 12 5 L18 1 Q24 24 4 30 Q-17 32 -17 7 C-8 15 1 -4 1 -17Z" stroke="none" stroke-width="0" fill="#FFB84D" />
+<path d="M4 2 Q21 25 2 30 Q-13 26 -5 14 L-2 16Z" stroke="none" stroke-width="0" fill="#FFF0A3" />
+</g>
+<g id="eye-stone">
+<circle cx="0" cy="0" r="30" fill="#99C972" stroke="#34654F" stroke-width="2.1"/>
+<circle cx="0" cy="0" r="22" fill="#339784" stroke="#275B54" stroke-width="2.2"/>
+<path d="M0 -17 Q15 0 0 18 Q-15 0 0 -17Z" stroke="#193E47" stroke-width="2" fill="#153F46" />
+<path d="M-21 -12 Q-14 -24 -1 -24" stroke="#D6ED97" stroke-width="4" fill="none" />
+<circle cx="-10" cy="-10" r="4.7" fill="#F1FFEB" stroke="none" stroke-width="1.5"/>
+<path d="M12 15 Q20 8 19 0" stroke="#71CCC0" stroke-width="3" fill="none" />
+</g>
+<g id="sword">
+<path d="M-17 4 L10 -23 L32 -31 L28 -11 L-4 18Z" stroke="#4D427C" stroke-width="2" fill="#A291D8" />
+<path d="M29 -28 L-10 11 L-15 5 L11 -21Z" stroke="none" stroke-width="0" fill="#E6E1FB" />
+<path d="M-13 7 L-29 23 L-22 30 L-5 13Z" stroke="#4B4775" stroke-width="2" fill="#70689A" />
+<path d="M-25 1 L-17 -6 L5 16 L0 24 L-9 14 L-13 14 L-16 10 L-16 8Z" stroke="#925626" stroke-width="2" fill="#F2B753" />
+<circle cx="-26" cy="27" r="5" fill="#F5C46A" stroke="#925626" stroke-width="1.8"/>
+</g>
+<g id="flag">
+<path d="M-30 31 L-14 7 L-2 16 L10 8 L32 31Z" stroke="#5A7992" stroke-width="1.9" fill="#AFCBDA" />
+<path d="M-14 7 L-2 16 L10 8 L21 20 L10 15 L-1 24 L-16 16 L-22 21Z" stroke="none" stroke-width="0" fill="#F0F6FC" />
+<path d="M-14 7 V-31" stroke="#354F65" stroke-width="3.1" fill="none" />
+<path d="M-13 -29 L14 -29 L6 -19 L14 -10 H-13Z" stroke="#975218" stroke-width="1.9" fill="#FFBF59" />
+</g>
+</defs>
+<rect x="0" y="0" width="1200" height="1224" rx="0" fill="white" stroke="none" stroke-width="1.4"/>
+<g id="campaign">
+<text x="31" y="45" font-size="29" font-weight="600" fill="#172F44" text-anchor="start" class="panel">(a)</text>
+<text x="84" y="45" font-size="26" font-weight="600" fill="#172F44" text-anchor="start" data-width="224">千问制定通关计划</text>
+<path d="M318 36 L1168 36" stroke="#A6BDC9" stroke-width="1.15" fill="none"/>
+<rect x="808" y="16" width="375" height="48" rx="0" fill="white" stroke="none" stroke-width="1.4"/>
+<text x="1166" y="43" font-size="19" font-weight="400" fill="#506477" text-anchor="end">示例路线，可按库存和环境调整</text>
+<rect x="30" y="69" width="166" height="143" rx="9" fill="#FFF7E7" stroke="#D9AB6B" stroke-width="1.4"/>
+<use xlink:href="#oak" transform="translate(113 110) scale(0.87)"/>
+<text x="113" y="168" font-size="22" font-weight="600" fill="#975218" text-anchor="middle" data-width="174">采集木材</text>
+<text x="113" y="197" font-size="18.7" font-weight="400" fill="#975218" text-anchor="middle" data-width="175">凑齐 3 块原木</text>
+<path d="M202 111 H249" stroke="#71879A" stroke-width="2.1" fill="none" marker-end="url(#softArrow)"/>
+<use xlink:href="#pick" transform="translate(304 110) scale(0.87)"/>
+<text x="304" y="168" font-size="22" font-weight="600" fill="#172F44" text-anchor="middle" data-width="174">制作工具</text>
+<text x="304" y="197" font-size="18.7" font-weight="400" fill="#354F65" text-anchor="middle" data-width="175">做出石镐</text>
+<path d="M359 111 H441" stroke="#71879A" stroke-width="2.1" fill="none" marker-end="url(#softArrow)"/>
+<use xlink:href="#shield" transform="translate(496 110) scale(0.87)"/>
+<text x="496" y="168" font-size="22" font-weight="600" fill="#172F44" text-anchor="middle" data-width="174">准备补给</text>
+<text x="496" y="197" font-size="18.7" font-weight="400" fill="#354F65" text-anchor="middle" data-width="175">备好食物与护甲</text>
+<path d="M551 111 H634" stroke="#71879A" stroke-width="2.1" fill="none" marker-end="url(#softArrow)"/>
+<use xlink:href="#flame" transform="translate(689 110) scale(0.87)"/>
+<text x="689" y="168" font-size="22" font-weight="600" fill="#172F44" text-anchor="middle" data-width="174">探索下界</text>
+<text x="689" y="197" font-size="18.7" font-weight="400" fill="#354F65" text-anchor="middle" data-width="175">取得烈焰棒</text>
+<path d="M744 111 H833" stroke="#71879A" stroke-width="2.1" fill="none" marker-end="url(#softArrow)"/>
+<use xlink:href="#eye-stone" transform="translate(888 110) scale(0.87)"/>
+<text x="888" y="168" font-size="22" font-weight="600" fill="#172F44" text-anchor="middle" data-width="174">寻找要塞</text>
+<text x="888" y="197" font-size="18.7" font-weight="400" fill="#354F65" text-anchor="middle" data-width="175">用末影之眼定位</text>
+<path d="M943 111 H1029" stroke="#71879A" stroke-width="2.1" fill="none" marker-end="url(#softArrow)"/>
+<use xlink:href="#sword" transform="translate(1084 110) scale(0.87)"/>
+<text x="1084" y="168" font-size="22" font-weight="600" fill="#172F44" text-anchor="middle" data-width="174">进入末地</text>
+<text x="1084" y="197" font-size="18.7" font-weight="400" fill="#354F65" text-anchor="middle" data-width="175">击败末影龙</text>
+</g>
+<g id="architecture" transform="translate(0 210)">
+<text x="31" y="45" font-size="29" font-weight="600" fill="#172F44" text-anchor="start" class="panel">(b)</text>
+<text x="84" y="45" font-size="26" font-weight="600" fill="#172F44" text-anchor="start" data-width="277">从通关目标到游戏动作</text>
+<path d="M371 36 L1168 36" stroke="#A6BDC9" stroke-width="1.15" fill="none"/>
+<rect x="833" y="15" width="350" height="50" rx="0" fill="white" stroke="none" stroke-width="1.4"/>
+<rect x="850" y="24" width="37" height="23" rx="4" fill="#EAF6F3" stroke="#508E87" stroke-width="1.7"/>
+<text x="898" y="43" font-size="18.5" font-weight="600" fill="#354F65" text-anchor="start">动作执行</text>
+<rect x="1018" y="24" width="37" height="23" rx="4" stroke="#BF7730" stroke-width="1.9" stroke-dasharray="7 5" fill="#FFF8EA"/>
+<text x="1067" y="43" font-size="18.5" font-weight="600" fill="#975218" text-anchor="start">规划与验收</text>
+<g id="research">
+<rect x="81" y="76" width="1038" height="75" rx="10" stroke="#BF7730" stroke-width="1.9" stroke-dasharray="7 5" fill="#FFF8EA"/>
+<g transform="translate(127 111)">
+<path d="M0 -10 Q-12 -20 -25 -16 V16 Q-11 12 0 20 Q11 12 25 16 V-16 Q12 -20 0 -10Z" stroke="#975218" stroke-width="2.25" fill="#FFFEF9" />
+<path d="M0 -10 V20 M-18 -8 L-7 -5 M-18 -1 L-7 2 M7 -5 L18 -8 M7 2 L18 -1" stroke="#975218" stroke-width="1.7" fill="none" />
+</g>
+<text x="173" y="106" font-size="21" font-weight="600" fill="#975218" text-anchor="start">主动检索近期官方攻略</text>
+<text x="173" y="134" font-size="18" font-weight="400" fill="#354F65" text-anchor="start" data-width="373">按任务查找攻略，核对主题与发布日期</text>
+<path d="M580 90 L580 136" stroke="#E3C18B" stroke-width="1.4" fill="none"/>
+<g transform="translate(635 114)">
+<circle cx="0" cy="0" r="20" fill="#FEFFFB" stroke="#975218" stroke-width="2"/>
+<ellipse cx="0" cy="0" rx="9" ry="20" fill="none" stroke="#975218" stroke-width="1.8"/>
+<path d="M-20 0 H20 M-16 -11 Q0 -7 16 -11 M-16 11 Q0 7 16 11" stroke="#975218" stroke-width="1.6" fill="none" />
+</g>
+<text x="678" y="106" font-size="21" font-weight="600" fill="#975218" text-anchor="start">核对游戏版本与更新</text>
+<text x="678" y="134" font-size="18" font-weight="400" fill="#354F65" text-anchor="start" data-width="405">区分本局版本的规则和最新正式版的变化</text>
+<path d="M425 202 V157" stroke="#975218" stroke-width="2.4" fill="none" marker-end="url(#planArrow)"/>
+<text x="405" y="183" font-size="18" font-weight="600" fill="#975218" text-anchor="end">查询主题</text>
+<path d="M591 151 V195" stroke="#975218" stroke-width="2.4" fill="none" marker-end="url(#planArrow)"/>
+<text x="610" y="183" font-size="18" font-weight="600" fill="#975218" text-anchor="start">返回摘要与出处</text>
+</g>
+<g id="decision-and-control" transform="translate(0 124)">
+<g id="task-planning">
+<use xlink:href="#flag" transform="translate(133 123) scale(1.1)"/>
+<text x="133" y="195" font-size="21.5" font-weight="600" fill="#172F44" text-anchor="middle" data-width="205">通关 Minecraft</text>
+<path d="M243 146 H316" stroke="#975218" stroke-width="2.4" fill="none" marker-end="url(#planArrow)"/>
+<text x="277" y="131" font-size="18" font-weight="600" fill="#975218" text-anchor="middle">目标</text>
+<rect x="326" y="78" width="368" height="138" rx="11" stroke="#BF7730" stroke-width="1.9" stroke-dasharray="7 5" fill="#FFF8EA"/>
+<use xlink:href="#branch" transform="translate(412 110) scale(0.83)"/>
+<text x="531" y="118" font-size="22.5" font-weight="600" fill="#975218" text-anchor="middle">千问  ·  全局规划</text>
+<text x="510" y="161" font-size="29.5" font-weight="700" fill="#172F44" text-anchor="middle" class="latin" data-width="349">Qwen3.8-Flash-Next</text>
+<text x="510" y="196" font-size="18.5" font-weight="400" fill="#354F65" text-anchor="middle" data-width="347">确定阶段、所需数量与前置条件</text>
+<path d="M694 146 H827" stroke="#975218" stroke-width="2.4" fill="none" marker-end="url(#planArrow)"/>
+<text x="761" y="130" font-size="18.5" font-weight="600" fill="#975218" text-anchor="middle">通关计划</text>
+<text x="761" y="175" font-size="18" font-weight="400" fill="#975218" text-anchor="middle">＋当前子目标</text>
+<rect x="836" y="78" width="328" height="138" rx="11" stroke="#BF7730" stroke-width="1.9" stroke-dasharray="7 5" fill="#FFF8EA"/>
+<use xlink:href="#checklist" transform="translate(897 115) scale(0.78)"/>
+<text x="1024" y="123" font-size="22.5" font-weight="600" fill="#975218" text-anchor="middle">本地计划管理</text>
+<text x="1000" y="162" font-size="19" font-weight="400" fill="#354F65" text-anchor="middle" data-width="308">保存计划、进度和游戏状态</text>
+<text x="1000" y="191" font-size="19" font-weight="400" fill="#354F65" text-anchor="middle">只下发当前子目标</text>
+</g>
+<g id="task-progress">
+<rect x="326" y="273" width="368" height="74" rx="11" stroke="#BF7730" stroke-width="1.9" stroke-dasharray="7 5" fill="#FFF8EA"/>
+<text x="510" y="302" font-size="21.5" font-weight="600" fill="#975218" text-anchor="middle">本地验收</text>
+<text x="510" y="332" font-size="18.5" font-weight="400" fill="#354F65" text-anchor="middle">核对背包数量与阶段完成条件</text>
+<path d="M510 273 V224" stroke="#975218" stroke-width="2.4" fill="none" marker-end="url(#planArrow)"/>
+<text x="526" y="251" font-size="18" font-weight="400" fill="#975218" text-anchor="start">子目标完成或受阻</text>
+<path d="M326 310 H223" stroke="#00796B" stroke-width="2.4" fill="none" marker-end="url(#tealArrow)"/>
+<use xlink:href="#tick" transform="translate(64 310) scale(1.04)"/>
+<text x="90" y="317" font-size="20" font-weight="600" fill="#00796B" text-anchor="start">通关后停止</text>
+<path d="M510 404 V355" stroke="#975218" stroke-width="2.4" fill="none" marker-end="url(#planArrow)"/>
+<text x="526" y="382" font-size="18" font-weight="400" fill="#975218" text-anchor="start">游戏状态</text>
+<path d="M1000 216 V396" stroke="#975218" stroke-width="2.4" fill="none" marker-end="url(#planArrow)"/>
+<rect x="823" y="273" width="354" height="74" rx="0" fill="white" stroke="none" stroke-width="1.4"/>
+<text x="1000" y="301" font-size="18.5" font-weight="600" fill="#975218" text-anchor="middle">当前子目标</text>
+<text x="1000" y="332" font-size="21" font-weight="600" fill="#172F44" text-anchor="middle" data-width="332">砍树，凑齐 3 块橡木原木</text>
+</g>
+<g id="motion">
+<g transform="translate(24 64) scale(.78)">
+<use xlink:href="#world" transform="translate(0 0) scale(1)"/>
+</g>
+<text x="132" y="539" font-size="22.5" font-weight="600" fill="#172F44" text-anchor="middle" data-width="224">Minecraft Java</text>
+<path d="M326 447 H232" stroke="#00796B" stroke-width="2.4" fill="none" marker-end="url(#tealArrow)"/>
+<text x="278" y="434" font-size="18" font-weight="600" fill="#00796B" text-anchor="middle">控制</text>
+<path d="M232 491 H318" stroke="#354F65" stroke-width="2.4" fill="none" marker-end="url(#inkArrow)"/>
+<text x="278" y="517" font-size="18" font-weight="600" fill="#354F65" text-anchor="middle">状态</text>
+<rect x="326" y="404" width="368" height="138" rx="11" fill="#E9F7F3" stroke="#76B7A9" stroke-width="1.85"/>
+<use xlink:href="#control" transform="translate(403 470) scale(1.09)"/>
+<path d="M461 427 L461 518" stroke="#9ACDBF" stroke-width="1.4" fill="none"/>
+<text x="574" y="446" font-size="21.8" font-weight="600" fill="#00796B" text-anchor="middle">协议执行</text>
+<text x="574" y="486" font-size="29" font-weight="700" fill="#172F44" text-anchor="middle" class="latin" data-width="205">Mineflayer</text>
+<text x="574" y="518" font-size="18.5" font-weight="400" fill="#354F65" text-anchor="middle">移动、转向与交互</text>
+<rect x="836" y="404" width="328" height="138" rx="11" fill="#F6F3FB" stroke="#AE9BD5" stroke-width="1.85"/>
+<g transform="translate(904 474) scale(.60) translate(-733 -487)">
+<use xlink:href="#visual-features" transform="translate(0 0) scale(1)"/>
+</g>
+<path d="M972 426 L972 520" stroke="#CDBFE7" stroke-width="1.4" fill="none"/>
+<text x="1068" y="446" font-size="21.8" font-weight="600" fill="#674B9C" text-anchor="middle">视觉运动</text>
+<text x="1068" y="486" font-size="29" font-weight="700" fill="#172F44" text-anchor="middle" class="latin" data-width="174">Lumine 2</text>
+<text x="1068" y="518" font-size="18.5" font-weight="400" fill="#354F65" text-anchor="middle">MLX  ·  Instant</text>
+<path d="M836 472 H703" stroke="#674B9C" stroke-width="2.4" fill="none" marker-end="url(#actionArrow)"/>
+<text x="765" y="450" font-size="18.5" font-weight="600" fill="#674B9C" text-anchor="middle">视角与按键</text>
+<text x="765" y="502" font-size="18.5" font-weight="600" fill="#975218" text-anchor="middle">校验后下发</text>
+<path d="M510 542 V582 Q510 598 526 598 H984 Q1000 598 1000 582 V551" stroke="#225BA0" stroke-width="2.4" fill="none" marker-end="url(#blueArrow)"/>
+<rect x="595" y="560" width="314" height="76" rx="0" fill="white" stroke="none" stroke-width="1.4"/>
+<use xlink:href="#frame0" transform="translate(607 581) scale(0.48)"/>
+<rect x="607" y="581" width="76.8" height="43.2" rx="1" fill="none" stroke="#698BA9" stroke-width="1.1"/>
+<use xlink:href="#frame1" transform="translate(621 575) scale(0.48)"/>
+<rect x="621" y="575" width="76.8" height="43.2" rx="1" fill="none" stroke="#698BA9" stroke-width="1.1"/>
+<use xlink:href="#frame2" transform="translate(635 569) scale(0.48)"/>
+<rect x="635" y="569" width="76.8" height="43.2" rx="1" fill="none" stroke="#698BA9" stroke-width="1.1"/>
+<text x="733" y="591" font-size="19.5" font-weight="600" fill="#225BA0" text-anchor="start">第一人称画面</text>
+<text x="733" y="617" font-size="18.5" font-weight="400" fill="#354F65" text-anchor="start">与已执行的动作历史</text>
+</g>
+</g>
+</g>
+<g id="episode" transform="translate(0 124)">
+<text x="31" y="890" font-size="29" font-weight="600" fill="#172F44" text-anchor="start" class="panel">(c)</text>
+<text x="84" y="890" font-size="26" font-weight="600" fill="#172F44" text-anchor="start" data-width="280">一项子目标，多次动作</text>
+<path d="M374 881 L1168 881" stroke="#A6BDC9" stroke-width="1.15" fill="none"/>
+<rect x="810" y="862" width="367" height="42" rx="0" fill="white" stroke="none" stroke-width="1.4"/>
+<text x="1160" y="888" font-size="18.2" font-weight="400" fill="#506477" text-anchor="end">示例起点为背包已有 1 块橡木原木</text>
+<path d="M395 930 H482" stroke="#71879A" stroke-width="1.8" fill="none" marker-end="url(#softArrow)"/>
+<text x="319" y="937" font-size="20.6" font-weight="600" fill="#172F44" text-anchor="middle">下发采集目标</text>
+<path d="M636 930 H726" stroke="#71879A" stroke-width="1.8" fill="none" marker-end="url(#softArrow)"/>
+<text x="560" y="937" font-size="20.6" font-weight="600" fill="#172F44" text-anchor="middle">砍树并拾取</text>
+<path d="M880 930 H962" stroke="#71879A" stroke-width="1.8" fill="none" marker-end="url(#softArrow)"/>
+<text x="804" y="937" font-size="20.6" font-weight="600" fill="#172F44" text-anchor="middle">继续采集</text>
+<text x="1040" y="937" font-size="20.6" font-weight="600" fill="#172F44" text-anchor="middle">回报完成</text>
+<path d="M196 953 L196 1080" stroke="#CCD9E2" stroke-width="1.2" stroke-dasharray="4 6" fill="none"/>
+<path d="M438 953 L438 1080" stroke="#CCD9E2" stroke-width="1.2" stroke-dasharray="4 6" fill="none"/>
+<path d="M681 953 L681 1080" stroke="#CCD9E2" stroke-width="1.2" stroke-dasharray="4 6" fill="none"/>
+<path d="M924 953 L924 1080" stroke="#CCD9E2" stroke-width="1.2" stroke-dasharray="4 6" fill="none"/>
+<text x="46" y="975" font-size="20.5" font-weight="600" fill="#975218" text-anchor="start">千问</text>
+<text x="319" y="975" font-size="20" font-weight="600" fill="#975218" text-anchor="middle">凑齐 3 块原木</text>
+<text x="1040" y="975" font-size="20" font-weight="600" fill="#975218" text-anchor="middle">检查下一项目标</text>
+<rect x="450" y="951" width="460" height="33" rx="3" fill="#FFFAF1" stroke="none" stroke-width="1.4"/>
+<path d="M467 968 L563 968" stroke="#C59157" stroke-width="1.8" stroke-dasharray="4 5" fill="none"/>
+<path d="M798 968 L893 968" stroke="#C59157" stroke-width="1.8" stroke-dasharray="4 5" fill="none"/>
+<text x="681" y="975" font-size="19" font-weight="400" fill="#975218" text-anchor="middle">执行期间无需再次规划</text>
+<path d="M35 992 L1160 992" stroke="#CFDCE4" stroke-width="1.05" fill="none"/>
+<text x="46" y="1023" font-size="23" font-weight="600" fill="#674B9C" text-anchor="start" class="latin">Lumine 2</text>
+<text x="319" y="1023" font-size="19.5" font-weight="400" fill="#172F44" text-anchor="middle" data-width="226">寻找并接近树干</text>
+<text x="560" y="1023" font-size="19.5" font-weight="400" fill="#172F44" text-anchor="middle" data-width="226">瞄准、挖掘、拾取</text>
+<text x="804" y="1023" font-size="19.5" font-weight="400" fill="#172F44" text-anchor="middle" data-width="226">自主重复操作</text>
+<text x="1040" y="1023" font-size="19.5" font-weight="400" fill="#172F44" text-anchor="middle" data-width="226">停止采集</text>
+<path d="M35 1040 L1160 1040" stroke="#CFDCE4" stroke-width="1.05" fill="none"/>
+<text x="46" y="1071" font-size="20.5" font-weight="600" fill="#00796B" text-anchor="start">背包进度</text>
+<rect x="243" y="1056" width="22" height="15" rx="2" fill="#00796B" stroke="none" stroke-width="1.4"/>
+<rect x="270" y="1056" width="22" height="15" rx="2" fill="#E5EFEE" stroke="none" stroke-width="1.4"/>
+<rect x="297" y="1056" width="22" height="15" rx="2" fill="#E5EFEE" stroke="none" stroke-width="1.4"/>
+<text x="341" y="1071" font-size="20" font-weight="600" fill="#00796B" text-anchor="start">1 / 3</text>
+<rect x="484" y="1056" width="22" height="15" rx="2" fill="#00796B" stroke="none" stroke-width="1.4"/>
+<rect x="511" y="1056" width="22" height="15" rx="2" fill="#00796B" stroke="none" stroke-width="1.4"/>
+<rect x="538" y="1056" width="22" height="15" rx="2" fill="#E5EFEE" stroke="none" stroke-width="1.4"/>
+<text x="582" y="1071" font-size="20" font-weight="600" fill="#00796B" text-anchor="start">2 / 3</text>
+<rect x="728" y="1056" width="22" height="15" rx="2" fill="#00796B" stroke="none" stroke-width="1.4"/>
+<rect x="755" y="1056" width="22" height="15" rx="2" fill="#00796B" stroke="none" stroke-width="1.4"/>
+<rect x="782" y="1056" width="22" height="15" rx="2" fill="#00796B" stroke="none" stroke-width="1.4"/>
+<text x="826" y="1071" font-size="20" font-weight="600" fill="#00796B" text-anchor="start">3 / 3</text>
+<use xlink:href="#tick" transform="translate(995 1064) scale(0.78)"/>
+<text x="1016" y="1071" font-size="20" font-weight="600" fill="#00796B" text-anchor="start">已达标</text>
+</g>
+</svg>

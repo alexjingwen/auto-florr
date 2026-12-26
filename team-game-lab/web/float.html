@@ -122,12 +122,16 @@
     var h = d.health || {};
     var rs = d.runStatus || {};
     var root = $('#fwRoot');
-    var busy = !!(d.running || d.autoLoop);
+    var busy = !!(d.running || d.autoLoop || d.mcLoop);
+    var mission = d.mcLoop && d.mcPlanner === 'qwen' ? d.mcMission : null;
     if (busy){
       // 运行中优先展示任务状态：不再停留在健康态「运行正常」
       root.className = 'fw tone-' + (d.autoLoop ? (rs.tone === 'bad' ? 'bad' : 'good') : toneClass(rs.tone));
       $('#fwTitle').textContent = rs.text || (d.autoLoop ? '后台自动玩中…' : '正在运行…');
-      $('#fwSub').textContent = d.autoLoop ? '后台自动玩 · 不占用键鼠和桌面' : '运行中 · 可随时停止';
+      $('#fwSub').textContent = mission
+        ? [mission.phase || '正在准备', mission.target && mission.progress != null
+            ? mission.progress + ' / ' + mission.target : ''].filter(Boolean).join(' · ')
+        : d.autoLoop ? '后台自动玩 · 不占用键鼠和桌面' : '运行中 · 可随时停止';
     } else {
       root.className = 'fw tone-' + toneClass(h.tone);
       $('#fwTitle').textContent = h.title || '—';
@@ -137,7 +141,7 @@
     var items = isLocal ? d.localGames : d.webGames;
     var sid = isLocal ? d.selectedLocal : d.selectedWeb;
     var game = (items||[]).find(function(x){return x.id===sid});
-    $('#fwGame').textContent = game ? game.name : '未选择';
+    $('#fwGame').textContent = d.mcLoop ? 'Minecraft' : (game ? game.name : '未选择');
     $('#fwSteps').textContent = d.steps != null ? d.steps + ' 步' : '—';
     var lines = (d.logs || []).filter(function(x){ return x && String(x.text || '').trim(); });
     var tail = lines.slice(-2);
