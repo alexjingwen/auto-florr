@@ -54,9 +54,17 @@
     const game = (local ? d.localGames : d.webGames).find(g => g.id === (local ? d.selectedLocal : d.selectedWeb));
     el('primary').textContent = d.mcLoop ? 'Minecraft · 后台' : d.autoLoop ? '网页轮换' :
       (busy ? '主任务 · ' : '已选 · ') + (game?.name || '未选择');
-    const stats = d.mcStats;
-    el('info').textContent = [d.runStatus.text, d.steps + ' 步',
-      d.mcLoop ? stats.rounds + ' 轮 · ' + (stats.commandsSent || 0) + ' 步输入' : ''].filter(Boolean).join(' · ');
+    const info = [d.runStatus.text, d.steps + ' 步'];
+    const mission = d.mcLoop && d.mcPlanner === 'qwen' ? d.mcMission : null;
+    if (mission) {
+      info.push(mission.phase || '正在准备');
+      if (Number.isInteger(mission.progress) && mission.target > 0) {
+        info.push(mission.progress + ' / ' + mission.target);
+      }
+    } else if (d.mcLoop) {
+      info.push(d.mcStats.rounds + ' 轮', (d.mcStats.commandsSent || 0) + ' 步输入');
+    }
+    el('info').textContent = info.filter(Boolean).join(' · ');
     if (d.logCursor < cursor) lastLine = '';
     cursor = d.logCursor;
     for (const line of d.logs) if (line.text.trim()) lastLine = line.text.trim();

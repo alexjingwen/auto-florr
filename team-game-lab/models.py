@@ -17,6 +17,7 @@ import base64
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -110,7 +111,8 @@ def mlx_models():
         except Exception:
             continue
         shards = _mlx_weights(path)
-        missing = [s for s in shards if not (path / s).exists()]
+        missing = [s for s in shards if not (path / s).is_file() or not (path / s).stat().st_size]
+        ready = bool(shards) and not missing
         size = sum((path / s).stat().st_size for s in shards if (path / s).exists())
         vision = cfg.get("image_token_id") is not None or "vision_config" in cfg
         arch = (cfg.get("architectures") or ["?"])[0]
@@ -126,8 +128,8 @@ def mlx_models():
             "sizeGB": round(size / 1e9, 1),
             "vision": vision,
             "drive": "native",
-            "ready": not missing,
-            "note": "原生动作协议，可直接驱动游戏" if not missing else f"权重缺失 {len(missing)} 个分片",
+            "ready": ready,
+            "note": "原生动作协议" if ready else (f"权重缺失 {len(missing)} 个分片" if shards else "找不到有效的权重分片或索引"),
         })
     return out
 
@@ -352,21 +354,48 @@ def _parse_json(raw):
     return best if _action_score(best) > 0 else None   # 普通文本/无动作字段一律拒绝
 
 
+class MlxProtocolError(ValueError):
+    """请求内容不兼容，原样重试或自动换模型都会掩盖原因。"""
+
+
 def decide_mlx(frames, instruction, history=None, max_tokens=96, mode="Adaptive Thinking", timeout=240, temperature=0.0, *, endpoint=None):
-    fs = [str(f) for f in frames]
-    # act_server.infer 协议：history[i] 与第 i 帧配对（user[image_i] → assistant[history_i]），
-    # 最后一帧留给模型生成动作，故必须 len(history) == len(frames) - 1。
-    # 调用方按「单帧 + 累积历史」滚动调用时，把多余历史裁掉，避免 500
-    # "history/frames mismatch: N actions for 1 frames" 误触发 MLX 降级；
-    # 不用伪造空动作补齐（那会让模型把空动作当自己的历史，陷入空循环）。
-    hist = list(history or [])[:max(0, len(fs) - 1)]
-    payload = {"frames": fs, "instruction": instruction,
-               "history": hist, "maxTokens": max_tokens, "mode": mode}
-    t0 = time.time()
-    if temperature: payload["temperature"] = temperature
-    d = http_json(endpoint or ACT, payload, timeout=timeout)
+    # /act 中一条历史对应相邻两帧之间的一次实际操作。单帧不能附带之前的动作。
+    paths = [str(f) for f in frames]
+    past = list(history or [])[:max(0, len(paths) - 1)]
+    if len(paths) > 1 and len(past) != len(paths) - 1:
+        raise MlxProtocolError("MLX 多帧请求必须包含 N 帧和 N-1 条历史动作")
+    payload = {"frames": paths, "instruction": instruction, "history": past,
+               "maxTokens": max_tokens, "mode": mode}
+    if temperature:
+        payload["temperature"] = temperature
+    t0 = time.monotonic()
+    reset = False
+    try:
+        d = http_json(endpoint or ACT, payload, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        with exc:
+            detail = exc.read(1024).decode("utf-8", "replace")
+        if "history/frames mismatch" in detail.lower() and past:
+            # 旧服务仅支持单帧。清空此次上下文并重试一次，不让同一错误循环出现。
+            payload = dict(payload, frames=paths[-1:], history=[])
+            reset = True
+            try:
+                d = http_json(endpoint or ACT, payload, timeout=timeout)
+            except urllib.error.HTTPError as second:
+                second.close()
+                raise MlxProtocolError("MLX 重置为单帧后仍返回 HTTP %s" % second.code) from second
+        elif "history/frames mismatch" in detail.lower() or exc.code in (400, 404, 422):
+            raise MlxProtocolError("MLX /act HTTP %s %s" % (exc.code, detail[:200])) from exc
+        else:
+            raise
+    if not isinstance(d, dict) or d.get("ok") is False:
+        raise MlxProtocolError("MLX /act 返回错误 " + str(d.get("error") if isinstance(d, dict) else type(d))[:150])
+    d.update(frameCount=len(payload["frames"]), historyCount=len(payload["history"]),
+             historyReset=reset, inferenceMode=d.get("mode") or mode)
     # 轻量补齐：不改原生 action 语义，仅保证执行层读取的字段一定存在
     action = d.get("action")
+    if action is not None and not isinstance(action, dict):
+        raise MlxProtocolError("MLX /act 的 action 必须是对象或空值")
     if isinstance(action, dict):
         mouse = action.get("mouse")
         if not isinstance(mouse, dict):
@@ -375,10 +404,10 @@ def decide_mlx(frames, instruction, history=None, max_tokens=96, mode="Adaptive 
             for k in ("dx", "dy", "wheel"):
                 mouse.setdefault(k, 0)
         action.setdefault("keys_33ms", [])
-    d["sec"] = round(time.time() - t0, 2)
+    d["sec"] = round(time.monotonic() - t0, 2)
     d["provider"] = "mlx"
     d.setdefault("parseError", None if isinstance(action, dict) else "原生协议未返回 action 对象")
-    d.setdefault("attempts", 1)
+    d.setdefault("attempts", 2 if reset else 1)
     return d
 
 
@@ -427,13 +456,13 @@ def decide_ollama(model, frames, instruction, history=None, max_tokens=256, time
             "sec": round(time.time() - t0, 2)}
 
 
-def decide(model, frames, instruction, history=None, max_tokens=96, mode="Adaptive Thinking", temperature=0.0):
+def decide(model, frames, instruction, history=None, max_tokens=96, mode="Adaptive Thinking", temperature=0.0, timeout=240):
     if model is None:
         raise ValueError("没有可用模型")
     if model["kind"] == "mlx":
-        return decide_mlx(frames, instruction, history, max_tokens, mode, temperature=temperature)
+        return decide_mlx(frames, instruction, history, max_tokens, mode, timeout=timeout, temperature=temperature)
     if model["kind"] == "ollama" and model.get("vision"):
-        return decide_ollama(model, frames, instruction, history, max_tokens=max(max_tokens, 256))
+        return decide_ollama(model, frames, instruction, history, max_tokens=max(max_tokens, 256), timeout=timeout)
     raise ValueError(f"{model['name']} 不能看图，无法参与游戏决策")
 
 

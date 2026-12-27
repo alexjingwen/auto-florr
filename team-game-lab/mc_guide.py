@@ -124,6 +124,23 @@ def knowledge_titles():
     return out
 
 
+MC_AUTO_INSTRUCTION = "根据画面自主选择游戏目标，持续评估进展并更新任务。"
+
+
+def view_instruction(instruction, kind, provider):
+    """保留当前任务，并说明画面来源。仅 Ollama 的示意图提示需要 JSON。"""
+    if kind == "voxel":
+        return "这是机器人第一人称体素简图，缺少实体和界面。 " + instruction
+    if kind == "offscreen":
+        return "这是机器人的第一人称游戏画面。 " + instruction
+    if kind == "schematic":
+        task = "这是机器人周围的状态示意图，上方代表前进方向，黄色代表机器人，蓝色代表水域。 " + instruction
+        if provider == "ollama":
+            task += " 只输出合法动作 JSON，把要按的键放进 keys_33ms。"
+        return task
+    return instruction
+
+
 # The background actor uses the latest player state, not old pathfinder benchmarks.
 FIRST_DAY = "https://www.minecraft.net/en-us/article/how-survive-your-first-day"
 FIRST_DAY_NOTE = ("生存开局先找可达的天然树干，采下原木后靠近拾取。确认背包有原木再合成木板，"
@@ -160,6 +177,8 @@ def survival_guide(state, *, cache_dir=None):
     import time
     import qwen_planner as qwen
     inventory=state.get('inventory') or []
+    if isinstance(inventory, dict):
+        inventory = inventory.items()
     materials=sorted({name for name,n in inventory if n and name.endswith(('_log','_planks','_stem'))})
     facts=dict(hasWood=bool(materials),treesNearby=bool(state.get('trees')),
                mode=state.get('gameMode'),version=state.get('gameVersion'))

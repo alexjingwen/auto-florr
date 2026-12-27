@@ -1,3 +1,4 @@
+import json
 import math
 import unittest
 from unittest.mock import patch
@@ -5,6 +6,7 @@ from unittest.mock import patch
 import team_mc as mc
 import team_vision as vision
 import florr_actor
+import game_context
 
 
 def corridor(yaw=0):
@@ -46,6 +48,34 @@ class ExplorationTests(unittest.TestCase):
         send.return_value=dict(A=dict(task='play',text='后方连续3格空地'))
         self.assertEqual(mc.plan(dict(A=dict(state=corridor(),path=__file__)),[])['A']['task'],'play')
 
+    @patch('team_mc.qwen.send_plan')
+    def test_history_preserves_route_and_evidence_across_rounds(self,send):
+        pos=dict(x=1,y=2,z=3)
+        views=dict(A=dict(state=dict(corridor(),pos=pos),path=__file__))
+        send.return_value=dict(A=dict(task='play',text='前方连续3格空地'))
+        def history(direction):
+            role=dict(task='play',text=direction+'方连续3格空地',route=dict(direction=direction,climb=False))
+            turn=dict(start=dict(A=pos),end=dict(A=pos),heading=dict(A=0),
+                      inputs=dict(A=0),attempted=dict(A=False))
+            job=game_context.GameContext('minecraft')
+            job.remember(dict(game='minecraft',roles=dict(A=role),inputs=5,lastTurn=turn))
+            self.assertEqual(mc.plan(views,job.rounds)['A']['task'],'play')
+            request=send.call_args.args[0]['messages'][1]['content']
+            return json.loads(request[0]['text'])['history'][-1]
+        forward=history('前')
+        self.assertNotEqual(forward,history('后'))
+        self.assertEqual(forward['roles']['A']['route']['direction'],'前')
+        self.assertEqual(forward['inputs']['A'],0)
+        self.assertFalse(forward['attempted']['A'])
+        self.assertEqual(forward['heading']['A'],0)
+        self.assertEqual(forward['net']['A'],0)
+
+    def test_look_only_and_wrong_direction_do_not_block_a_route(self):
+        route=dict(direction='前',climb=False)
+        for receipts in ([],[dict(applied=[dict(look=[3,5])])],[dict(applied=[dict(held=['left'])])]):
+            self.assertFalse(mc.route_attempted(route,receipts))
+        self.assertTrue(mc.route_attempted(route,[dict(applied=[dict(held=['forward','jump'])])]))
+
 
 class ModelTests(unittest.TestCase):
     @patch('team_runtime.infer')
@@ -68,10 +98,21 @@ class ModelTests(unittest.TestCase):
     @patch('team_runtime.infer')
     def test_only_retry_empty_gameplay_once(self,infer):
         infer.return_value=dict(action=dict(keys_33ms=[[]]*6))
-        role=dict(task='play',text='攻击蜜蜂')
+        role=dict(task='play',intent='attack',text='攻击蜜蜂')
         response=florr_actor.predict('A','p.png',role,idle=True)
         self.assertEqual(infer.call_count,2)
         self.assertFalse(any(response['action']['keys_33ms']))
+
+    @patch('team_runtime.infer')
+    def test_intent_not_attack_substring_selects_prompt(self,infer):
+        infer.return_value=dict(action=dict(mouse=dict(dx=3,dy=0)))
+        for intent in ('avoid','approach','explore',None):
+            role=dict(task='play',text='避开左侧敌人的攻击，抵达右方空地',intent=intent,engage=True)
+            prompt=florr_actor.predict('A','page',role,idle=True)['actor_prompt']
+            self.assertIn(role['text'],prompt)
+            self.assertNotIn('Space',prompt)
+        role=dict(task='play',text='清除面前的蜜蜂',intent='attack')
+        self.assertIn('Space',florr_actor.predict('A','page',role)['actor_prompt'])
 
 
 class ProgressFeedbackTests(unittest.TestCase):
@@ -200,7 +241,7 @@ class SharedActorTests(unittest.TestCase):
     def test_observed_failure_expires_on_position_or_heading_change(self):
         pos=dict(x=2,y=4,z=1)
         state=dict(corridor(),pos=pos)
-        entry=dict(start=dict(A=pos),end=dict(A=pos),heading=dict(A=0),
+        entry=dict(start=dict(A=pos),end=dict(A=pos),heading=dict(A=0),inputs=dict(A=1),attempted=dict(A=True),
                    roles=dict(A=dict(task='play',route=dict(direction='前',climb=False))))
         history=[entry,entry]
         blocked=mc.blocked_directions(history,'A',state)
@@ -210,6 +251,9 @@ class SharedActorTests(unittest.TestCase):
         self.assertFalse(mc.blocked_directions(history,'A',dict(state,yaw=1)))
         self.assertFalse(mc.blocked_directions(history,'A',dict(state,pos=dict(pos,x=3))))
         self.assertFalse(mc.blocked_directions([entry],'A',state))
+        idle=dict(entry,inputs=dict(A=0),attempted=dict(A=False))
+        self.assertFalse(mc.blocked_directions([idle,entry],'A',state))
+        self.assertFalse(mc.blocked_directions([idle,idle],'A',state))
 
 
 class ExplorationMemoryTests(unittest.TestCase):

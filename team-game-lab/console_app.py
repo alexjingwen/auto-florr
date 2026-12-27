@@ -29,6 +29,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from mc_guide import MC_AUTO_INSTRUCTION
+
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk, messagebox, filedialog
@@ -55,12 +57,10 @@ MODELS = _in_bundle("models.py", ROOT / "app" / "models.py")
 MC_CONTROLLER = _in_bundle("mc_controller.py", ROOT / "app" / "mc_controller.py")
 MC_SERVER = _in_bundle("mc_server.py", ROOT / "app" / "mc_server.py")
 
-MC_AUTO_INSTRUCTION = "根据画面自主选择游戏目标，持续评估进展并更新任务。"
-
 PY = sys.executable
 # MLX 权重（mlx_vlm）装在 modelscope-env，系统 / launcher 的 python3 没有该依赖
 _MLX_PY = Path.home() / "modelscope-env/bin/python"
-MLX_PY = str(_MLX_PY) if _MLX_PY.exists() else PY
+MLX_PY = os.environ.get("AUTOPLAY_MLX_PY") or (str(_MLX_PY) if _MLX_PY.exists() else PY)
 NODE = shutil.which("node") or str(Path.home() / ".workbuddy/binaries/node/platforms/darwin-arm64/versions/22.23.4-6/bin/node")
 EGO = shutil.which("ego-browser") or str(Path.home() / ".local/bin/ego-browser")
 CLICLICK = shutil.which("cliclick") or "/opt/homebrew/bin/cliclick"
@@ -70,6 +70,8 @@ ENV = os.environ.copy()
 # （表现为静态服务 404、推理服务 500）。子进程一律不带它。
 ENV.pop("PYTHONPATH", None)
 ENV.pop("PYTHONSTARTUP", None)
+# 仅规划任务的 Python 进程需要千问凭据。模型服务、探测脚本与其他游戏不继承。
+ENV.pop("AUTOPLAY_QWEN_API_KEY", None)
 _path = [str(Path(NODE).parent), str(Path(EGO).parent), str(Path(CLICLICK).parent), ENV.get("PATH", "")]
 ENV["PATH"] = os.pathsep.join(dict.fromkeys(_path))
 
@@ -344,7 +346,7 @@ class SingleInstance:
             subprocess.run(["osascript", "-e",
                             f'tell application "System Events" to set frontmost of '
                             f'(first process whose unix id is {pid}) to true'],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3, env=ENV)
         except Exception:
             pass
 
@@ -370,6 +372,19 @@ def port_open(port, host="127.0.0.1"):
             return True
     except Exception:
         return False
+
+
+def mlx_service_cmd(model):
+    """优先兼容原工程。缺少外置脚本时使用仓库自带的离线服务。"""
+    directory = ROOT / "lumine2"
+    workflow = directory / "workflow.py"
+    if (model or {}).get("id") not in (None, "mlx:lumine2"):
+        raise ValueError("内置推理服务仅支持 MLX Lumine 2，请选择对应模型")
+    if workflow.is_file():
+        return [MLX_PY, str(workflow), "serve", "--port", "8909"]
+    if not (directory / "config.json").is_file() or not (model or {}).get("ready"):
+        raise FileNotFoundError(f"未找到完整的 Lumine 2 MLX 权重，请检查 {directory}")
+    return [MLX_PY, str(SRC_DIR / "lumine_mlx.py"), "--model-dir", str(directory), "--port", "8909"]
 
 
 def service_health():
@@ -417,12 +432,21 @@ def valid_mc_host(host):
     return bool(_MC_HOST_RE.fullmatch(str(host or "").strip()))
 
 
+def mc_control_args(policy, frames):
+    if policy not in ("legacy", "model", "observe"):
+        raise ValueError("未知 MC 控制方式")
+    if type(frames) is not int or not 1 <= frames <= 4:
+        raise ValueError("MLX 历史窗口必须为 1 到 4 帧")
+    return ["--mc-policy", policy, "--mc-mlx-frames", str(frames)]
+
+
 def build_local_cmd(py, script, target, steps, model_id, controller="input",
-                    host=None, port=None, allow_control=False):
+                    host=None, port=None, allow_control=False, *, policy="legacy", frames=1):
     """本地游戏命令：argv list，不经 shell。mineflayer 永远不带接管键鼠参数。"""
     cmd = [str(py), str(script), "--target", str(target),
            "--steps", str(steps), "--model", str(model_id)]
     if controller == "mineflayer":
+        cmd += mc_control_args(policy, frames)
         cmd += ["--controller", "mineflayer", "--mc-host", str(host),
                 "--mc-port", str(port)]
     elif allow_control:
@@ -440,13 +464,41 @@ def build_auto_cmd(py, script, steps):
     return [str(py), str(script), "auto", "--steps", str(steps), "--v2-only"]
 
 
+def mc_planner_args(model_id, policy, planner, goal, goal_count, resume_id, research=True):
+    """规划服务地址和凭据由子进程自行读取，不能经 argv 或界面日志转发。"""
+    if planner == "off" and resume_id is None:
+        return []
+    if planner != "qwen":
+        raise ValueError("请选择千问规划后再继续任务")
+    if policy != "model" or model_id != "mlx:lumine2":
+        raise ValueError("千问规划需要选择 Lumine 2 和模型直控")
+    if goal not in ("defeat_ender_dragon", "collect_oak"):
+        raise ValueError("未知的 Minecraft 总目标")
+    if type(goal_count) is not int or not 1 <= goal_count <= 64:
+        raise ValueError("橡木原木目标数量需为 1 到 64 的整数")
+    if type(research) is not bool:
+        raise ValueError("自动查攻略和版本更新必须为布尔值")
+    args = ["--mc-planner", planner, "--mc-goal", goal, "--mc-goal-count", str(goal_count)]
+    if not research:
+        args.append("--mc-no-research")
+    if resume_id is not None:
+        if not isinstance(resume_id, str) or not re.fullmatch(r"[0-9a-f]{32}", resume_id):
+            raise ValueError("无效的 Minecraft 任务编号")
+        args.extend(["--mc-resume-id", resume_id])
+    return args
+
+
 def build_mc_auto_cmd(py, script, target, steps, model_id, host="127.0.0.1",
-                      port=25565, instruction=MC_AUTO_INSTRUCTION):
-    """Minecraft 后台协议控制命令：零键鼠、零桌面、不经 shell，由规划模型选择目标。"""
-    return [str(py), str(script),
+                      port=25565, instruction=MC_AUTO_INSTRUCTION, policy="legacy", frames=1,
+                      *, planner="off", goal="defeat_ender_dragon", goal_count=3, resume_id=None,
+                      research=True):
+    """Minecraft 后台协议控制命令，默认沿用图像规划，显式直控可选千问任务。"""
+    control = mc_control_args(policy, frames)
+    plan = mc_planner_args(model_id, policy, planner, goal, goal_count, resume_id, research)
+    return [str(py), str(script), *control,
             "--target", str(target), "--steps", str(steps), "--model", str(model_id),
             "--controller", "mineflayer", "--mc-host", str(host), "--mc-port", str(port),
-            "--mc-username", "AutoPlayBot", "--instruction", str(instruction)]
+            "--mc-username", "AutoPlayBot"] + (plan or ["--instruction", str(instruction)])
 
 
 def cmd_display(cmd):
@@ -562,7 +614,7 @@ class App:
                     self._orphan_log(f"[清理] 跳过：pid={pid} 的进程组已变更（记录 pgid={pgid}）\n")
                     return
                 out = subprocess.run(["ps", "-p", str(pid), "-o", "command="],
-                                     capture_output=True, text=True, timeout=3).stdout or ""
+                                     capture_output=True, text=True, timeout=3, env=ENV).stdout or ""
                 if not any(tok in out for tok in (str(ROOT),) + KNOWN_SCRIPTS):
                     self._orphan_log(f"[清理] 跳过：pid={pid} 命令行不属于本项目（{out.strip()[:120]}）\n")
                     return
@@ -841,7 +893,7 @@ class App:
                 self._mc_probe = pre
             known = pre if pre is not None else (getattr(self, "_mc_probe", None) or {})
             ready = bool(known.get("offscreenReady"))
-            visual = "离屏 3D 真实画面" if ready else "状态示意图（非真实画面）"
+            visual = "优先离屏 3D，按游戏版本选择" if ready else "优先体素简图，失败后使用状态图"
             self.scope_hint.config(
                 text=f"免占用：不截屏、不动键鼠、不占桌面；视觉：{visual}",
                 foreground=YELLOW)
@@ -1261,11 +1313,8 @@ class App:
         lf = open(log, "ab")
         model_name = Path((self.model or {}).get("path") or str(ROOT / "lumine2")).name
         try:
-            # workflow.py serve 只接受 --port；MLX 权重固定从 lumine2 目录加载，
-            # 且必须用装有 mlx_vlm 的 MLX_PY 启动（不能用 launcher 的 python3）。
-            p = subprocess.Popen([MLX_PY, str(ROOT / "lumine2/workflow.py"), "serve",
-                                  "--port", "8909"],
-                                 cwd=str(ROOT / "lumine2"), stdout=lf, stderr=subprocess.STDOUT,
+            cmd = mlx_service_cmd(self.model)
+            p = subprocess.Popen(cmd, cwd=str(ROOT / "lumine2"), stdout=lf, stderr=subprocess.STDOUT,
                                  env=ENV, start_new_session=True)
             STATE_FILE.write_text(json.dumps({"pid": p.pid}, indent=2))
             self.q.put(("out", f"[模型] 启动 pid={p.pid} · {model_name}\n"))
@@ -1288,6 +1337,8 @@ class App:
                 self.q.put(("pending", ok))
         except Exception as e:
             self.q.put(("out", f"[模型] ✗ {e}\n"))
+            if self._pending_play:
+                self.q.put(("pending", False))
         finally:
             try:
                 lf.close()
@@ -1367,7 +1418,7 @@ class App:
                     messagebox.showwarning("缺少依赖", f"Minecraft 免占用链路依赖不可用：\n{hint}")
                     return
                 if not pre.get("offscreenReady"):
-                    self.term_insert("[视觉] 当前视觉：状态示意图（不是真实画面）\n", "warn")
+                    self.term_insert("[视觉] 优先使用第一人称体素简图，失败后使用状态图。\n", "warn")
                 if self.control_var.get():
                     self.term_insert("[安全] 免占用模式忽略接管键鼠\n", "warn")
                     self.control_var.set(False)
@@ -1449,7 +1500,7 @@ class App:
 
     def open_report(self, path):
         if path.exists():
-            subprocess.run(["open", str(path)])
+            subprocess.run(["open", str(path)], env=ENV)
         else:
             messagebox.showwarning("报告", f"文件不存在: {path}")
 

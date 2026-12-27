@@ -9,6 +9,15 @@ import team_mc
 
 
 class SurvivalGuideTests(unittest.TestCase):
+    @patch('qwen_planner.search', return_value=[])
+    @patch('qwen_planner.send_plan', return_value={'topic':'craft'})
+    def test_both_inventory_formats_allow_crafting_guide(self, plan, search):
+        for inventory in ({'oak_log': 2}, [['oak_log', 2]]):
+            with self.subTest(inventory=inventory), tempfile.TemporaryDirectory() as folder:
+                guide = mc_guide.survival_guide(dict(inventory=inventory), cache_dir=Path(folder))
+                self.assertTrue(guide['facts']['hasWood'])
+                self.assertEqual(guide['topic'], 'craft')
+
     @patch('qwen_planner.search')
     @patch('qwen_planner.send_plan')
     def test_fixed_query_relevance_and_cache(self, plan, search):

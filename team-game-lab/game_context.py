@@ -14,7 +14,12 @@ class GameContext:
         if result.get('game') != self.game:
             raise ValueError('不能混入其他游戏的上下文')
         fields = ('strategy','roles','inputs','score','scoreLabel','attacks','moves','reason','calls')
-        self.rounds.append({key:result[key] for key in fields if key in result})
+        summary = {key:result[key] for key in fields if key in result}
+        if self.game == 'minecraft' and isinstance(result.get('lastTurn'),dict):
+            # The round's aggregate input count does not describe its last route.
+            turn = result['lastTurn']
+            summary.update({k:turn[k] for k in ('start','end','heading','inputs','attempted') if k in turn})
+        self.rounds.append(summary)
         self.rounds = self.rounds[-3:]
 
     def payload(self):

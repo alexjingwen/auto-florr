@@ -125,7 +125,7 @@ class DependencyTests(unittest.TestCase):
         self.assertFalse(res["offscreenReady"])
         self.assertEqual(res["viewMode"], "schematic")
 
-    def test_available_reports_schematic_when_offscreen_missing(self):
+    def test_available_reports_voxel_when_offscreen_missing(self):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             (base / "node_modules" / "mineflayer").mkdir(parents=True)
@@ -135,18 +135,16 @@ class DependencyTests(unittest.TestCase):
                 res = mc_controller.available()
         self.assertTrue(res["ok"])
         self.assertFalse(res["offscreenReady"])
-        self.assertEqual(res["viewMode"], "schematic")
-        self.assertIn("状态示意图模式只需 mineflayer", res["hint"])
-        self.assertIn("npm install prismarine-viewer canvas", res["offscreenHint"])
+        self.assertEqual(res["viewMode"], "voxel")
+        self.assertIn("体素视图", res["hint"])
+        self.assertIn("npm install --ignore-scripts prismarine-viewer@1.33.0 puppeteer-core@26.3.0", res["offscreenHint"])
 
     def test_available_reports_offscreen_when_all_deps_present(self):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             (base / "node_modules" / "mineflayer").mkdir(parents=True)
             (base / "node_modules" / "prismarine-viewer").mkdir(parents=True)
-            canvas = base / "node_modules" / "canvas" / "build" / "Release" / "canvas.node"
-            canvas.parent.mkdir(parents=True)
-            canvas.write_bytes(b"x")
+            (base / "node_modules" / "puppeteer-core").mkdir(parents=True)
             chrome = base / "Google Chrome"
             chrome.write_bytes(b"x")
             with mock.patch.object(mc_controller, "BRIDGE_DIR", base), \

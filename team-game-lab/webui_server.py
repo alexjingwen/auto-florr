@@ -28,15 +28,24 @@ from urllib.parse import parse_qs, unquote, urlparse
 import console_app as core
 import ego_driver
 from background_games import BackgroundGames
-import mc_guide
-import mc_guide_refresh
+import mc_planner
 import mc_stats
+import mc_tasks
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 PORT = 8791
 MAX_LOGS = 2000
 SHUTDOWN_DELAY = 3.0
 MC_STATS_FILE = core.APP_DIR / "mc-rounds.jsonl"
+MISSION_STATUS = {
+    "planning": ("规划中", "warn"), "running": ("执行中", "ok"),
+    "paused": ("已暂停", "warn"), "blocked": ("受阻", "warn"),
+    "failed": ("失败", "bad"), "completed": ("已完成", "good"),
+    "cancelled": ("已停止", "muted"),
+}
+MISSION_FIELDS = ("missionId", "goal", "goalCount", "host", "port", "status", "phase", "instruction",
+                  "progress", "target", "reason", "plan", "plannerCalls", "steps", "next",
+                  "plannerModel", "plannerMs", "item", "completed", "research", "researchEnabled")
 
 
 def now_ts():
@@ -81,13 +90,15 @@ class Backend:
         self._loop_kind = None   # "web" | "mc"，决定续跑命令构造
         self._mc_target = "minecraft:default"
         self._mc_model = None
+        self._mc_policy = "legacy"
+        self._mc_frames = 1
+        self._mc_planner = "off"
+        paused = mc_tasks.latest_paused(core.APP_DIR / "missions")
+        self.mc_mission = {k: paused[k] for k in MISSION_FIELDS if k in paused} if paused else None
         self.mc_stats = {"rounds": 0, "steps": 0, "parseOk": 0, "commandsSent": 0,
                          "escapes": 0, "travel": 0.0, "totalEscapes": 0,
                          "totalTravel": 0.0, "lastRound": None}
         self._mc_round_pending = False
-        self._guide_refreshing = False
-        self._guide_refresh_interval = int(
-            os.environ.get("AUTOPLAY_GUIDE_REFRESH_INTERVAL", "900") or 900)
         self._load_mc_stats()
         self.controller = "input"
         self.mc_host = "127.0.0.1"
@@ -104,6 +115,9 @@ class Backend:
         self.q = queue.Queue()
         self.proc = None
         self.proc_lock = threading.Lock()
+        self._start_lock = threading.Lock()
+        self._service_lock = threading.Lock()
+        self._generation = 0
         self._stopping = False         # 用户主动 stop 标记：rc 到达时按「已停止」处理而非失败
         self._pending_play = None
         self.health = self._empty_health()
@@ -137,15 +151,16 @@ class Backend:
                 "file": str(MC_STATS_FILE),
                 "recent": mc_stats.recent(MC_STATS_FILE, limit)}
 
-    # ---------------------------------------------------------------- 攻略官自动刷新
+    # ---------------------------------------------------------------- 图像规划模式的攻略刷新
     def mc_guides_report(self):
-        return {"mode":"qwen","refreshing":False}
+        enabled = (self.model or {}).get("id") == "mlx:lumine2" and os.getenv("AUTOPLAY_QWEN") != "0"
+        return {"mode": "qwen", "refreshing": False, "enabled": enabled}
 
     def mc_refresh_guides(self, force=True, questions=None):
         d = core.APP_DIR / "guides/qwen"
         d.mkdir(parents=True, exist_ok=True)
-        (d/"refresh.request").touch()
-        return {"ok":True,"guideRefresh":{"changed":True}}
+        (d / "refresh.request").touch()
+        return {"ok": True, "guideRefresh": {"changed": True}}
 
     def reload_models(self):
         self.models = core.run_json(core.MODELS, "list") or []
@@ -162,6 +177,8 @@ class Backend:
             self.selected_web = self.web_items[0] if self.web_items else None
 
     def set_model(self, mid):
+        if self.mc_loop and self._mc_planner == "qwen":
+            return {"ok": False, "error": "请先停止千问规划任务再切换视觉模型"}
         m = next((x for x in self.models if x["id"] == mid), None)
         if not m:
             return {"ok": False, "error": "未找到该模型"}
@@ -222,7 +239,7 @@ class Backend:
         if value == "mineflayer" and self.allow_control:
             self.allow_control = False
         if value == "mineflayer" and not (self.mc_probe or {}).get("offscreenReady"):
-            self.log("[视觉] 当前视觉：状态示意图（不是真实画面）", "warn")
+            self.log("[视觉] 优先用第一人称体素简图，失败时才用状态图。实际画面类型见每步日志。", "warn")
         return {"ok": True}
 
     def scan(self):
@@ -303,7 +320,9 @@ class Backend:
         is_mlx = bool(m and m["kind"] == "mlx")
         is_ollama = bool(m and m["kind"] == "ollama")
         blind = bool(m and m.get("drive") == "none")
-        model_ok = mlx_loaded if is_mlx else (
+        incomplete = is_mlx and m.get("ready") is False
+        protocol = self.controller == "mineflayer" or self.mc_loop or self._loop_kind == "mc"
+        model_ok = (mlx_loaded and not incomplete) if is_mlx else (
             m["name"] in [x.get("name") for x in (tags or [])] if is_ollama else False)
 
         mc_port = None
@@ -316,7 +335,7 @@ class Backend:
             "browser": ego_driver.available(),
             "gateway": core.port_open(3000),
             "engine": core.DESKTOP_PLAY.exists() and core.AUTOPLAY.exists()
-                      and Path(core.NODE).exists() and Path(core.CLICLICK).exists(),
+                      and Path(core.NODE).exists() and (protocol or Path(core.CLICLICK).exists()),
             "static": core.static_ok(),
             "mc": core.port_open(mc_port) if 1 <= mc_port <= 65535 else False,
         }
@@ -327,6 +346,8 @@ class Backend:
             texts = {"infer": "不能看图"}
         elif not m:
             texts = {"infer": "未选择模型"}
+        elif incomplete:
+            texts = {"infer": "权重不完整"}
         elif is_mlx:
             texts = {"infer": "已加载" if mlx_loaded else "未启动"}
         else:
@@ -342,6 +363,8 @@ class Backend:
             h_infer = "换成带视觉的模型；游戏网页不受影响"
         elif not m:
             h_infer = "在模型下拉框选择一个模型"
+        elif incomplete:
+            h_infer = m.get("note") or "请检查 Lumine 2 MLX 权重目录"
         elif is_mlx and not mlx_loaded:
             h_infer = "点「启动模型」加载权重"
         elif is_ollama and not ok["infer"]:
@@ -352,7 +375,8 @@ class Backend:
             "infer": h_infer,
             "browser": "网页专用输入" if ok["browser"] else "请安装 ego-browser",
             "gateway": "自定义网页与在线游戏使用",
-            "engine": "缺少 node / cliclick 等依赖" if not ok["engine"] else "本地游戏可正常驱动",
+            "engine": ("检查 Node 与 Mineflayer 依赖" if protocol else "检查 node / cliclick 等依赖")
+                      if not ok["engine"] else "本地驱动就绪",
             "static": "打开内置游戏网页时会自动启动" if not ok["static"] else "内置游戏网页可玩",
             "mc": "MC 后台玩时自动拉起本地 26.1 离线服务端" if not ok["mc"] else "协议 bot 可直连本地服务端",
         }
@@ -395,6 +419,8 @@ class Backend:
         elif blind:
             title, tone, sub = "模型不可用 · 不能看图", "warn", \
                 "当前模型是纯文本模型，玩不了本地游戏；换成带视觉的模型即可（游戏网页不受影响）"
+        elif incomplete:
+            title, tone, sub = "权重不完整", "warn", h_infer
         elif ok["engine"] and ok["infer"]:
             title, tone, sub = "运行正常", "good", f"{m['name']} 已就绪，可以开始自动玩"
         elif ok["engine"]:
@@ -406,7 +432,7 @@ class Backend:
             else:
                 sub = "所选模型不可用，换一个模型或检查 Ollama"
         else:
-            title, tone, sub = "环境异常", "bad", "缺少本地游戏依赖（node / cliclick）；游戏网页仍可尝试"
+            title, tone, sub = "环境异常", "bad", hints["engine"]
 
         return {"tone": tone, "title": title, "sub": sub, "checks": checks,
                 "plannerConfigured": self.planner_configured(), "mlxLoaded": bool(mlx_loaded),
@@ -421,22 +447,21 @@ class Backend:
             if self._pending_play:
                 self.q.put(("pending", True))
             return {"ok": True, "msg": "模型已就绪"}
+        if not self._service_lock.acquire(blocking=False):
+            return {"ok": True, "msg": "正在等待模型服务启动"}
         self.log("[模型] 正在启动推理服务…", "warn")
         threading.Thread(target=self._service_worker, daemon=True).start()
         return {"ok": True, "msg": "正在启动模型"}
 
     def _service_worker(self):
         log = core.ROOT / "minecraft/runs/app-service.log"
-        log.parent.mkdir(parents=True, exist_ok=True)
-        lf = open(log, "ab")
+        lf = None
         model_name = Path((self.model or {}).get("path") or str(core.ROOT / "lumine2")).name
         try:
-            # workflow.py serve 只接受 --port；MLX 权重固定从 lumine2 目录加载，
-            # 且必须用装有 mlx_vlm 的 MLX_PY 启动（不能用 launcher 的 python3）。
-            p = subprocess.Popen(
-                [core.MLX_PY, str(core.ROOT / "lumine2/workflow.py"), "serve",
-                 "--port", "8909"],
-                cwd=str(core.ROOT / "lumine2"), stdout=lf, stderr=subprocess.STDOUT,
+            cmd = core.mlx_service_cmd(self.model)
+            log.parent.mkdir(parents=True, exist_ok=True)
+            lf = open(log, "ab")
+            p = subprocess.Popen(cmd, cwd=str(core.ROOT / "lumine2"), stdout=lf, stderr=subprocess.STDOUT,
                 env=core.ENV, start_new_session=True)
             core.STATE_FILE.write_text(json.dumps({"pid": p.pid}, indent=2))
             self.q.put(("out", f"[模型] 启动 pid={p.pid} · {model_name}\n"))
@@ -459,11 +484,12 @@ class Backend:
                 self.q.put(("pending", ok))
         except Exception as e:
             self.q.put(("out", f"[模型] ✗ {e}\n"))
+            if self._pending_play:
+                self.q.put(("pending", False))
         finally:
-            try:
+            self._service_lock.release()
+            if lf is not None:
                 lf.close()
-            except Exception:
-                pass
             self.q.put(("refresh", None))
 
     @staticmethod
@@ -501,12 +527,40 @@ class Backend:
                 (Path.home() / ".dsh/profiles/desktop/cordis.patch.yml").is_file())
 
     def start_play(self, payload):
+        if not self._start_lock.acquire(blocking=False):
+            return {"ok": False, "error": "已有任务正在启动"}
+        try:
+            return self._start_play(payload, self._generation)
+        finally:
+            self._start_lock.release()
+
+    def _start_play(self, payload, generation):
         with self.proc_lock:
-            if self.proc and self.proc.poll() is None:
+            if self.proc or self.mc_loop or self.auto_loop:
                 return {"ok": False, "error": "已有任务在进行，请先停止或等待完成。"}
 
         # ── 第一段：只校验，不改任何状态（校验失败后 mode / autoLoop / steps 必须原样） ──
+        if self._pending_play:
+            return {"ok": False, "error": "模型还在启动，请等待或停止当前任务"}
         mode = payload.get("mode", self.mode)
+        controller = payload.get("controller", self.controller)
+        policy = payload.get("mcPolicy", "legacy")
+        frames = parse_int_strict(payload.get("mcMlxFrames", 1))
+        planner = payload.get("mcPlanner", "off")
+        mc_goal = payload.get("mcGoal", "defeat_ender_dragon")
+        count = payload.get("mcGoalCount", 3)
+        resume_id = payload.get("mcResumeId")
+        previous = self.mc_mission if resume_id is not None and self.mc_mission else {}
+        research = payload.get("mcResearch", previous.get("researchEnabled", True))
+        if planner != "off" and mode != "mc":
+            return {"ok": False, "error": "千问规划只适用于 Minecraft 后台玩"}
+        if planner == "off" and any(k in payload for k in ("mcResumeId", "mcGoal", "mcGoalCount", "mcResearch")):
+            return {"ok": False, "error": "使用任务选项前请开启千问规划"}
+        if mode == "mc" or (mode == "local" and controller == "mineflayer"):
+            try:
+                core.mc_control_args(policy, frames)
+            except ValueError as exc:
+                return {"ok": False, "error": str(exc)}
         if mode not in ("local", "web", "auto", "mc"):
             return {"ok": False, "error": "无效模式（可选 web / local / auto / mc）"}
         steps = parse_int_strict(payload.get("steps", self.steps))
@@ -515,7 +569,6 @@ class Backend:
         if not 1 <= steps <= 100:
             return {"ok": False, "error": "步数需在 1-100 之间"}
 
-        controller = payload.get("controller", self.controller)
         host_raw = payload.get("mcHost", self.mc_host)
         port_raw = payload.get("mcPort", self.mc_port)
         allow_raw = payload.get("allowControl", self.allow_control)
@@ -525,10 +578,20 @@ class Backend:
         mc_target = None
         if mode == "mc":
             if self.background.minecraft_active():
-                return dict(ok=False,error='请先停止并行列表中的 Minecraft')
-            if not self.model or self.model["drive"] == "none":
-                return {"ok": False, "error": "MC 后台玩需要带视觉的模型，请换一个视觉模型"}
-            if self.model["kind"] == "ollama" and core.ollama_tags() is None:
+                return {"ok": False, "error": "请先停止并行列表中的 Minecraft"}
+            mc_model = self.model
+            try:
+                core.mc_planner_args((mc_model or {}).get("id"), policy, planner, mc_goal, count,
+                                     resume_id, research)
+                if planner == "qwen":
+                    mc_planner.load_config()
+            except ValueError as exc:
+                return {"ok": False, "error": str(exc)}
+            if not mc_model or mc_model["drive"] == "none":
+                return {"ok": False, "error": "请先选择视觉模型。Lumine 2 的 MLX 权重需放在 ~/.dsh/team-game/lumine2，随后重新检测。"}
+            if mc_model["kind"] == "mlx" and mc_model.get("ready") is False:
+                return {"ok": False, "error": mc_model.get("note") or "缺少完整 MLX 权重"}
+            if mc_model["kind"] == "ollama" and core.ollama_tags() is None:
                 return {"ok": False, "error": "Ollama 未运行，请先启动 Ollama，或改用 MLX 模型"}
             mc_port = parse_int_strict(port_raw, allow_str=True)
             if mc_port is None or not 1 <= mc_port <= 65535:
@@ -536,6 +599,11 @@ class Backend:
             mc_host = str(host_raw or "127.0.0.1").strip() or "127.0.0.1"
             if not core.valid_mc_host(mc_host):
                 return {"ok": False, "error": "MC 服地址只允许字母、数字、点、连字符和冒号（IPv6）"}
+            if resume_id is not None:
+                if (previous.get("status") != "paused" or previous.get("missionId") != resume_id
+                        or previous.get("goal") != mc_goal or previous.get("goalCount") != count
+                        or previous.get("host") != mc_host or str(previous.get("port")) != str(mc_port)):
+                    return {"ok": False, "error": "只能在相同服务器、总目标和数量下继续上一次暂停的任务"}
             pre = core.run_json(core.MC_CONTROLLER, "probe", timeout=15)
             if not pre or not pre.get("ok"):
                 hint = (pre or {}).get("hint") or \
@@ -549,6 +617,8 @@ class Backend:
                 return {"ok": False, "error": "先选一款本地游戏，或点「添加应用」"}
             if not self.model or self.model["drive"] == "none":
                 return {"ok": False, "error": "当前模型不能看图，请换一个视觉模型"}
+            if self.model["kind"] == "mlx" and self.model.get("ready") is False:
+                return {"ok": False, "error": self.model.get("note") or "缺少完整 MLX 权重"}
             if self.model["kind"] == "ollama" and core.ollama_tags() is None:
                 return {"ok": False, "error": "Ollama 未运行，请先启动 Ollama，或改用 MLX 模型 / 游戏网页"}
             if controller not in ("input", "mineflayer"):
@@ -589,50 +659,80 @@ class Backend:
                 return {"ok": False, "error": "网页模型网关未连接，请检查本机 3000 端口"}
 
         # ── 第二段：校验通过，提交状态并启动 ──
-        self.web_options = ["--adaptive", "--goal=" + goal] if adaptive else []
-        self.mode = "local" if mode == "mc" else mode
-        # 只有显式后台自动玩 / MC 后台玩才开启续跑；手动点任何一次都关闭，避免误续跑。
-        self.auto_loop = mode in ("auto", "mc")
-        self.mc_loop = mode == "mc"
-        self._loop_kind = "mc" if mode == "mc" else ("web" if mode == "auto" else None)
-        self.steps = steps
+        with self.proc_lock:
+            if generation != self._generation:
+                return {"ok": False, "error": "启动已取消"}
+            if planner == "qwen" and self.model != mc_model:
+                return {"ok": False, "error": "视觉模型已变更，请重新开始任务"}
+            self._generation += 1
+            generation = self._generation
+            self.web_options = ["--adaptive", "--goal=" + goal] if adaptive else []
+            self.mode = "local" if mode == "mc" else mode
+            # 网页轮换与原有 MC 图像规划自动续跑。观察、直控和千问任务每次只跑一轮。
+            self.auto_loop = mode == "auto" or (mode == "mc" and policy == "legacy")
+            self.mc_loop = mode == "mc"
+            self._loop_kind = "mc" if mode == "mc" else ("web" if mode == "auto" else None)
+            self._mc_policy, self._mc_frames = policy, frames
+            self._mc_planner = planner
+            self._mc_round_pending = False
+            if planner == "qwen":
+                self.mc_mission = dict(previous,
+                                       missionId=resume_id, goal=mc_goal, goalCount=count,
+                                       host=mc_host, port=mc_port, status="planning", reason="",
+                                       researchEnabled=research, research="")
+            self.steps = steps
 
         if mode == "mc":
             # 自动确保本地 26.1 离线服务端在线（已在线则复用，不重复起 java）。
             self.log(f"\n=== Minecraft 后台玩 · 每回合 {steps} 步 · 协议控制（零键鼠 / 零桌面） ===", "cmd")
             sr = core.run_json(core.MC_SERVER, "start", "--port", str(mc_port), timeout=75)
+            if sr:
+                self._remember_mc_start(sr)
+            if generation != self._generation:
+                return {"ok": False, "error": "启动已取消"}
             if not sr or not sr.get("ok"):
                 self.auto_loop = False
                 self.mc_loop = False
                 self._loop_kind = None
                 err = (sr or {}).get("error") or "本地 MC 服务端启动失败"
+                if planner == "qwen":
+                    self.mc_mission = dict(self.mc_mission, status="paused" if resume_id else "failed",
+                                           reason=err)
                 self.log(f"[MC 服] ✗ {err}", "err")
                 self.set_run("MC 服未就绪", "bad")
                 return {"ok": False, "error": err}
-            self._remember_mc_start(sr)
             self.mc_server = sr.get("status") or core.run_json(core.MC_SERVER, "status", timeout=10)
             self.log("[MC 服] " + ("复用已运行的本地服务端" if sr.get("reused")
                                  else "已启动本地 26.1 离线服务端"), "ok")
             self.mc_probe = pre
             self._mc_target = mc_target
-            self._mc_model = self.model["id"]
+            self._mc_model = mc_model["id"]
             self.mc_host = mc_host
             self.mc_port = str(mc_port)
             if not pre.get("offscreenReady"):
-                self.log("[视觉] 当前视觉：状态示意图（不是真实画面）", "warn")
+                self.log("[视觉] 优先用第一人称体素简图，失败时才用状态图。实际画面类型见每步日志。", "warn")
             self.log("[安全] 不截屏、不动键鼠、不启动客户端、不占用户桌面", "warn")
             cmd = core.build_mc_auto_cmd(core.PY, core.DESKTOP_PLAY, mc_target, steps,
-                                         self.model["id"], host=mc_host, port=mc_port)
+                                         self._mc_model, host=mc_host, port=mc_port,
+                                         policy=policy, frames=frames, planner=planner,
+                                         goal=mc_goal, goal_count=count, resume_id=resume_id,
+                                         research=research)
             self.log(f"[命令] {display_command(cmd)}", "info")
-            if self.model["kind"] == "mlx":
+            if mc_model["kind"] == "mlx":
                 h = core.service_health()
                 if not (h and h.get("loaded")):
-                    self._pending_play = (cmd, "Minecraft 后台玩", "mc")
+                    with self.proc_lock:
+                        if generation != self._generation:
+                            return {"ok": False, "error": "启动已取消"}
+                        self._pending_play = (cmd, "Minecraft 后台玩", "mc", generation)
                     self.log("[模型] 推理服务未就绪，先自动启动…", "warn")
                     self.set_run("正在启动模型…", "warn")
                     self.start_service()
                     return {"ok": True, "msg": "正在启动模型，就绪后自动继续"}
-            self.set_run("MC 后台玩中…", "ok")
+            with self.proc_lock:
+                if generation != self._generation:
+                    return {"ok": False, "error": "启动已取消"}
+                self.set_run("MC 后台玩中…", "ok")
         elif mode == "auto":
             # 后台自动玩：自动轮转零依赖网页游戏，不占键鼠/桌面。
             self.log(f"\n=== 后台自动玩 · 每回合 {steps} 步 · 自动轮转网页游戏 ===", "cmd")
@@ -646,12 +746,13 @@ class Backend:
             if controller == "mineflayer":
                 self.mc_probe = pre
                 if not pre.get("offscreenReady"):
-                    self.log("[视觉] 当前视觉：状态示意图（不是真实画面）", "warn")
+                    self.log("[视觉] 优先用第一人称体素简图，失败时才用状态图。实际画面类型见每步日志。", "warn")
                 if self.allow_control:
                     self.log("[安全] 免占用模式忽略接管键鼠", "warn")
                     self.allow_control = False
                 cmd = core.build_local_cmd(core.PY, core.DESKTOP_PLAY, local_it["id"], steps, self.model["id"],
-                                           controller="mineflayer", host=mc_host, port=mc_port)
+                                           controller="mineflayer", host=mc_host, port=mc_port,
+                                           policy=policy, frames=frames)
                 if goal:
                     cmd.append("--instruction=" + goal)
                 self.log("[安全] 免占用模式：不截屏、不动键鼠、不启动客户端、不占桌面", "warn")
@@ -672,7 +773,10 @@ class Backend:
             if self.model["kind"] == "mlx":
                 h = core.service_health()
                 if not (h and h.get("loaded")):
-                    self._pending_play = (cmd, local_it["name"], "local")
+                    with self.proc_lock:
+                        if generation != self._generation:
+                            return {"ok": False, "error": "启动已取消"}
+                        self._pending_play = (cmd, local_it["name"], "local", generation)
                     self.log("[模型] 推理服务未就绪，先自动启动…", "warn")
                     self.set_run("正在启动模型…", "warn")
                     self.start_service()
@@ -682,22 +786,32 @@ class Backend:
             cmd = core.build_web_cmd(core.PY, core.AUTOPLAY, web_it["id"], steps) + self.web_options
             self.set_run("正在自动玩…", "warn")
 
-        self._run_bg(cmd, str(core.APP_DIR))
+        self._run_bg(cmd, str(core.APP_DIR), generation)
         return {"ok": True}
 
     def set_run(self, text, tone):
         self.run_status = {"text": text, "tone": tone}
 
-    def _run_bg(self, cmd, cwd):
-        threading.Thread(target=self._worker, args=(cmd, cwd), daemon=True).start()
+    def _run_bg(self, cmd, cwd, generation):
+        threading.Thread(target=self._worker, args=(cmd, cwd, generation), daemon=True).start()
 
-    def _worker(self, cmd, cwd):
+    def _worker(self, cmd, cwd, generation):
         try:
-            shell = isinstance(cmd, str)
-            p = subprocess.Popen(cmd, shell=shell, cwd=cwd, stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT, text=True, bufsize=1,
-                                 env=core.ENV, start_new_session=True)
+            # 停止与创建、登记子进程互斥，取消后旧线程不能再启动 bot。
             with self.proc_lock:
+                if generation != self._generation or self.proc is not None:
+                    return
+                env = core.ENV
+                if (self.mc_loop and self._mc_planner == "qwen"
+                        and cmd[:2] == [str(core.PY), str(core.DESKTOP_PLAY)]
+                        and core.cmd_has(cmd, "--mc-planner", "qwen")):
+                    env = dict(core.ENV)
+                    for k in ("AUTOPLAY_QWEN_BASE_URL", "AUTOPLAY_QWEN_MODEL", "AUTOPLAY_QWEN_API_KEY"):
+                        if k in os.environ:
+                            env[k] = os.environ[k]
+                p = subprocess.Popen(cmd, shell=isinstance(cmd, str), cwd=cwd, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, text=True, bufsize=1,
+                                     env=env, start_new_session=True)
                 self.proc = p
             cmd_lock = core.APP_DIR / ".command-pgid"
             try:
@@ -714,10 +828,10 @@ class Backend:
             self.q.put(("out", f"[异常] {e}\n"))
             self.q.put(("rc", -1))
 
-    def _auto_continue(self):
+    def _auto_continue(self, generation):
         """后台自动玩：延迟后自动触发下一回合（不再重复走 start_play 的模式判断）。"""
         time.sleep(3)
-        if not self.auto_loop:
+        if not self.auto_loop or generation != self._generation:
             return
         with self.proc_lock:
             if self.proc and self.proc.poll() is None:
@@ -725,7 +839,8 @@ class Backend:
         steps = self.steps
         if self._loop_kind == "mc":
             cmd = core.build_mc_auto_cmd(core.PY, core.DESKTOP_PLAY, self._mc_target, steps,
-                                         self._mc_model, host=self.mc_host, port=self.mc_port)
+                                         self._mc_model, host=self.mc_host, port=self.mc_port,
+                                         policy=self._mc_policy, frames=self._mc_frames)
             label = "Minecraft 后台玩"
             running_text = "MC 后台玩中…"
         else:
@@ -735,10 +850,16 @@ class Backend:
         self.log(f"\n=== {label} · 下一回合 · {steps} 步 ===", "cmd")
         # 新回合真正开始后立刻回到「运行中」文案（否则第 2 回合起仍停在「准备下一回合…」）
         self.set_run(running_text, "ok")
-        self._run_bg(cmd, str(core.APP_DIR))
+        self._run_bg(cmd, str(core.APP_DIR), generation)
 
     def _kill_proc(self, sig):
         with self.proc_lock:
+            if sig == signal.SIGTERM:
+                # 关闭会话时一并撤销仍在等模型、服务端或下一轮的任务。
+                self._generation += 1
+                self.auto_loop = self.mc_loop = False
+                self._loop_kind = None
+                self._pending_play = None
             p = self.proc
         if p and p.poll() is None:
             try:
@@ -750,10 +871,6 @@ class Backend:
 
     def shutdown_cleanup(self):
         """服务退出前终止正在跑的任务进程组，避免关窗后子进程（autoplay.py / ego-browser / mc_bridge）成为孤儿。"""
-        self.auto_loop = False
-        self.mc_loop = False
-        self._loop_kind = None
-        self._pending_play = None
         if self._kill_proc(signal.SIGTERM):
             for _ in range(12):
                 with self.proc_lock:
@@ -776,16 +893,20 @@ class Backend:
 
     def stop_command(self):
         # 停止后台自动玩 / MC 后台玩：先关续跑标志（即使在回合间隙也算成功），再杀当前进程
-        was_auto = self.auto_loop
-        self.auto_loop = False
-        self.mc_loop = False
-        self._loop_kind = None
         with self.proc_lock:
+            self._generation += 1
+            was_auto = self.auto_loop or self.mc_loop or bool(self._pending_play) or self._start_lock.locked()
+            if self.mc_loop and self._mc_planner == "qwen":
+                self.mc_mission = dict(self.mc_mission, status="cancelled", reason="用户已停止任务")
+            self._pending_play = None
+            self.auto_loop = self.mc_loop = False
+            self._loop_kind = None
+            self._mc_round_pending = False
             p = self.proc
+            # 进程已退出但 rc 仍在队列中时，也不能把用户的停止覆盖成成功。
+            self._stopping = p is not None
         if p and p.poll() is None:
             try:
-                with self.proc_lock:
-                    self._stopping = True
                 os.killpg(os.getpgid(p.pid), signal.SIGTERM)
                 self.log("[停止] 正在停止当前任务…", "warn")
                 self.set_run("正在停止…", "warn")
@@ -834,6 +955,48 @@ class Backend:
                  "ok" if action == "start" else "warn")
         return {"ok": True, "mcServer": self.mc_server}
 
+    def _mission_update(self, update):
+        if not isinstance(update, dict):
+            return False
+        ident, status = update.get("missionId"), update.get("status")
+        if (not isinstance(ident, str) or not re.fullmatch(r"[0-9a-f]{32}", ident)
+                or not isinstance(status, str) or status not in MISSION_STATUS):
+            return False
+        with self.proc_lock:
+            if not self.mc_loop or self._mc_planner != "qwen":
+                return False
+            prior = self.mc_mission
+            if prior.get("missionId") not in (None, ident) or any(
+                    update.get(k, prior[k]) != prior[k] for k in ("goal", "goalCount", "host", "port")):
+                return False
+            # 仅展示子进程的公开摘要。服务器、原始目标和数量取自本轮已校验参数。
+            self.mc_mission = {**prior, **{k: update[k] for k in MISSION_FIELDS if k in update}}
+            if status in ("running", "planning"):
+                label, tone = MISSION_STATUS[status]
+                self.set_run(f"千问规划 · {label}", tone)
+            return True
+
+    def _finish_mission(self, rc):
+        """需有任务终态与退出码相互印证，达到步数上限只暂停。调用方持有 proc_lock。"""
+        mission = self.mc_mission
+        status = mission["status"]
+        expected_rc = {"completed": 0, "paused": 3, "blocked": 3, "cancelled": 130,
+                       "failed": 1}
+        bad_count = (status == "completed" and mission["goal"] == "collect_oak" and
+                     (type(mission.get("progress")) is not int or mission["progress"] < mission["goalCount"]))
+        if bad_count or (status != "failed" and (not self._mc_round_pending or expected_rc.get(status) != rc)):
+            status = "failed"
+            self.mc_mission = dict(self.mc_mission, status=status, reason="进程未返回有效的任务结果")
+        if self._mc_round_pending:
+            self._record_mc_round(rc)
+        self._mc_round_pending = False
+        self.mc_loop = self.auto_loop = False
+        self._loop_kind = None
+        label, tone = MISSION_STATUS[status]
+        self.set_run(f"千问规划 · {label}", tone)
+        tag = "ok" if status == "completed" else "err" if status == "failed" else "warn"
+        self.log(f"[千问规划] {label} {self.mc_mission.get('reason') or ''}".rstrip(), tag)
+
     def _pump(self):
         while True:
             try:
@@ -851,10 +1014,22 @@ class Backend:
                     except (KeyError, TypeError, ValueError):
                         self.log("[网页] 无法解析本轮结果", "warn")
                         continue
-                self.log(val, core.App._classify(val))
+                if self._mc_planner == "qwen" and str(val).startswith("MISSION "):
+                    try:
+                        self._mission_update(json.loads(val[8:]))
+                    except ValueError:
+                        self.log("[千问规划] 进度记录格式错误", "warn")
+                    continue
+                if not (self._mc_planner == "qwen" and str(val).startswith("SUMMARY ")):
+                    self.log(val, core.App._classify(val))
                 if self._loop_kind == "mc" and str(val).startswith("SUMMARY "):
                     try:
                         s = json.loads(str(val).split("SUMMARY ", 1)[1])
+                        if not isinstance(s, dict):
+                            continue
+                        if self._mc_planner == "qwen" and not self._mission_update(s.get("mission")):
+                            self.log("[千问规划] 缺少有效的任务结果", "warn")
+                            continue
                         st = self.mc_stats
                         self.mc_stats = {
                             "rounds": st["rounds"] + 1,
@@ -866,6 +1041,7 @@ class Backend:
                             "totalEscapes": st.get("totalEscapes", 0),
                             "totalTravel": st.get("totalTravel", 0.0),
                             "lastRound": now_ts(),
+                            **{k: s.get(k) for k in mc_stats.MODEL_METRICS},
                         }
                         self._mc_round_pending = True
                     except (ValueError, TypeError, KeyError):
@@ -876,6 +1052,12 @@ class Backend:
                     was_stopping = self._stopping
                     self._stopping = False
                     self.proc = None
+                    finished_mission = self.mc_loop and self._mc_planner == "qwen" and not was_stopping
+                    if finished_mission:
+                        self._finish_mission(val)
+                if finished_mission:
+                    self.health = self._compute_health()
+                    continue
                 if was_stopping:
                     # 用户主动停止：不是失败，也不触发续跑、不写红色「上次失败」
                     self.log(f"[停止] 已停止（进程退出码 {val}）", "warn")
@@ -886,7 +1068,6 @@ class Backend:
                 if has_summary:
                     self._mc_round_pending = False
                     self._record_mc_round(val)
-                if has_summary:
                     st = self.mc_stats
                     self.log(f"\n[完成] 第 {st['rounds']} 轮 · {st['parseOk']}/{st['steps']} 解析成功 · "
                              f"{st['commandsSent']} 步实际输入 · "
@@ -899,8 +1080,11 @@ class Backend:
                     label = "MC 后台玩" if self._loop_kind == "mc" else "后台自动玩"
                     self.set_run(f"{label}中 · 准备下一回合…", "ok")
                     self.log("[后台] 3 秒后自动开始下一回合（点停止可随时结束）", "info")
-                    threading.Thread(target=self._auto_continue, daemon=True).start()
+                    threading.Thread(target=self._auto_continue, args=(self._generation,), daemon=True).start()
                 else:
+                    if self.mc_loop and not self.auto_loop:
+                        self.mc_loop = False
+                        self._loop_kind = None
                     if self.auto_loop and not ok:
                         self.log("[后台] 本回合失败，停止自动续跑", "warn")
                         self.auto_loop = False
@@ -914,7 +1098,9 @@ class Backend:
                 pending, self._pending_play = self._pending_play, None
                 if not pending:
                     continue
-                cmd, name, mode = pending
+                cmd, name, mode, generation = pending
+                if generation != self._generation:
+                    continue
                 if val:
                     self.log("[模型] 就绪，继续", "ok")
                     if mode == "mc":
@@ -923,8 +1109,14 @@ class Backend:
                         self.set_run("正在连接 MC 服…", "warn")
                     else:
                         self.set_run("正在启动游戏…" if core.cmd_has(cmd, "--allow-control") else "正在观察…", "warn")
-                    self._run_bg(cmd, str(core.APP_DIR))
+                    self._run_bg(cmd, str(core.APP_DIR), generation)
                 else:
+                    self.auto_loop = self.mc_loop = False
+                    self._loop_kind = None
+                    if mode == "mc" and self._mc_planner == "qwen":
+                        self.mc_mission = dict(self.mc_mission,
+                                               status="paused" if self.mc_mission.get("missionId") else "failed",
+                                               reason="Lumine 2 启动失败")
                     self.set_run("模型未就绪", "bad")
                     self.log("[模型] 启动失败，未开始任务", "err")
 
@@ -946,6 +1138,10 @@ class Backend:
             "mode": self.mode,
             "autoLoop": self.auto_loop,
             "mcLoop": self.mc_loop,
+            "mcPolicy": self._mc_policy,
+            "mcMlxFrames": self._mc_frames,
+            "mcPlanner": self._mc_planner,
+            "mcMission": self.mc_mission,
             "mcStats": dict(self.mc_stats),
             "mcGuides": self.mc_guides_report(),
             "mcServer": dict(self.mc_server or {}),
@@ -1098,6 +1294,8 @@ class Server(ThreadingHTTPServer):
 
 
 def main():
+    global BACKEND
+    core.APP_DIR.mkdir(parents=True, exist_ok=True)
     # 独占锁：防止 launcher 与手工后台常驻命令同时拉起两个 webui_server。
     lock_path = core.APP_DIR / ".webui.lock"
     lock_fd = open(lock_path, "a+")
@@ -1107,7 +1305,6 @@ def main():
         print("[webui] 已有实例在运行，本实例退出", flush=True)
         lock_fd.close()
         return
-    global BACKEND
     BACKEND = Backend()
     srv = Server(("127.0.0.1", PORT), Handler)
 

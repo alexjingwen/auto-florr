@@ -120,10 +120,60 @@
           </div>
           <div class="mc-banner-text">
             <strong>Minecraft 后台玩 <span class="mc-stats" id="mcStats" hidden></span></strong>
-            <span>自动拉起本地 26.1 离线服 + 协议 bot，零键鼠 / 零桌面，持续探索并自动续跑</span>
+            <span id="mcPolicyHint">Qwen 根据画面联网规划，视觉模型自主操作，每轮结束后自动续跑。</span>
+            <span id="mcPausedHint" hidden>上次千问任务已暂停。选择 Lumine 2 和模型直控，开启千问规划后可继续。</span>
+            <span id="mcLastModel" hidden></span>
           </div>
-          <span class="mc-guide-status" id="mcGuideStatus" title="攻略官自动刷新状态">攻略：检测中</span>
-          <button class="btn btn-subtle mc-server-btn" id="btnMcGuide" title="立即联网刷新攻略并更新策略">刷新攻略</button>
+          <select id="mcPolicy" aria-label="Minecraft 控制方式">
+            <option value="legacy">图像规划 · 自动续跑</option>
+            <option value="observe">只观察 · 单轮</option>
+            <option value="model">模型直控 · 单轮</option>
+          </select>
+          <select id="mcMlxFrames" aria-label="直控时使用的连续画面数" hidden>
+            <option value="1">单帧</option>
+            <option value="2">连续 2 帧</option>
+            <option value="3">连续 3 帧</option>
+            <option value="4">连续 4 帧</option>
+          </select>
+          <section class="mc-planner" id="mcPlannerBox" aria-label="千问规划" hidden>
+            <div class="mc-plan-options">
+              <label class="check-inline">
+                <input type="checkbox" id="mcPlanner">千问规划
+              </label>
+              <label class="check-inline" id="mcResearchField" hidden>
+                <input type="checkbox" id="mcResearch" checked>自动查攻略和版本更新
+              </label>
+              <div class="mc-plan-options" id="mcGoals" hidden>
+                <label for="mcGoal">总目标</label>
+                <select id="mcGoal">
+                  <option value="defeat_ender_dragon">通关 · 击败末影龙</option>
+                  <option value="collect_oak">凑齐橡木原木</option>
+                </select>
+                <label class="field-inline" id="mcCountField" hidden>
+                  <input type="number" id="mcGoalCount" aria-label="橡木原木目标数量" value="3" min="1" max="64">块
+                </label>
+              </div>
+            </div>
+            <p id="mcPlanHint"></p>
+            <p id="mcResearchNote" hidden>只查询官方来源，不向攻略网页发送游戏状态。</p>
+            <div id="mcMission" hidden>
+              <div class="mc-mission-head" aria-live="polite">
+                <strong id="mcMissionPhase"></strong>
+                <span id="mcMissionProgress"></span>
+              </div>
+              <progress id="mcProgress" aria-label="当前子目标进度" hidden></progress>
+              <p id="mcInstruction"></p>
+              <p id="mcResearchStatus" hidden></p>
+              <p id="mcMissionReason" hidden></p>
+              <details id="mcPlanDetails" hidden>
+                <summary id="mcPlanSummary">阶段计划</summary>
+                <ol id="mcPlan"></ol>
+              </details>
+              <button class="btn btn-subtle" id="btnMcResume" hidden>继续上次任务</button>
+            </div>
+          </section>
+          <span class="mc-guide-status" id="mcGuideStatus">Qwen 自主规划 · 无动作辅助</span>
+          <button class="btn btn-subtle mc-server-btn" id="btnMcGuide" title="请求 Qwen 在下一轮重新搜索攻略">刷新攻略</button>
           <button class="btn btn-subtle mc-server-btn" id="btnMcServer" title="启动/停止本地 MC 服务端">本地服：检测中</button>
           <button class="btn btn-mc" id="btnMcAuto">
             <svg viewBox="0 0 24 24" class="btn-ico"><path d="M5 3l14 9-14 9z"/></svg>

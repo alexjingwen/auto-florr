@@ -78,7 +78,10 @@ class Stages:
         self.path=path
         self.version=version
         if old:
+            changed_view = self.view.startswith('agent-v1') and old.get('mcView') != obs.get('view')
             for field in ('task','mission','evidence','version','progress','recent_tasks'):
+                if changed_view and field not in ('mission', 'version'):
+                    continue
                 setattr(p,field,old[field])
             self.events=old['events']
             self.route=old['route']
@@ -96,6 +99,15 @@ class Stages:
         measured={k:state[k] for k in ('hud','acceptance','inventory','pos','health','score','level') if k in state}
         prior['observed']=measured
         prior['frame']=hashlib.sha256(Path(frame).read_bytes()).hexdigest()
+        if self.view.startswith('adaptive:web:') and result.get('control') in ('wait','done'):
+            # web_agent checks the HUD locally. A pending review must never
+            # dispatch input or commit an unsupported advance to the checkpoint.
+            if result['control']=='done' and (state.get('acceptance') or {}).get('complete') is not True:
+                result['control']='wait'
+                prior['rejected']='没有可核实的达标或终局证据，重新观察'
+            if result['control']=='wait':
+                result['stage']='continue' if prior['task'] else 'start'
+                return
         if result.get('stage')=='advance':
             last=self.events[-1] if self.events else {}
             if not prior['task'] or not prior['criterion']:
@@ -118,5 +130,6 @@ class Stages:
         self.events=(self.events+[obs])[-40:]
         data={k:getattr(p,k) for k in ('task','mission','evidence','version','progress','recent_tasks')}
         put(self.path,dict(data,identity=self.path.stem,slot=self.slot,game=p.name,goal=p.goal,
-            gameVersion=self.version,route=p.profile.get('route',''),events=self.events,
+            gameVersion=self.version,mcView=getattr(p,'mc_view',None),
+            route=p.profile.get('route',''),events=self.events,
             sources=self.guide,quote=p.profile.get('guide_notes','')))

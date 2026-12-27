@@ -16,6 +16,17 @@ from stage_store import Stages
 HOME = Path.home()
 CACHE = HOME / '.dsh/team-game/app/guides/qwen'
 MODEL = 'qwen3.8-flash-next'
+WEB_CONTROLS = ('native', 'wait', 'done')
+
+
+def mc_view_note(view):
+    if view == '俯视状态示意图':
+        return '输入是俯视状态示意图，中心黄色为自己，上方为前进方向，右侧为自身右方。空白区域不代表可通行。'
+    if view == '第一人称体素简图':
+        return '输入是第一人称体素简图，缺少实体和界面。'
+    if view == '第一人称区块渲染':
+        return '输入是第一人称区块渲染，没有客户端HUD、物品图标、裂纹动画、选中框或生物模型。'
+    return '视图类型未知，不推测方向。'
 
 
 STAGE_POLICY = (
@@ -43,8 +54,9 @@ def ask(prompt, frame):
             if prompt.startswith("网页规划"):
                 fields += ("control",)
                 control = clean(result.get("control"),90)
-                if control not in ("native","done"):
+                if control not in WEB_CONTROLS:
                     raise ValueError("planner cannot drive inputs")
+                result["control"] = control
             if TASK_STYLE in prompt:
                 fields += ("answer",)
             for field in fields:
@@ -53,7 +65,7 @@ def ask(prompt, frame):
         except (KeyError,ValueError,TypeError,IndexError):
             if attempt: raise
             if prompt.startswith("网页规划"):
-                prompt += " control只能是native或done，不得输出输入指令。"
+                prompt += " control只能是native、wait或done，不得输出输入指令。"
             prompt += " 严格按要求返回非空字符串字段，只输出一个JSON对象，不输出推理或动作标签。"
 
 def _request_json(prompt, frame):
@@ -75,7 +87,7 @@ def _request_json(prompt, frame):
     if "stage" in props:
         props["stage"]["enum"] = ["start","continue","advance","revise"]
     if "control" in props:
-        props["control"]["enum"] = ["native","done"]
+        props["control"]["enum"] = list(WEB_CONTROLS)
     schema = {"type":"object","properties":props,"required":fields,"additionalProperties":False}
     prompt += " 请严格匹配JSON字段：" + json.dumps(fields)
     body = dict(model=MODEL, stream=False, temperature=0.15 if "control" in fields else 0.55 if "task" in fields else 0.1, max_tokens=800 if "route" in fields else 500,
@@ -157,7 +169,7 @@ def resolve_control(control, observation):
 
 def web_prompt(planner, obs, route, profile):
     # Keep units distinct. Only the last action and its actual outcome are relevant.
-    current = {k:obs[k] for k in ("hud","grids","targets","points","controls","sameFrame","stalled","applied","ignored","blocked") if k in obs}
+    current = {k:obs[k] for k in ("hud","acceptance","grids","targets","points","controls","sameFrame","stalled","applied","ignored","blocked") if k in obs}
     recent = obs.get("recent", [])
     last = recent[-1] if recent else {}
     before = planner.progress[-2] if len(planner.progress)>1 else {}
@@ -170,7 +182,8 @@ def web_prompt(planner, obs, route, profile):
         " 当前"+json.dumps(current,ensure_ascii=False,separators=(",",":"))+
         "。assessment 对比实际目标数值或位置，简述依据。初始写初始。无输入不等于操作失败。"
         "mission 写本阶段目标。当前数值只能写进assessment。"
-        "control只允许native或done。仅全部目标达成或本局结束时用done，其他情况一律native。"
+        "control 选 native 继续操作，wait 仅重新观察，done 请求核实目标达成或明确终局。"
+        "分数以本地 acceptance 为准。说明文字、倒计时变化不代表终局。证据不足或画面受阻时选 wait。"
         "只给游戏内目标和可观察的成功条件。禁止输出屏幕坐标、点击或按键序列。"
         "grids的rows为可见格子，底色代号没有固定含义。解题给出具体行列及判断依据，由执行模型定位。")
     if recent and all(x.get("idle") is True for x in recent):
@@ -252,6 +265,22 @@ class Planner:
         self.last_start = 0
         self.snapshot = (0, goal)
         self.control = "native"
+        self.mc_view = None
+
+    def prepare_mc_view(self, view):
+        if self.mc_view is not None and self.mc_view != view:
+            # A late asynchronous plan is tied to the previous projection.
+            # Skip frames until it finishes, then re-plan on the new view.
+            if self.worker and self.worker.is_alive():
+                return False
+            self.progress, self.recent_tasks = [], []
+            self.task = self.evidence = ""
+            self.snapshot = (0, self.goal)
+            self.current = self.goal
+            self.started, self.retry = False, 0
+        self.mc_view = view
+        return True
+
     def update(self, frame, feedback="", sync=False):
         if not self.enabled or time.monotonic() < self.retry:
             return self.current
@@ -320,7 +349,7 @@ class Planner:
                 inventory = observation.get("inventory")
                 # Preserve full evidence on disk, send compact measurements to the planner.
                 recent = observation.get("recent",[])
-                concise = {k:v for k,v in observation.items() if k!="recent"}
+                concise = {k:v for k,v in observation.items() if k not in ("recent", "view")}
                 concise["recent"] = [dict(idle=x.get("idle"),keys=sorted(set(x.get("input",[]))),
                     position=x.get("position"),inputState=x.get("inputState"),taskVersion=x.get("task"),mouse=x.get("mouse"),cursor=x.get("cursor"),ignored=x.get("ignored"),effect=x.get("effect")) for x in recent]
                 feedback=json.dumps(concise,ensure_ascii=False,separators=(",",":"))
@@ -336,7 +365,7 @@ class Planner:
                     f"最近几次规划的实测对照 {self.progress}。评估上一任务。"
                     "assessment基于实测说明当前进度和主要障碍。mission保持长期意图。"
                     "区分可见与可达，评估距离、高差和遮挡。不能将画外事物视为已知。"
-                    "输入是第一人称方块渲染，没有客户端HUD、物品图标、裂纹动画、选中框或生物模型。"
+                    f"{mc_view_note(observation.get('view'))}"
                     "支持移动、视角、跳跃、快捷栏、左右键与连续按住，held为当前按住的键，timedOut为超时释放。没有菜单、合成接口。"
                     "cursor是当前可触及方块，null表示未指向可触及方块。库存净变化："+evidence+
                     "。库存总量不等于本轮收获。近期动作是输入记录，不代表成功。实测数据："+feedback)
@@ -389,7 +418,7 @@ class Planner:
                 self.stages.review(result,frame,observation,prior)
                 if prior.get('rejected'):print('[验收] '+prior['rejected'],flush=True)
             if self.adaptive and self.surface == "web":
-                resolved = "done" if result.get("control") == "done" else "native"
+                resolved = result.get("control") if result.get("control") in WEB_CONTROLS else "native"
             if not route and result.get("route"):
                 candidate = clean(result["route"],360)
                 refs,notes = guide_evidence(hits,result.get("sources"))
@@ -447,7 +476,7 @@ class Planner:
             if self.stages:
                 try:self.stages.record(self,result,frame,prior)
                 except OSError as exc:print('[阶段记录] 写入失败',type(exc).__name__,flush=True)
-            route = "Qwen → Lumine2" if self.control == "native" else "Qwen 阶段结束"
+            route = {"native": "Qwen → Lumine2", "wait": "Qwen 等待复核", "done": "Qwen 阶段结束"}[self.control]
             print(f"[{route}] v{version} {task}" if changed else f"[Qwen] 确认继续 v{version}",flush=True)
         except Exception as exc:
             self.retry = time.monotonic()+15

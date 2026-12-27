@@ -7,6 +7,10 @@ import team_vision
 from team_vision import infer_step, log, objective, packet, review_sample, same_button
 
 
+def attack_allowed(role):
+    return role['task']=='play' and role.get('intent')=='attack' and not role.get('reposition')
+
+
 def predict(slot, frame, role, *, idle=False):
     goal = objective(role).rstrip('。')
     task = role['task']
@@ -15,13 +19,16 @@ def predict(slot, frame, role, *, idle=False):
     if task != 'play':
         return infer_step(slot, frame, goal + '。指针在目标上时立即按下鼠标左键 LB。')
     retry = None
-    if role.get('reposition'):
+    if role.get('intent')=='avoid':
+        prompt = goal + '。只移动鼠标，远离危险并前往安全区域。'
+        if idle:
+            retry = goal + '。快速移向安全的空地。'
+    elif role.get('reposition'):
         prompt = goal + '。快速移动鼠标，离开障碍。'
         if idle:
             retry = '移动鼠标让花朵离开边缘，前往' + goal
-    elif any(word in goal for word in ('攻击','打怪','击杀','消灭')) and (
-            idle or role.get('engage') or '原地攻击' in goal):
-        prompt = '现在按住 Space 键不放，连续六个时间片保持攻击。'
+    elif attack_allowed(role):
+        prompt = goal + '。现在按住 Space 键不放，连续六个时间片保持攻击。'
         retry = goal + '。按住空格键攻击。'
     else:
         prompt = goal + '。向目标快速移动鼠标，控制花朵靠近。'
@@ -113,7 +120,7 @@ def turn(live,frames,plan,capture,move):
     results={}
     for k,role in roles.items():
         live.feedback[k]='Qwen · '+role['text'][:100]
-        if (tasks[k]=='wait' or states[k]=='afk' or (tasks[k]=='play' and states[k]!='playing')
+        if (live.strategy=='hold' or tasks[k]=='wait' or states[k]=='afk' or (tasks[k]=='play' and states[k]!='playing')
                 or (tasks[k]=='enter' and states[k]!='lobby')
                 or (tasks[k]=='ack' and states[k] not in ('offline','lost'))):
             results[k]='等待 · '+states[k]
@@ -160,9 +167,7 @@ def turn(live,frames,plan,capture,move):
             view=path.with_suffix('.pointer.png')
             if not cv2.imwrite(str(view),image):
                 raise OSError('cursor view')
-            last=live.receipts.get(k)
-            moved=isinstance(last,dict) and (last.get('dx') or last.get('dy')) and not any(last.get('keys',[]))
-            response=predict(k,str(view),dict(roles[k],engage=bool(moved)),idle=live.stats[k].get('idle',False))
+            response=predict(k,str(view),roles[k],idle=live.stats[k].get('idle',False))
             observed[k]=(response,view)
             parsed = packet(response.get('action'))
             if parsed and scale < 1:
@@ -194,6 +199,9 @@ def turn(live,frames,plan,capture,move):
             results[k]='模型未输出输入'
         elif florr_status.classify(fresh[k])!=states[k]:
             results[k]='状态变化，放弃旧动作'
+        elif tasks[k]=='play' and not attack_allowed(roles[k]) and any(
+                key in ('LB','Space') for part in a['keys'] for key in part):
+            results[k]='当前意图不允许攻击'
         elif tasks[k]!='play' and any(key!='LB' for part in a['keys'] for key in part):
             results[k]='恢复界面仅接受指针输入'
         else:

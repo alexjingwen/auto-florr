@@ -80,6 +80,9 @@ class FakeBridge:
         self.applied.append(action)
         return [{"type":"inputResult"}] if any(action.get("keys_33ms",[])) else []
 
+    def pause(self):
+        return self.apply({"keys_33ms": []})
+
     def stop(self):
         self.stopped = True
 

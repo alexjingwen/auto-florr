@@ -6,6 +6,26 @@ dsh（DeepSeek Harness）的「nuro-sama 式电脑自主控制」能力。**本�
 
 对标 Neuro-sama 的桌面操控范式：感知屏幕 → 本地 LLM 推理 → 执行动作 → 校验，形成全自主闭环。
 
+## 系统总览
+
+仓库有两个独立入口。[florr.io 守护进程](ARCHITECTURE.md)在浏览器中识别画面并执行操作。[AutoPlay](team-game-lab/README.md) 是 macOS 应用，支持网页游戏、本地游戏窗口和 Minecraft 后台控制。
+
+图 1 展示底层控制方式。图 2 展示[千问如何查攻略、规划通关并分派子目标](team-game-lab/docs/minecraft-qwen-lumine.md)。
+
+[![auto-florr 整体架构。上方比较两个运行入口，中间展示 Minecraft 的三种控制模式，下方展示 Lumine 2 的连续画面和按键时序。](team-game-lab/docs/autoplay-architecture.svg)](team-game-lab/docs/autoplay-architecture.svg)
+
+**图 1　从游戏画面到控制指令。**（a）展示各类游戏的输入和执行方式。（b）沿绿色箭头可以看到，只有图像规划和模型直控会通过 Mineflayer 向游戏发送动作。（c）以三帧画面为例，展示 Lumine 2 怎样接收历史动作并输出下一段按键序列。
+
+### Minecraft 通关规划与执行
+
+玩家选择「通关 · 击败末影龙」。**千问 Qwen3.8-Flash-Next** 结合当前存档规划整条路线，按需查阅官方攻略和版本更新，决定每一步要取得什么、需要多少。**Lumine 2** 接收一个完整子目标，根据第一人称画面连续操作。**Mineflayer** 执行动作并回传游戏状态，AutoPlay 根据背包验收。
+
+[![千问主动查询官方攻略和游戏更新，制定通关路线。当前子目标是凑齐 3 块橡木原木。Lumine 2 负责视觉与连续动作，Mineflayer 执行，AutoPlay 验收。](team-game-lab/docs/minecraft-qwen-lumine.svg)](team-game-lab/docs/minecraft-qwen-lumine.svg)
+
+**图 2　从通关目标到游戏动作。** 金色虚线表示资料查询、规划与验收。示例中，背包已有 1 块橡木原木，Lumine 2 需要再收集 2 块。背包从 1 块增至 2 块时继续执行，凑齐 3 块后才报告达标。千问再根据库存安排下一步。
+
+**首版进度**　已接入可选的千问规划、官方资料查询、原木采集与背包验收。图中六个阶段是通关路线示例。遇到制作工具、跨维度探索或战斗等尚未支持的操作时，程序会保存计划并停止。已使用模拟模型服务和渲染测试验证流程，真实模型的采集和通关能力仍待实测。[配置与运行](team-game-lab/README.md#启用千问规划) · [查阅攻略的机制、任务格式与开发计划](team-game-lab/docs/minecraft-qwen-lumine.md)
+
 ## 策略决议（已确认）
 - **动作执行在本机**（claw 的 Mac）。
 - **仅能力**，不包装 Neuro-sama 人设/语气。
