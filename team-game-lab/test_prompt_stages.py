@@ -65,3 +65,30 @@ class PromptStages(unittest.TestCase):
         self.assertFalse(team_mc.planning_offers(state))
         state['inventory'].append(['clay_ball',1])
         self.assertEqual(next(iter(team_mc.planning_offers(state).values()))['index'],0)
+
+    def test_existing_web_entries_have_explicit_completion_queue(self):
+        old={'n1.0':dict(condition='cond',claim='claim',verify='check',
+                         kinds=['web'],evidence=['old'],op='add',target='')}
+        body=kb.request('test',old,{'w':dict(kind='web',text='docs')},'test-model')
+        import json
+        data=json.loads(body['messages'][1]['content'])
+        self.assertEqual(set(data['incomplete']['n1.0']),kb.DETAIL)
+        self.assertNotIn('evidence',data['existing']['n1.0'])
+        schema=body['response_format']['json_schema']['schema']
+        self.assertIn('assessment',schema['required'])
+        kinds=schema['properties']['changes']['items']['properties']['support']['enum']
+        self.assertNotIn('observation',kinds)
+        self.assertIn('documented',kinds)
+
+    def test_aggregate_cannot_claim_documentary_status(self):
+        body=kb.request('test',{},dict(session=dict(kind='aggregate',groups=[])),'test-model')
+        schema=body['response_format']['json_schema']['schema']
+        kinds=schema['properties']['changes']['items']['properties']['support']['enum']
+        self.assertEqual(set(kinds),{'observation','hypothesis'})
+
+    def test_inventory_arrived_despite_path_error(self):
+        record=dict(status=dict(kind='gather',name='jungle_log',ok=False,
+                                detail='No path to the goal!'),delta={'jungle_log':1})
+        self.assertEqual(prompts.outcome(record),'failed_with_gain')
+        record['delta']={'dirt':1}
+        self.assertEqual(prompts.outcome(record),'no_path')

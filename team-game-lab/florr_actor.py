@@ -417,7 +417,7 @@ def turn(live,frames,plan,capture,move):
                     targets=len(live.stats[k].get('_risk',{}).get('bars',[])),
                     stance=live.stats[k].get('_stance')) for k in observed if tasks[k]=='play'}
     report['checks']={k:{f:r[f] for f in ('node','verify','fallback') if f in r} for k,r in roles.items()}
-    report.update(nodes={k:r.get('node') for k,r in roles.items()},urgent=alerts,rechecks=[k for k in alerts if roles[k].get('recheck')],combat=metrics,objectives={k:r['text'] for k,r in roles.items()},
+    report.update(kbVersion=plan.get('kbVersion') or {},nodes={k:r.get('node') for k,r in roles.items()},urgent=alerts,rechecks=[k for k in alerts if roles[k].get('recheck')],combat=metrics,objectives={k:r['text'] for k,r in roles.items()},
                   intents={k:r.get('intent') for k,r in roles.items()})
     log(dict(report,decoding=decoding,reposition=[k for k,r in roles.items() if r.get("reposition")],focus=scopes,plans=live.plans,pointers=live.pointers,states=states,packets=packets))
     report['reason']+=' 观察范围 '+str({k:r.get('focus') for k,r in roles.items()})

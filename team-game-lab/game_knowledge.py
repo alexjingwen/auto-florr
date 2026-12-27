@@ -9,6 +9,7 @@ DB=Path(os.environ.get('AUTOPLAY_KB_DB',ROOT/'knowledge.sqlite3'))
 SOURCES={
  'minecraft':('https://www.minecraft.net/en-us/article/how-survive-your-first-night-minecraft',
               'https://www.minecraft.net/en-us/article/how-survive-your-first-day',
+              'https://www.minecraft.net/en-us/article/how-craft',
               'https://minecraft.wiki/w/Tutorials/Beginner%27s_guide',
               'https://minecraft.fandom.com/wiki/Tutorials/Beginner%27s_guide',
               'https://www.minecraft.net/en-us/article/minecraft-for-beginners'),
@@ -76,18 +77,32 @@ def apply(old,sources,data,seq):
 
 def request(game,nodes,sources,model):
     string=dict(type='string')
+    kinds={v.get('kind') for v in sources.values()}
+    support=(['documented'] if 'web' in kinds else [])+(['observation'] if 'aggregate' in kinds else [])+['hypothesis']
     fields=dict(op=dict(type='string',enum=['add','revise','retire']),target=string,
                 condition=string,claim=string,goal=string,exception=string,verify=string,fallback=string,
-                support=dict(type='string',enum=['documented','observation','hypothesis']),
+                support=dict(type='string',enum=support),
                 evidence=dict(type='array',items=dict(type='string',enum=list(sources))),
                 related=dict(type='array',items=string))
     def obj(props):
         return dict(type='object',additionalProperties=False,properties=props,required=list(props))
     schema=obj(dict(changes=dict(type='array',items=obj(fields))))
-    payload=dict(game=game,existing=nodes,evidence=sources)
+    catalog={k:{f:v for f,v in n.items() if f not in ('op','target','evidence')} for k,n in nodes.items()}
+    payload=dict(game=game,existing=catalog,evidence=sources)
+    system=PROMPT
+    missing={k:sorted(DETAIL-set(n)) for k,n in nodes.items() if not DETAIL<=set(n) and 'web' in n.get('kinds',[])}
+    if missing and 'web' in kinds:
+        payload['incomplete']=missing
+        system+='\n本次首要任务为旧条目补全。incomplete 列出每个编号的缺失字段。旧条目只有事实和验收，尚不能用来规划。缺失字段本身就是知识增量，不适用同义去重。逐项核对原文，能核实就 revise 原编号，保留事实并补全目标、例外、失败备选和证据类型。缺少原文支持时在 assessment 中具体指出未改的原因。先给出逐条核对简报 assessment，限200字，再给出 changes。'
+        schema=obj(dict(assessment=string,changes=dict(type='array',items=obj(fields))))
+    elif 'web' in kinds:
+        system+='\n本次为新资料归纳。先在 assessment 中逐来源列出可核实的事实与现有库的差异，限200字。不同主题不算重复。检查原料、操作前提、产出、风险与例外。已有条目未涵盖的独立机制要 add。区分文中明确的结果和未说明的细节，不为填满六条而扩写。完全无增量时说明原因。'
+        schema=obj(dict(assessment=string,changes=dict(type='array',items=obj(fields))))
+    else:
+        schema=obj(dict(changes=dict(type='array',items=obj(fields))))
     return dict(model=model,temperature=0,stream=False,enable_thinking=False,max_tokens=3000,
                 response_format=dict(type='json_schema',json_schema=dict(name='knowledge',strict=True,schema=schema)),
-                messages=[dict(role='system',content=PROMPT),dict(role='user',content=encode(payload))])
+                messages=[dict(role='system',content=system),dict(role='user',content=encode(payload))])
 
 def history(db,game,version=None):
     nodes,seq,digest={},0,''
@@ -105,7 +120,7 @@ def history(db,game,version=None):
 def maintain(db,game,sources):
     import qwen_planner as qwen
     if not sources: raise ValueError('empty sources')
-    batch=key([sources,PROMPT,REVIEW if set(sources)=={'session'} else '',qwen.MODEL,3])
+    batch=key([sources,PROMPT,REVIEW if set(sources)=={'session'} else '',qwen.MODEL,6])
     if db.execute('SELECT 1 FROM revisions WHERE game=? AND batch=?',(game,batch)).fetchone():
         return 'unchanged'
     seq,last,nodes=history(db,game)

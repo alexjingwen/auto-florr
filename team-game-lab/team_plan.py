@@ -301,11 +301,16 @@ def live_decision(frames, guide, history):
         '无适用攻略时选0，独立比较两种方案，basis 简述选择依据及下一帧可验收变化。'
         '地形变化率很低说明画面近似静止，指针变化不能证明角色移动。按当前角色周围实际通路选择目标。')
     if library.get('nodes'):
-        instruction+='\n'+prompts.PLAN+'\n'+prompts.FIELD
+        instruction=('生命为0至1比值，缺失表示未知。条形标记依次为向右、向下单位分量和距离与屏高之比。'
+                     'score 是可能回绕的经验条像素宽度。地形变化率很低提示受阻。界面交互用 other。\n'
+                     +prompts.PLAN+'\n'+prompts.FIELD)
+    live_prompt=LIVE_PROMPT
+    if library.get('nodes'):
+        live_prompt=live_prompt.replace('限48字。明确一个可见对象、方位和验收结果。','场内目标限20字，验收单独填 verify。')
     body=dict(model=qwen.MODEL,temperature=.2,stream=False,max_tokens=1800 if deep else 620+130*len(frames),
         enable_thinking=deep,response_format=dict(type='json_schema',
         json_schema=dict(name='florr_live',strict=True,schema=schema)),
-        messages=[dict(role='system',content=LIVE_PROMPT+'\n'+team_vision.POLICY+instruction),dict(role='user',content=content)])
+        messages=[dict(role='system',content=live_prompt+'\n'+team_vision.POLICY+instruction),dict(role='user',content=content)])
     try:
         result=qwen.send_plan(body)
     except (ValueError,KeyError):
