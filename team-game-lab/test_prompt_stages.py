@@ -30,6 +30,8 @@ class PromptStages(unittest.TestCase):
                 role=team_vision.assignments('minecraft',{'A':f},{'A':state},[],'test',
                                              destinations={'A':['go']})['A']
             system=planner.call_args.args[0]['messages'][0]['content']
+            fields=planner.call_args.args[0]['response_format']['json_schema']['schema']['properties']['A']['properties']
+            self.assertEqual(list(fields),['evidence','text','verify','node','fallback'])
             self.assertIn(prompts.MC,system)
             self.assertNotIn(prompts.EDIT,system)
             self.assertEqual((role['task'],role['verify'],role['fallback']),('wait','threat gone','reassess'))

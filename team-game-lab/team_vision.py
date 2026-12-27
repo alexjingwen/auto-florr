@@ -203,9 +203,9 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
                 fields=definition['properties']
                 fields.pop('task')
                 # Commit to a direct, measurable effect before citing a rule.
-                proof=fields.pop('evidence')
+                fields['text']=fields.pop('text')
                 extra=prompts.fields(nodes)
-                fields.update(verify=extra['verify'],node=extra['node'],evidence=proof,fallback=extra['fallback'])
+                fields.update(verify=extra['verify'],node=extra['node'],fallback=extra['fallback'])
                 # Ground attribution in a readable option, not an opaque identifier.
                 labels={n['id']+' | '+n['condition'][:55]+' → '+(n.get('goal') or n['claim'])[:75]:n['id'] for n in nodes}
                 fields['node']['enum']=['none',*labels]
