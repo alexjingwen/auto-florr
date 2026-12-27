@@ -168,7 +168,7 @@ def review_sample(game,slot,role,response,before,after,receipt,*,root=None):
         log(dict(game=game,role=slot,review_error=type(exc).__name__))
 
 
-def assignments(game, frames, observations, history, purpose, *, destinations=None, wait_label="等待观察"):
+def assignments(game, frames, observations, history, purpose, *, destinations=None, wait_label="等待观察", web_library=None):
     """Generate current objectives for independent agents, never input commands."""
     import os
     import base64
@@ -185,6 +185,17 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
                 type='string', enum=[*destinations[k], wait_label])))
             for k in frames
         }
+    if web_library is not None and destinations is None:
+        import knowledge_prompts as prompts
+        nodes=web_library.get('nodes',[])
+        extra=prompts.fields(nodes)
+        role['properties'].update(extra)
+        role['required'].extend(extra)
+        purpose+='\n'+prompts.PLAN+(
+            '\n只给最先需要发生的一个变化。先确认操作对象是否就绪，未就绪时只做准备。'
+            'text 用不超过18字的短祈使句，保留方向、对象和最近参照，禁止串联目标。'
+            'verify 只验收这一步。上次 inputs 为 false 表示未发出输入，立即缩小目标，'
+            '不要照抄上轮 text，也不要推断游戏机制失败。已通关选 wait。')
     single_choice=set()
     if game=='minecraft' and destinations is not None:
         import knowledge_prompts as prompts
@@ -217,12 +228,14 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
     schema=dict(type='object',properties=properties,
                 required=list(frames),additionalProperties=False)
     content=[dict(type='text',text=json.dumps(dict(game=game,history=history),ensure_ascii=False))]
+    if web_library and destinations is None:
+        content.append(dict(type='text',text=json.dumps({'知识库参考':web_library},ensure_ascii=False)))
     for k,f in frames.items():
         image=base64.b64encode(Path(f).read_bytes()).decode()
         content.extend([dict(type='text',text=k+' '+json.dumps(observations.get(k),ensure_ascii=False)),
                         dict(type='image_url',image_url=dict(url='data:image/png;base64,'+image))])
     result=qwen.send_plan(dict(model=qwen.MODEL,temperature=.1,stream=False,
-        max_tokens=(340 if single_choice else 160)*len(frames)+120,enable_thinking=False,
+        max_tokens=(340 if single_choice or web_library is not None else 160)*len(frames)+120,enable_thinking=False,
         response_format=dict(type='json_schema',json_schema=dict(name='roles',strict=True,schema=schema)),
         messages=[dict(role='system',content=(POLICY if not single_choice else '只输出规定格式，不处理账号、付费、聊天和验证。')+purpose),
                   dict(role='user',content=content)]))
@@ -235,6 +248,10 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
             item['task']='play'
         item['node']=labels.get(str(item.get('node')),'none')
     roles = validate_roles(frames,result,{'play','recover','wait'})
+    if web_library is not None and destinations is None:
+        for item in roles.values():
+            if item.get('node') not in extra['node']['enum']:
+                item['node']='none'
     if destinations is not None:
         for k, role in roles.items():
             if role['text'] not in destinations[k] or role['task'] != 'play':

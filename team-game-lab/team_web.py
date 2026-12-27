@@ -10,6 +10,7 @@ import uuid
 
 import ego_driver
 import game_context
+import game_knowledge
 import qwen_planner as qwen
 import team_runtime
 import team_vision
@@ -20,12 +21,21 @@ GOALS = dict(lights='用方向键移动蓝框，亮灯时按空格关灯',runner
 
 
 def plan(game,frames,state=None,previous=None):
+    library=game_knowledge.context(game)
+    # Explicit off is the matched control. Unconfigured games keep the lean schema.
+    if not library.get('nodes') and os.getenv('AUTOPLAY_KB_'+game.upper()) is None:
+        library=None
     return team_vision.assignments(game,frames,state or {},
         previous if previous is not None else game_context.previous(game),
-        '依据界面规则完成当前关卡或提高得分。各窗口独立，不把队友的进度当作本人进度。stalled表示画面和指针连续未变的步数。达到2步时先看文字提示，重新判断阻碍，换一个具体可验证的子目标，勿复述失败计划。')
+        '依据界面规则完成当前关卡或提高得分。各窗口独立，不把队友的进度当作本人进度。stalled表示连续停滞步数，有格子光标时只看棋盘状态变化。达到2步时先看文字提示，重新判断阻碍，换一个具体可验证的子目标，勿复述失败计划。',
+        web_library=library)
 
 
 def stalled_steps(previous, before, after, same_frame):
+    # A pointer can move independently of the game's selection.
+    if before.get('cell') is not None and after.get('cell') is not None:
+        changed = any(before.get(k)!=after.get(k) for k in ('score','cell','lit','lane'))
+        return 0 if after['done'] or changed else previous + 1
     if after['done'] or not same_frame or any(
             before.get(k)!=after.get(k) for k in ('cursor','score','cell','lane')):
         return 0
@@ -44,7 +54,7 @@ const {gameInput}=await import(new URL('./adaptive.mjs',data.module).href);
 const {observe} = await import(data.module);
 const results = {};
 for (const [k,name] of Object.entries(data.spaces)){
-  const task = data.start ? await createTaskSpace(name) : await useTaskSpace(name);
+  const task = data.start && !data.reuse ? await createTaskSpace(name) : await useTaskSpace(name);
   const p = task.page('p1');
   if(data.start) await p.goto(data.url);
   await p.snapshot();
