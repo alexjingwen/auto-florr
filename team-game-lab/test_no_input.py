@@ -160,11 +160,15 @@ class DependencyTests(unittest.TestCase):
 
 
 class ExecuteScaleTests(unittest.TestCase):
+    target = (77, 123, 0, 0, 1920, 1080)
+
     def test_execute_uses_separate_axis_scales(self):
         action = {"mouse": {"dx": 10, "dy": 20}, "keys_33ms": []}
-        with mock.patch.object(desktop_play.subprocess, "run") as run:
+        with mock.patch.object(desktop_play, "_front_target", return_value=self.target), \
+             mock.patch.object(desktop_play.subprocess, "run") as run:
+            run.return_value.returncode = 0
             cursor, calls, _ = desktop_play.execute(
-                action, [100, 100], (2.0, 0.5), [1920, 1080], dry=False)
+                action, [100, 100], (2.0, 0.5), [1920, 1080], target=self.target)
         self.assertEqual(cursor, [120, 110])
         self.assertEqual(calls, [{"tool": "mouse_move", "to": [120, 110]}])
         run.assert_called_once_with(["cliclick", "m:120,110"], capture_output=True, text=True)
@@ -172,9 +176,11 @@ class ExecuteScaleTests(unittest.TestCase):
     def test_execute_letter_and_special_keys(self):
         """字母/数字键走 cliclick t:，特殊键走 kp:；kp: 不接受普通字符。"""
         action = {"mouse": {}, "keys_33ms": [["W", "Space"]]}
-        with mock.patch.object(desktop_play.subprocess, "run") as run:
+        with mock.patch.object(desktop_play, "_front_target", return_value=self.target), \
+             mock.patch.object(desktop_play.subprocess, "run") as run:
+            run.return_value.returncode = 0
             _, _, pressed = desktop_play.execute(
-                action, [100, 100], (1.0, 1.0), [1920, 1080], dry=False)
+                action, [100, 100], (1.0, 1.0), [1920, 1080], target=self.target)
         self.assertEqual(pressed, ["W", "Space"])
         self.assertEqual([c.args[0] for c in run.call_args_list],
                          [["cliclick", "t:w"], ["cliclick", "kp:space"]])
@@ -190,8 +196,47 @@ class ExecuteScaleTests(unittest.TestCase):
         self.assertEqual(calls, [{"tool": "key", "key": "W"}])
         run.assert_not_called()
 
+    def test_window_coordinates_and_focus_checked_before_each_input(self):
+        windows = [dict(id=77, pid=123, layer=0, bounds=dict(X=-700, Y=50, Width=600, Height=450))]
+        action = {"mouse": {"dx": 999, "dy": -999}, "keys_33ms": [["RB", "W"]]}
+        with mock.patch.object(desktop_play, "list_windows", side_effect=[windows, windows, windows, []]), \
+             mock.patch.object(desktop_play, "_run_cliclick", return_value=True) as send:
+            target = desktop_play._front_target(77)
+            _, calls, pressed = desktop_play.execute(
+                action, [300, 225], (1, 1), (600, 450), target=target)
+        self.assertEqual(send.call_args_list, [mock.call(["m:=-101,51"]), mock.call(["rc:=-101,51"])])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(pressed, [])
+
 
 class RunInputFallbackTests(unittest.TestCase):
+    def test_launch_finds_window_after_wait_and_discards_action_on_focus_loss(self):
+        game = dict(id="app:test", name="Test Game", source="app")
+        args = argparse.Namespace(dry_run=False, allow_control=True, launch=True, wait=0,
+                                  steps=1, allow_fullscreen_fallback=False)
+        window = dict(id=77, pid=123, layer=0, owner="Test Game", bounds=dict(X=50, Y=50, Width=600, Height=450))
+        windows = []
+
+        def decide(*args, **kwargs):
+            windows.insert(0, dict(window, id=88, pid=234))
+            return {"action": {"mouse": {"dx": 10, "dy": 0}, "keys_33ms": [["W"]]}}
+
+        with tempfile.TemporaryDirectory() as td, \
+             mock.patch.object(desktop_play.localgames, "launch", return_value=True), \
+             mock.patch.object(desktop_play.time, "sleep", side_effect=lambda _: windows.append(window)), \
+             mock.patch.object(desktop_play, "list_windows", return_value=windows), \
+             mock.patch.object(desktop_play, "capture_window", return_value="test.png") as capture, \
+             mock.patch.object(desktop_play, "image_size", return_value=(600, 450)), \
+             mock.patch.object(desktop_play, "AdaptiveLoop"), \
+             mock.patch.object(desktop_play.models, "decide", side_effect=decide) as model, \
+             mock.patch.object(desktop_play, "_run_cliclick") as send:
+            out = Path(td)
+            desktop_play.run_input(game, dict(id="m", name="Model"), args, None, out,
+                                   out / "steps.jsonl", "go", "t1")
+        self.assertEqual(capture.call_args.args[0], 77)
+        model.assert_called_once()
+        send.assert_not_called()
+
     def test_no_window_no_flag_skips_step_without_capture(self):
         game = {"id": "app:test", "name": "Test Game", "source": "app"}
         model = {"id": "m", "name": "Model"}
@@ -200,7 +245,8 @@ class RunInputFallbackTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             out = Path(td)
             log = out / "steps.jsonl"
-            with mock.patch.object(desktop_play, "screen_size", return_value=(1920, 1080)), \
+            with mock.patch.object(desktop_play, "find_window_id", return_value=None), \
+                 mock.patch.object(desktop_play, "screen_size", return_value=(1920, 1080)), \
                  mock.patch.object(desktop_play, "capture",
                                    side_effect=AssertionError("不得全屏截图")), \
                  mock.patch.object(desktop_play.models, "decide",

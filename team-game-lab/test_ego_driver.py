@@ -1,5 +1,6 @@
 import io
 import subprocess
+import threading
 import unittest
 import urllib.request
 from contextlib import redirect_stdout
@@ -39,6 +40,31 @@ class BrowserTests(unittest.TestCase):
 
 
 class LifecycleTests(unittest.TestCase):
+    def test_stop_discards_late_model_results(self):
+        ui = object.__new__(webui_server.Backend)
+        ui.proc_lock = threading.Lock()
+        ui.proc = None
+        ui.auto_loop = ui.mc_loop = False
+        ui.log, ui.q, ui._run_bg = Mock(), Mock(), Mock()
+        cmd = ["python", "desktop_play.py"]
+        with patch.object(webui_server.core, "service_health", return_value={"loaded": True}):
+            ui._wait_for_model(cmd, "local")
+            old = ui.q.put.call_args.args[0]
+            self.assertFalse(ui.start_play({})["ok"])
+            self.assertTrue(ui.stop_command()["ok"])
+            ui._wait_for_model(cmd, "local")
+            new = ui.q.put.call_args.args[0]
+        ui.q.get.side_effect = [old, new, StopIteration()]
+        with self.assertRaises(StopIteration):
+            ui._pump()
+        ui._run_bg.assert_called_once()
+        self.assertIs(ui._run_bg.call_args.args[2], ui._pending_play)
+        # 就绪通知已处理，但工作线程还没创建子进程时仍可停止。
+        self.assertTrue(ui.stop_command()["ok"])
+        with patch.object(subprocess, "Popen") as spawn:
+            ui._worker(*ui._run_bg.call_args.args)
+            spawn.assert_not_called()
+
     def test_shared_server_is_not_stopped(self):
         ui = object.__new__(webui_server.Backend)
         ui._kill_proc = Mock(return_value=False)

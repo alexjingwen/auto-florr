@@ -63,12 +63,21 @@ spawn() {
   $PYTHON - "$runs" "$WATCHDOG" <<'PY'
 import os, subprocess, sys
 runs, script = sys.argv[1], sys.argv[2]
+os.makedirs(runs, exist_ok=True)
 log = open(os.path.join(runs, "watchdog.log"), "a")
 env = dict(os.environ); env["EGO_RUNS_DIR"] = runs
-p = subprocess.Popen(["bash", script], env=env, stdin=subprocess.DEVNULL,
-                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 with open(os.path.join(runs, "watchdog.pid"), "w") as f:
+    p = subprocess.Popen(["bash", script], env=env, stdin=subprocess.DEVNULL,
+                         stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     f.write(str(p.pid) + "\n")
+    f.flush()
+    try:
+        rc = p.wait(timeout=0.25)
+    except subprocess.TimeoutExpired:
+        pass
+    else:
+        f.truncate(0)
+        sys.exit(f"看门狗启动后立即退出（{rc}），请查看 {log.name}")
 print(str(p.pid))
 PY
 }
@@ -93,7 +102,7 @@ if [ "$MODE" = "--status" ]; then
   exit 0
 fi
 
-for runs in $(resolve | sort -u); do
+while IFS= read -r runs; do
   pid="$(cat "$runs/watchdog.pid" 2>/dev/null || echo "")"
   if alive "$pid"; then
     echo "已运行中（跳过重拉，否则两个看门狗盯同一路会互相判定'有人在管'）：$runs pid=$pid"
@@ -104,9 +113,9 @@ for runs in $(resolve | sort -u); do
     continue
   fi
   [ -f "$WATCHDOG" ] || { echo "✗ 找不到 $WATCHDOG" >&2; exit 2; }
-  pid="$(spawn "$runs")"
+  pid="$(spawn "$runs")" || exit 1
   echo "已起看门狗  runs=$runs  pid=$pid  （约 60s 后看 $runs/watchdog.log 里有没有 beat 心跳）"
-done
+done < <(resolve)
 
 if [ -z "${RUNS_ARG:-}" ] && [ -z "${EGO_RUNS_DIR:-}" ] && [ -d "${HOME}/.dsh/florr-runs-rsi" ]; then
   runs="${HOME}/.dsh/florr-runs-rsi"
@@ -117,7 +126,7 @@ if [ -z "${RUNS_ARG:-}" ] && [ -z "${EGO_RUNS_DIR:-}" ] && [ -d "${HOME}/.dsh/fl
     if alive "$pid"; then
       echo "已运行中（跳过重拉）：$runs pid=$pid"
     else
-      pid="$(spawn "$runs")"
+      pid="$(spawn "$runs")" || exit 1
       echo "已起看门狗  runs=$runs  pid=$pid"
     fi
   fi

@@ -42,6 +42,15 @@ class VisionTests(unittest.TestCase):
         roles['A']['task']='wait'
         infer.side_effect=None
         infer.return_value=dict(action=dict(keys_33ms=[['LB']]))
+        roles['B']['text']='继续'
+        candidates=[(),(540,380,120,40,4000),(540,460,120,40,4000)]
+        components=sys.modules['cv2'].connectedComponentsWithStats
+        move.reset_mock()
+        for rows in (candidates[:1],candidates):
+            components.return_value=(None,None,rows)
+            florr_actor.turn(live,frames,plan,lambda:frames,move)
+            move.assert_not_called()
+        components.return_value=(None,None,candidates[:2])
         move.return_value=dict(B=dict(sent=True,cursor=[600,400]))
         florr_actor.turn(live,frames,plan,lambda:frames,move)
         self.assertEqual(set(move.call_args.args[0]),{'B'})

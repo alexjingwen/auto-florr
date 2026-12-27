@@ -228,6 +228,22 @@ def find_window_id(game):
     return matched[0]["id"] if matched else None
 
 
+def _front_target(window_id):
+    """记录最前方普通窗口的身份和逻辑坐标，无法核实时禁止发送输入。"""
+    if not window_id:
+        return None
+    front = next((w for w in list_windows() if w.get("layer") == 0), None)
+    if not front or front.get("id") != window_id or not front.get("pid"):
+        return None
+    try:
+        x, y, width, height = (int(front["bounds"][k]) for k in ("X", "Y", "Width", "Height"))
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return None
+    if width > 1 and height > 1:
+        return window_id, front["pid"], x, y, width, height
+    return None
+
+
 def screen_size():
     try:
         import tkinter as tk
@@ -315,38 +331,56 @@ def _run_cliclick(args, dry=False):
     return True
 
 
-def execute(action, cursor, scale, logical, dry=False):
+def execute(action, cursor, scale, logical, dry=False, target=None):
     """原链路的物理键鼠执行：只有 input 模式且显式授权时才会走到这里。
 
     scale 为 (scale_x, scale_y)，分别按实际截图的宽/高换算，避免拉伸导致坐标偏移。
     """
+    def send(command):
+        if dry:
+            return True
+        if not target or _front_target(target[0]) != target:
+            print("[safe] 目标窗口不在前台或已变化，跳过剩余输入", flush=True)
+            return False
+        return _run_cliclick([command])
+
     m = action.get("mouse") or {}
     dx = int(m.get("dx") or 0)
     dy = int(m.get("dy") or 0)
     scale_x, scale_y = scale
     cx = max(1, min(logical[0] - 1, cursor[0] + int(dx * scale_x)))
     cy = max(1, min(logical[1] - 1, cursor[1] + int(dy * scale_y)))
-    calls = []
+    # 光标状态使用窗口内坐标，只有发给 cliclick 时才转换为桌面绝对坐标。
+    x, y = target[2:4] if target else (0, 0)
+    point = [x + cx, y + cy]
+    coords = ",".join(f"={n}" if n < 0 else str(n) for n in point)
+    calls, pressed = [], []
     if not dry and (dx or dy):
-        _run_cliclick([f"m:{cx},{cy}"], dry)
-        calls.append({"tool": "mouse_move", "to": [cx, cy]})
+        if not send(f"m:{coords}"):
+            return cursor, calls, pressed
+        calls.append({"tool": "mouse_move", "to": point})
     if m.get("wheel"):
-        clicks = int(m["wheel"])
-        _run_cliclick([f"w:{clicks}"], dry)
-        calls.append({"tool": "wheel", "clicks": clicks})
-    pressed = []
+        if dry:
+            calls.append({"tool": "wheel", "clicks": int(m["wheel"])})
+        else:
+            print("[warn] cliclick 不支持滚轮，已跳过", flush=True)
     for chunk in action.get("keys_33ms", []):
         for k in chunk:
             if k in ("LB", "RB", "MB"):
                 btn = {"LB": "left", "RB": "right", "MB": "middle"}[k]
-                _run_cliclick([f"c:{btn}"], dry)
+                if not dry and k == "MB":
+                    print("[warn] cliclick 不支持中键，已跳过", flush=True)
+                    continue
+                if not send(f"{'rc' if k == 'RB' else 'c'}:{coords}"):
+                    return [cx, cy], calls, pressed
                 calls.append({"tool": "click", "button": btn})
                 continue
             key = KEYMAP.get(k) or KEYMAP.get(k.capitalize())
             if not key:
                 continue
             special = CLICLICK_SPECIAL.get(key)
-            _run_cliclick([f"kp:{special}" if special else f"t:{key}"], dry)
+            if not send(f"kp:{special}" if special else f"t:{key}"):
+                return [cx, cy], calls, pressed
             pressed.append(k)
             calls.append({"tool": "key", "key": k})
     return [cx, cy], calls, pressed
@@ -394,10 +428,11 @@ def run_input(game, model, a, window_id, out, log, instruction, run_id):
     if a.launch and not observe:
         print(f"[local] 启动: {localgames.launch(game)}", flush=True)
         time.sleep(max(2.0, a.wait))
+    if window_id is None:
+        window_id = find_window_id(game)
 
-    logical = screen_size()
-    # 实际坐标倍率在每步抓帧后按图片真实宽高计算（init 时先给等比 1:1 占位）
-    scale = (1.0, 1.0)
+    logical = screen_size() if observe else (SHOT_W, SHOT_H)
+    previous_target = None
     cursor = [logical[0] // 2, logical[1] // 2]
     loop = AdaptiveLoop(game, model, instruction, "window")
     rows = []
@@ -409,12 +444,17 @@ def run_input(game, model, a, window_id, out, log, instruction, run_id):
     if not window_id and not a.allow_fullscreen_fallback:
         print("[hint] 没检测到该游戏的窗口：请先启动游戏并保持窗口打开；"
               "或切到「游戏网页」标签用后台自动玩（不占用桌面）。", flush=True)
-    print(f"[local] 屏幕逻辑 {logical[0]}x{logical[1]}，窗口 ID={window_id}，"
+    print(f"[local] 窗口 ID={window_id}，"
           f"全屏回退={'显式允许' if a.allow_fullscreen_fallback else '默认禁止'}，"
           f"{'仅判读：不移动鼠标、不按键' if observe else '真实键鼠：会移动鼠标并按键'}",
           flush=True)
 
     for i in range(a.steps):
+        target = None if observe else _front_target(window_id)
+        if target and target != previous_target:
+            logical = target[4:]
+            cursor = [logical[0] // 2, logical[1] // 2]
+        previous_target = target
         shot_path = out / f"frame-{i:02d}.png"
         if window_id:
             # 窗口抓帧失败一律不回退：capture_window 默认 allow_fallback=False
@@ -448,8 +488,11 @@ def run_input(game, model, a, window_id, out, log, instruction, run_id):
         row = _base_row(i, shot, r, action)
         row["windowId"] = window_id
         row["imageSize"] = [img_w, img_h]
-        if action:
-            cursor, calls, pressed = execute(action, cursor, scale, logical, observe)
+        if action and not observe and not target:
+            row.update(error="targetNotForeground", calls=[], keys=[])
+            print(f"[safe] 第 {i} 步未确认目标窗口在前台，跳过输入", flush=True)
+        elif action:
+            cursor, calls, pressed = execute(action, cursor, scale, logical, observe, target)
             row["cursor"] = cursor
             row["keys"] = pressed
             row["calls"] = calls
@@ -671,9 +714,7 @@ def main():
     if a.controller == "mineflayer":
         return run_mineflayer(game, model, a, out, log, instruction, run_id)
 
-    # input 链路：只读取窗口元数据；不 open、不 raise、不切前台
-    window_id = a.window_id if a.window_id is not None else find_window_id(game)
-    return run_input(game, model, a, window_id, out, log, instruction, run_id)
+    return run_input(game, model, a, a.window_id, out, log, instruction, run_id)
 
 
 if __name__ == "__main__":

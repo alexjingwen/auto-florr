@@ -36,6 +36,7 @@ if [ -f "$SELF_DIR/locations.sh" ]; then . "$SELF_DIR/locations.sh"; else
   resolve_runs() { echo "${EGO_RUNS_DIR:-${HOME}/.dsh/florr-runs}"; }
 fi
 RUNS="$(resolve_runs)"
+mkdir -p "$RUNS" || exit 1
 AUTOPILOT="$SELF_DIR/autopilot.sh"
 STALE=300          # 日志超过这么多秒没新内容 = 认为挂了
 LIMIT=43200        # 最多拉回这么多次（一个月量级），防止无限重启刷日志
@@ -296,9 +297,16 @@ while true; do
     --ui-probe "${UI_PROBE:-on}" \
     --ui-probe-keys "${UI_PROBE_KEYS:-obs,stance,field}" \
     >> "$AUTO_LOG" 2>&1 &
-  disown 2>/dev/null || true
   LAUNCHED_PID="$!"
   LAST_LAUNCH_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  sleep 1
+  if ! kill -0 "$LAUNCHED_PID" 2>/dev/null; then
+    LAUNCHED_PID=0
+    write_status unhealthy "autopilot exited at startup (attempt ${n})" "$lage"
+    echo "[watchdog] 第 ${n} 次拉回失败：autopilot 启动后立即退出，请查看 $AUTO_LOG" >&2
+    continue
+  fi
+  disown 2>/dev/null || true
   write_status unhealthy "launched autopilot (attempt ${n})" "$lage"
   echo "[watchdog] 第 ${n} 次拉回：已起 autopilot（wait 90s 后看日志）"
   sleep 90

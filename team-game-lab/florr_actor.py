@@ -176,6 +176,8 @@ def turn(live,frames,plan,capture,move):
             results[k]='状态变化，放弃旧动作'
         elif tasks[k]!='play' and any(key!='LB' for part in a['keys'] for key in part):
             results[k]='恢复界面仅接受指针输入'
+        elif tasks[k]!='play' and any(a['keys']) and k not in buttons:
+            results[k]='未确认唯一按钮，取消点击'
         else:
             if k in buttons:
                 button=buttons[k]

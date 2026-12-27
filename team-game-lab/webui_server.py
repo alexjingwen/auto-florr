@@ -415,32 +415,32 @@ class Backend:
                                else "未启动（MLX 模型需要；Ollama 模型不需要）"}
 
     # ---------------------------------------------------------------- 服务
-    def start_service(self):
+    def start_service(self, pending=None):
         h = core.service_health()
         if h and h.get("loaded"):
-            if self._pending_play:
-                self.q.put(("pending", True))
+            if pending is not None:
+                self.q.put(("pending", (pending, True)))
             return {"ok": True, "msg": "模型已就绪"}
         self.log("[模型] 正在启动推理服务…", "warn")
-        threading.Thread(target=self._service_worker, daemon=True).start()
+        threading.Thread(target=self._service_worker, args=(pending,), daemon=True).start()
         return {"ok": True, "msg": "正在启动模型"}
 
-    def _service_worker(self):
+    def _service_worker(self, pending):
         log = core.ROOT / "minecraft/runs/app-service.log"
-        log.parent.mkdir(parents=True, exist_ok=True)
-        lf = open(log, "ab")
-        model_name = Path((self.model or {}).get("path") or str(core.ROOT / "lumine2")).name
+        ok = False
         try:
+            log.parent.mkdir(parents=True, exist_ok=True)
+            model_name = Path((self.model or {}).get("path") or str(core.ROOT / "lumine2")).name
             # workflow.py serve 只接受 --port；MLX 权重固定从 lumine2 目录加载，
             # 且必须用装有 mlx_vlm 的 MLX_PY 启动（不能用 launcher 的 python3）。
-            p = subprocess.Popen(
-                [core.MLX_PY, str(core.ROOT / "lumine2/workflow.py"), "serve",
-                 "--port", "8909"],
-                cwd=str(core.ROOT / "lumine2"), stdout=lf, stderr=subprocess.STDOUT,
-                env=core.ENV, start_new_session=True)
+            with log.open("ab") as lf:
+                p = subprocess.Popen(
+                    [core.MLX_PY, str(core.ROOT / "lumine2/workflow.py"), "serve",
+                     "--port", "8909"],
+                    cwd=str(core.ROOT / "lumine2"), stdout=lf, stderr=subprocess.STDOUT,
+                    env=core.ENV, start_new_session=True)
             core.STATE_FILE.write_text(json.dumps({"pid": p.pid}, indent=2))
             self.q.put(("out", f"[模型] 启动 pid={p.pid} · {model_name}\n"))
-            ok = False
             exited = False
             for _ in range(360):  # 19GB 权重预加载可能需数分钟
                 if p.poll() is not None:
@@ -455,15 +455,11 @@ class Backend:
                 "[模型] ✗ 启动进程已退出（见 app-service.log）\n" if exited
                 else "[模型] ✗ 加载超时（180s），详见 app-service.log\n")
             self.q.put(("out", msg))
-            if self._pending_play:
-                self.q.put(("pending", ok))
         except Exception as e:
             self.q.put(("out", f"[模型] ✗ {e}\n"))
         finally:
-            try:
-                lf.close()
-            except Exception:
-                pass
+            if pending is not None:
+                self.q.put(("pending", (pending, ok)))
             self.q.put(("refresh", None))
 
     @staticmethod
@@ -500,9 +496,19 @@ class Backend:
         return (os.getenv("AUTOPLAY_QWEN", "1") != "0" and
                 (Path.home() / ".dsh/profiles/desktop/cordis.patch.yml").is_file())
 
+    def _wait_for_model(self, cmd, mode):
+        # 每次启动独立标记，旧的模型加载结果不能唤醒下一次任务。
+        pending = (cmd, mode)
+        with self.proc_lock:
+            self._pending_play = pending
+        self.log("[模型] 推理服务未就绪，先自动启动…", "warn")
+        self.set_run("正在启动模型…", "warn")
+        self.start_service(pending)
+        return {"ok": True, "msg": "正在启动模型，就绪后自动继续"}
+
     def start_play(self, payload):
         with self.proc_lock:
-            if self.proc and self.proc.poll() is None:
+            if self._pending_play is not None or (self.proc and self.proc.poll() is None):
                 return {"ok": False, "error": "已有任务在进行，请先停止或等待完成。"}
 
         # ── 第一段：只校验，不改任何状态（校验失败后 mode / autoLoop / steps 必须原样） ──
@@ -627,11 +633,7 @@ class Backend:
             if self.model["kind"] == "mlx":
                 h = core.service_health()
                 if not (h and h.get("loaded")):
-                    self._pending_play = (cmd, "Minecraft 后台玩", "mc")
-                    self.log("[模型] 推理服务未就绪，先自动启动…", "warn")
-                    self.set_run("正在启动模型…", "warn")
-                    self.start_service()
-                    return {"ok": True, "msg": "正在启动模型，就绪后自动继续"}
+                    return self._wait_for_model(cmd, mode)
             self.set_run("MC 后台玩中…", "ok")
         elif mode == "auto":
             # 后台自动玩：自动轮转零依赖网页游戏，不占键鼠/桌面。
@@ -672,11 +674,7 @@ class Backend:
             if self.model["kind"] == "mlx":
                 h = core.service_health()
                 if not (h and h.get("loaded")):
-                    self._pending_play = (cmd, local_it["name"], "local")
-                    self.log("[模型] 推理服务未就绪，先自动启动…", "warn")
-                    self.set_run("正在启动模型…", "warn")
-                    self.start_service()
-                    return {"ok": True, "msg": "正在启动模型，就绪后自动继续"}
+                    return self._wait_for_model(cmd, mode)
         else:
             self.log(f"\n=== 网页游戏：{web_it['name']} · {steps} 步 ===", "cmd")
             cmd = core.build_web_cmd(core.PY, core.AUTOPLAY, web_it["id"], steps) + self.web_options
@@ -688,16 +686,20 @@ class Backend:
     def set_run(self, text, tone):
         self.run_status = {"text": text, "tone": tone}
 
-    def _run_bg(self, cmd, cwd):
-        threading.Thread(target=self._worker, args=(cmd, cwd), daemon=True).start()
+    def _run_bg(self, cmd, cwd, pending=None):
+        threading.Thread(target=self._worker, args=(cmd, cwd, pending), daemon=True).start()
 
-    def _worker(self, cmd, cwd):
+    def _worker(self, cmd, cwd, pending=None):
         try:
             shell = isinstance(cmd, str)
-            p = subprocess.Popen(cmd, shell=shell, cwd=cwd, stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT, text=True, bufsize=1,
-                                 env=core.ENV, start_new_session=True)
             with self.proc_lock:
+                if pending is not None:
+                    if self._pending_play is not pending:
+                        return
+                    self._pending_play = None
+                p = subprocess.Popen(cmd, shell=shell, cwd=cwd, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, text=True, bufsize=1,
+                                     env=core.ENV, start_new_session=True)
                 self.proc = p
             cmd_lock = core.APP_DIR / ".command-pgid"
             try:
@@ -781,6 +783,7 @@ class Backend:
         self.mc_loop = False
         self._loop_kind = None
         with self.proc_lock:
+            pending, self._pending_play = self._pending_play, None
             p = self.proc
         if p and p.poll() is None:
             try:
@@ -795,8 +798,9 @@ class Backend:
                     self._stopping = False
                 self.log(f"[停止] 失败: {e}", "err")
                 return {"ok": False, "error": str(e)}
-        if was_auto:
-            self.log("[停止] 已结束后台自动玩（当前处于回合间隙）", "warn")
+        if pending is not None or was_auto:
+            self.log("[停止] 已取消等待模型的任务" if pending is not None else
+                     "[停止] 已结束后台自动玩（当前处于回合间隙）", "warn")
             self.set_run("已停止", "muted")
             return {"ok": True}
         return {"ok": False, "error": "当前没有运行中的任务"}
@@ -911,11 +915,18 @@ class Backend:
             elif kind == "refresh":
                 self.health = self._compute_health()
             elif kind == "pending":
-                pending, self._pending_play = self._pending_play, None
-                if not pending:
-                    continue
-                cmd, name, mode = pending
-                if val:
+                with self.proc_lock:
+                    if self._pending_play is None or self._pending_play is not val[0]:
+                        continue
+                    pending, ok = val
+                    if not ok:
+                        self._pending_play = None
+                        self.auto_loop = self.mc_loop = False
+                        self._loop_kind = None
+                        self.set_run("模型未就绪", "bad")
+                        self.log("[模型] 启动失败，未开始任务", "err")
+                        continue
+                    cmd, mode = pending
                     self.log("[模型] 就绪，继续", "ok")
                     if mode == "mc":
                         self.set_run("MC 后台玩中…", "ok")
@@ -923,15 +934,12 @@ class Backend:
                         self.set_run("正在连接 MC 服…", "warn")
                     else:
                         self.set_run("正在启动游戏…" if core.cmd_has(cmd, "--allow-control") else "正在观察…", "warn")
-                    self._run_bg(cmd, str(core.APP_DIR))
-                else:
-                    self.set_run("模型未就绪", "bad")
-                    self.log("[模型] 启动失败，未开始任务", "err")
+                    self._run_bg(cmd, str(core.APP_DIR), pending)
 
     # ---------------------------------------------------------------- 状态输出
     def state(self, since=0):
         with self.proc_lock:
-            running = bool(self.proc and self.proc.poll() is None)
+            running = self._pending_play is not None or bool(self.proc and self.proc.poll() is None)
         return {
             "ok": True,
             "models": self.models,

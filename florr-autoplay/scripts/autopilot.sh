@@ -172,7 +172,7 @@ echo $$ > "$RUNS/autopilot.pid" 2>/dev/null
 
 # ⚠️ 用 `set --` + `"$@"` 而不是字符串拼接：受限 shim 的 shell 对未加引号的变量不做词分割，
 #    拼成字符串会整个变成一个参数。
-set -- "$GAME" --minutes "$ROUND" --loadout "$LOADOUT" --talents "$TALENTS" \
+set -- --loadout "$LOADOUT" --talents "$TALENTS" \
        --petal-stats "${PETAL_STATS:-on}" --reflect "${REFLECT:-on}" \
        --bag-inventory "${BAG_INVENTORY:-on}" \
        --region-classify "${REGION_CLASSIFY:-on}" --afk "$AFK" --hud "$HUD"
@@ -253,6 +253,14 @@ live_daemons() {
   echo "$n|$LIVE_LIST"
 }
 
+sleep_within_total() {
+  local left=$((DEADLINE - $(date +%s)))
+  [ "$left" -gt 0 ] || return 1
+  [ "$left" -le "$1" ] || left=$1
+  sleep "$left"
+  [ "$(date +%s)" -lt "$DEADLINE" ]
+}
+
 wait_no_live_daemon() {
   local out n waited=0
   while :; do
@@ -276,14 +284,15 @@ wait_no_live_daemon() {
         case "$_ev" in
           pid:*) _p="${_ev#pid:}"; _p="${_p%% *}"; [ -n "$_p" ] && kill "$_p" 2>/dev/null ;;
         esac
-        sleep 3
+        sleep_within_total 3 || return 1
       fi
     fi
-    sleep 10; waited=$((waited + 10))
+    sleep_within_total 10 || return 1
+    waited=$((waited + 10))
     if [ "$waited" -ge 300 ]; then
       echo "[autopilot] 等了 ${waited}s 仍有 $n 个残留 daemon（${LIVE_LIST:-（无）}）→ 强制清理后继续"
       pkill -f "daemon\.mjs" 2>/dev/null
-      sleep 5
+      sleep_within_total 5 || return 1
       return 0
     fi
   done
@@ -292,13 +301,18 @@ wait_no_live_daemon() {
 while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   if [ -f "$RUNS/STOP" ]; then echo "[autopilot] 检测到 STOP，收工"; exit 0; fi
 
-  wait_no_live_daemon
-
-  round=$((round + 1))
-  LEFT=$(( (DEADLINE - $(date +%s)) / 60 ))
-  echo "[autopilot] ── 第 $round 轮开始（还剩约 ${LEFT} 分钟）"
+  wait_no_live_daemon || break
+  if [ -f "$RUNS/STOP" ]; then echo "[autopilot] 检测到 STOP，收工"; exit 0; fi
 
   ROUND_T0=$(date +%s)
+  [ "$ROUND_T0" -lt "$DEADLINE" ] || break
+  # 分钟向上取整，剩余不足一分钟的部分由后台按同一个绝对截止时间收尾。
+  LEFT=$(( (DEADLINE - ROUND_T0 + 59) / 60 ))
+  MINUTES=$ROUND
+  if [ "${MINUTES%%.*}" -ge "$LEFT" ]; then MINUTES=$LEFT; fi
+  round=$((round + 1))
+  echo "[autopilot] ── 第 $round 轮开始（还剩约 ${LEFT} 分钟）"
+
   # 🔴 2026-10-03：**显式把运行目录 export 出去**，否则 shell 侧和 node 侧会分家。
   #    事故现场：RSI 路（EGO_RUNS_DIR=…/florr-runs-rsi）起的那条 daemon，
   #    它的 daemon-<epoch>.log 却落在**基线目录** ~/.dsh/florr-runs 下
@@ -309,13 +323,14 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   #    而 daemon.sh 只认环境变量。这里补上，两边就锁死同一个目录。
   export EGO_RUNS_DIR="$RUNS"
   export FLORR_RUNS="$RUNS"
-  OUT=$(bash "$SELF_DIR/daemon.sh" "$@" 2>&1)
+  OUT=$(EGO_AUTOPILOT_DEADLINE="$DEADLINE" bash "$SELF_DIR/daemon.sh" "$GAME" --minutes "$MINUTES" "$@" 2>&1)
   echo "$OUT" | tail -4
   LOG=$(printf '%s\n' "$OUT" | sed -n 's|^ *log *= *\(/[^ ]*\.log\).*|\1|p' | head -1)
 
   if [ -z "$LOG" ]; then
+    if [ -f "$RUNS/STOP" ] || [ "$(date +%s)" -ge "$DEADLINE" ]; then continue; fi
     echo "[autopilot] 没拿到日志路径（daemon 没起来？），30 秒后重试"
-    sleep 30
+    sleep_within_total 30 || break
     continue
   fi
   # 记住本轮产物的前缀（如 daemon-1790780396），判活时排除它自己 ——
@@ -323,14 +338,14 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   # 下一轮会在 wait_no_live_daemon 里白等 4~5 分钟（把每轮 60 分钟吃成 55 分钟）。
   ROUND_STEM=$(basename "$LOG" .log)
 
-  while true; do
+  while [ "$(date +%s)" -lt "$DEADLINE" ]; do
     if [ -f "$RUNS/STOP" ]; then echo "[autopilot] 检测到 STOP，收工"; exit 0; fi
     if grep -q '"event":"end"' "$LOG" 2>/dev/null; then
       # 日志里可能残留上一轮的 end（daemon.sh 因"防重复"拒绝启动时会回显旧日志路径），
       # 所以不能只看日志就认为本轮结束 —— 必须确认 daemon 真的不在了，
       # 否则会退化成"几秒一轮"的空转循环。
       # live_daemons 现在返回 "个数|证据"，这里只要个数（见上面那段注释）
-      if [ "$(live_daemons|cut -d'|' -f1)" != "0" ]; then sleep 10; continue; fi
+      if [ "$(live_daemons|cut -d'|' -f1)" != "0" ]; then sleep_within_total 10 || break; continue; fi
       echo "[autopilot] 第 $round 轮正常结束"
       break
     fi
@@ -347,11 +362,10 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
       [ -n "$PID" ] && kill "$PID" 2>/dev/null
       # kill 单个 pid 带不走 setsid 起的子进程，必须按名字把整族清干净。
       pkill -f "daemon\.mjs" 2>/dev/null
-      sleep 3
+      sleep_within_total 3
       break
     fi
-    [ "$(date +%s)" -ge "$DEADLINE" ] && break
-    sleep 15
+    sleep_within_total 15 || break
   done
 
   [ "$(date +%s)" -ge "$DEADLINE" ] && break
@@ -369,7 +383,7 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
 
   [ "$(date +%s)" -ge "$DEADLINE" ] && break
   echo "[autopilot] 5 秒后起下一轮"
-  sleep 5
+  sleep_within_total 5 || break
 done
 
 echo "[autopilot] 总时长用尽（${TOTAL} 分钟），共跑 $round 轮"

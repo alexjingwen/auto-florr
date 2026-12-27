@@ -181,6 +181,9 @@ export function classifyPanel({ screen, note } = {}) {
 }
 
 export async function runDaemon(cfg) {
+  // 后台任务可能在 autopilot 退出后才获得执行机会。
+  const deadlineMs = cfg.deadlineMs ?? Infinity;
+  if (Date.now() >= deadlineMs) return { stopReason: "time_cap", steps: 0 };
   const reg = await registry();
   const { key, def } = resolveGame(reg, cfg.game);
   const { task, page, reused, hygiene, urlFix } = await core.ensureSpace(key, def, {});
@@ -654,6 +657,7 @@ export async function runDaemon(cfg) {
   };
 
   const t0 = Date.now();
+  const endAt = Math.min(t0 + (cfg.maxMs ?? Infinity), deadlineMs);
   let restarts = 0;
   let steps = 0;
   let menuStreak = 0;
@@ -841,7 +845,7 @@ export async function runDaemon(cfg) {
 
   await emit({
     event: "start", game: key, spaceId: task.spaceId, reused,
-    model: cfg.provider.model, steps: cfg.steps, maxMs: cfg.maxMs,
+    model: cfg.provider.model, steps: cfg.steps, maxMs: Math.max(0, endAt - t0),
     loadingWaitMs, afterStartMs, loadingRestartAfter, hungProbeMs,
     loadingFirstReloadMs, reloadWaitTickMs,
     hudBarMin, loadingOverrideCap, loadingPollMs,
@@ -1039,7 +1043,7 @@ export async function runDaemon(cfg) {
   let langActed = false;
 
   for (let i = 0; i < cfg.steps; i++) {
-    if (Date.now() - t0 > cfg.maxMs) { stopReason = "time_cap"; break; }
+    if (Date.now() >= endAt) { stopReason = "time_cap"; break; }
     if (cfg.stopFile && (await core.exists(cfg.stopFile))) { stopReason = "stop_file"; break; }
 
     // —— 跑偏自愈：确认这一轮驱动的标签**还在游戏站点上** ——
@@ -2022,6 +2026,7 @@ export async function runDaemon(cfg) {
       }
 
       vlmMeta = null;
+      if (Date.now() >= endAt) { stopReason = "time_cap"; break; }
       action = await vlm.decide(cfg.provider, withCursor(sp.img, sp.b64, cursorAt), def, {
         knowledge: knowledgeBlock, strategy: strategyBlock,
         // 地图/区域短提示（2026-09-30）：只讲"当前区域适不适配"，免得 3B 把"等级过高导致画面变暗"
@@ -2035,6 +2040,8 @@ export async function runDaemon(cfg) {
         cursorAt,
         onMeta: (m) => { vlmMeta = m; },
       });
+      // 模型调用可能跨过截止时间，迟到的动作不能再下发。
+      if (Date.now() >= endAt) { stopReason = "time_cap"; break; }
       lastScreen = action?.screen || null;
       consecutiveFail = 0;
       // 死亡结算页兜底（dsh 视觉模型复核确认）：决策模型偶尔把死亡页误判成 ingame/loading，

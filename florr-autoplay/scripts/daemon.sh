@@ -247,6 +247,13 @@ if [ "$GUIDES" = on ]; then
   "$NODE" "$SKILLS_ROOT/ego-game-daemon/scripts/guides.mjs" "$GAME" || echo "[daemon] 攻略刷新失败（不影响主循环）"
 fi
 
+# 前置检查和攻略刷新也占用总时长。自动续轮不能抹掉等待期间用户写入的 STOP。
+if [ -n "${EGO_AUTOPILOT_DEADLINE:-}" ]; then
+  if [ "$(date +%s)" -ge "$EGO_AUTOPILOT_DEADLINE" ] || [ -f "$RUNS/STOP" ]; then exit 0; fi
+else
+  rm -f "$RUNS/STOP"
+fi
+
 # 只预建**目录型**的那个：EGO_STATE_PATH 是文件，让 core.mjs 的 writeJson 自己 mkdir dirname
 # （提前 mkdir -p 会造出一个名叫 ego-state.json 的目录，把文件再也写不进去）。
 mkdir -p "$RUNS" "$EGO_CHROME_PROFILE"
@@ -259,8 +266,6 @@ else
   PROVIDER_JSON="await (await import(\"${SKILLS_ROOT}/ego-vlm-decide/scripts/decide.mjs\")).resolveProvider($(q "${PROVIDER:-}") || undefined)"
   [ -n "$MODEL" ] && PROVIDER_JSON="{ ...($PROVIDER_JSON), model: $(q "$MODEL") }"
 fi
-
-rm -f "$RUNS/STOP"
 
 # 两份分开：$LOG 人类可读轨迹（daemon.mjs 自己 appendFile 逐行写 → 实时可 tail），
 #           $RAW 原始 stdout/stderr，兜住运行时的报错。
@@ -319,6 +324,7 @@ console.log(JSON.stringify(await runDaemon({
   provider,
   steps: ${STEPS},
   maxMs: ${MINUTES} * 60 * 1000,
+  deadlineMs: Number($(q "${EGO_AUTOPILOT_DEADLINE:-}")) * 1000 || undefined,
   intervalMs: ${INTERVAL},
   loadingWaitMs: ${LOADING_WAIT:-0},
   loadingRestartAfter: ${LOADING_RESTART_AFTER:-0},
