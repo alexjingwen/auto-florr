@@ -16,15 +16,16 @@ class VisionTests(unittest.TestCase):
         self.assertEqual(roles['B']['task'],'wait')
 
     @patch.dict(sys.modules,cv2=MagicMock())
+    @patch('florr_actor.named_control',return_value=('继续',550,380,100,40))
     @patch('florr_actor.log')
     @patch('team_runtime.infer')
     @patch('florr_status.classify',side_effect=lambda f:'playing' if f=='arena' else 'unknown')
-    def test_independent_actor(self, classify, infer, log):
+    def test_independent_actor(self, classify, infer, log, control):
         sys.modules['cv2'].imread.return_value.shape=(800,1200,3)
-        frames=dict(A='arena',B='arena')
+        frames=dict(A='arena',B='over')
         live=Mock(pending={},feedback={},stats={k:dict(calls=0,moves=0,attacks=0) for k in frames},
                   pointers={},receipts={},plans=2)
-        roles=dict(A=dict(task='play',text='first'),B=dict(task='play',text='second'))
+        roles=dict(A=dict(task='play',text='first'),B=dict(task='recover',text='second'))
         def decide(k,f,prompt,**kw):
             if k=='B':raise TimeoutError()
             return dict(action=dict(mouse=dict(dx=10,dy=2)))
@@ -37,7 +38,7 @@ class VisionTests(unittest.TestCase):
         self.assertIn('TimeoutError',result['inputs']['B'])
         for c in infer.call_args_list:
             k,f,prompt=c.args
-            self.assertEqual(f,frames[k]+'.pointer.png')
+            self.assertEqual(f,frames[k]+'.pointer.png' if k=='A' else frames[k])
             self.assertIn(roles[k]['text'],prompt)
         roles['A']['task']='wait'
         infer.side_effect=None

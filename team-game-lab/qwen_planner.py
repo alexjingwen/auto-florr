@@ -9,6 +9,7 @@ import tempfile
 import threading
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 from pathlib import Path
 from stage_store import Stages
@@ -109,16 +110,32 @@ def with_screen_text(body):
     return dict(body, messages=messages)
 
 
-def send_plan(body):
-    body = with_screen_text(body)
+def request_plan(req):
+    # Retry only inference. A game interaction is never resubmitted.
+    deadline=time.monotonic()+90
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req,timeout=max(1,deadline-time.monotonic())) as f:
+                return json.load(f)['choices'][0]['message']['content']
+        except urllib.error.HTTPError as error:
+            if error.fp is not None:
+                error.close()
+            delay=2**attempt
+            if (error.code not in (502,503,504) or attempt==2 or
+                    time.monotonic()+delay+1>=deadline):
+                raise
+            time.sleep(delay)
+
+
+def send_plan(body, *, screen=True):
+    if screen: body = with_screen_text(body)
     config = (HOME / '.dsh/profiles/desktop/cordis.patch.yml').read_text()
     section = config.split("id: 'describe-image'", 1)[1].split('\n- ', 1)[0]
     def field(key):
         return json.loads(re.search(r'(?m)^ +'+key+r': *(".*?")', section)[1])
     req = urllib.request.Request(field('baseURL')+'/chat/completions', json.dumps(body).encode(),
           {'Content-Type':'application/json','Authorization':'Bearer '+field('apiKey')})
-    with urllib.request.urlopen(req, timeout=90) as f:
-        raw = json.load(f)['choices'][0]['message']['content']
+    raw = request_plan(req)
     raw = raw.split('</think>')[-1]
     return json.JSONDecoder().raw_decode(raw[raw.index('{'):])[0]
 

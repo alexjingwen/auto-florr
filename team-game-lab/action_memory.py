@@ -254,10 +254,11 @@ class Prior:
     digits or dropping the click from the tail of a multi-token action.
     """
 
-    def __init__(self, tokenizer, examples, strength):
+    def __init__(self, tokenizer, examples, strength, *, ranked=True):
         self.paths = [tokenizer.encode(x, add_special_tokens=False) for x in examples]
         idle = "<|action_start|>0 0 0" + SEP * 6 + "<|action_end|>"
         self.idle = tokenizer.encode(idle, add_special_tokens=False)
+        self.ranked = ranked
         self.strength = strength
         self.prefix = []
         self.initial = True
@@ -275,7 +276,7 @@ class Prior:
         weights = {}
         for rank, path in enumerate(self.paths):
             if len(path) > i and path[:i] == self.prefix:
-                weights.setdefault(path[i], max(0.0, self.strength - rank * 0.5))
+                weights.setdefault(path[i], max(0.0, self.strength - (rank * 0.5 if self.ranked else 0)))
         if not weights:
             return logits
         best = int(mx.argmax(logits[0]).item())
@@ -325,6 +326,21 @@ class Feedback:
 def steering_paths(request):
     # Coordinates are candidate offsets in the actor image. The model selects
     # the native trajectory and duration of the requested interaction.
+    if request.get('vocabulary')=='locomotion':
+        # Never rank directions. Drop observed collisions and unsupported edges.
+        keys=['','W','A','S','D','W A','W D','S A','S D','Space']
+        clearance=request.get('clearance') or {}
+        if clearance:
+            blocked={'头部受阻','台阶或障碍','无安全地面'}
+            keys=[key for key in keys if all(clearance.get(k) not in blocked for k in key.split())]
+            keys=[key+' Space' if any(clearance.get(k)=='可登台阶' for k in key.split()) else key for key in keys]
+        if request.get('recheck') and len(keys)>2:
+            keys=keys[1:]
+            # A stationary jump doesn't change exposure on land. Keep jumping
+            # while moving, and preserve the original vocabulary in water.
+            if request.get('hurtRetry') and request.get('dry') and clearance:
+                keys=[key for key in keys if key!='Space']
+        return ['<|action_start|>'+SEP.join(['0 0 0',*([key]*6)])+'<|action_end|>' for key in keys]
     moves=request['moves']
     if not isinstance(moves,list) or not 1<=len(moves)<=32:
         raise ValueError('invalid movement candidates')
@@ -352,11 +368,11 @@ def install(server, root):
     feedback = Feedback()
 
     def infer(frames, instruction, history, max_tokens, mode, temperature):
+        check_memory()
         steering=mode=="Steering"
         if not steering and (mode != "VisualMemory" or not bank):
             feedback.last = None
             return base(frames, instruction, history, max_tokens, mode, temperature)
-        check_memory()
         req = json.loads(instruction)
         frame = cv2.imread(frames[-1])
         if steering:
@@ -364,6 +380,10 @@ def install(server, root):
             candidates=steering_paths(req)
             match={}
             strength=22.0 if retry else 15.0
+            # After a confirmed idle, give all movement directions the same
+            # retry margin. The model can still decline the entire vocabulary.
+            if retry and req.get('vocabulary')=='locomotion' and req.get('recheck'):
+                strength=38.0 if req.get("hurtRetry") else 30.0
         else:
             cursor = req["cursor"]
             retry = feedback.prepare(frame, cursor)
@@ -389,6 +409,7 @@ def install(server, root):
             server.PROCESSOR.tokenizer,
             candidates,
             strength,
+            ranked=not (steering and req.get("uniform")),
         )
         out = generate(
             server.MODEL,

@@ -1,5 +1,7 @@
 """Job-owned, loopback-only Lumine2 worker with transient MLX quantization."""
 import argparse
+import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -12,7 +14,22 @@ class ResourceBusy(RuntimeError):
     pass
 
 
-def resource_issue():
+def gateway_load():
+    """Optional local watchdog sample. Never reuse an old pre-restart reading."""
+    path = Path.home()/'.ollama-token-gateway/logs/mem-watchdog.state.json'
+    try:
+        with path.open() as source:
+            sample = json.loads(source.read(16384))
+        age = time.time() - float(sample['heartbeat'])
+        ratio = float(sample['raw_pct'])
+        if 0 <= age <= 30 and math.isfinite(ratio) and 0 <= ratio <= 1:
+            return ratio
+    except (OSError, KeyError, TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
+def resource_issue(*, loading=False):
     """Sample the filesystem used by the model, independent of launch cwd."""
     if sys.platform != 'darwin':
         return ''
@@ -27,6 +44,11 @@ def resource_issue():
     except (OSError,ValueError,TypeError,subprocess.SubprocessError):
         return '无法读取资源状态'
     problems=[]
+    load = gateway_load()
+    # Leave extra headroom during transient quantization. Normal work may continue
+    # above the admission threshold until it hits the running threshold.
+    if load is not None and load >= (.82 if loading else .89):
+        problems.append(f'设备内存已用 {load:.1%}')
     if pressure!=1: problems.append(f'内存压力 {pressure}')
     if available<13: problems.append(f'可用内存 {available}%')
     if swap>18360: problems.append(f'交换空间已用 {swap/1024:.1f} GiB')
@@ -34,8 +56,8 @@ def resource_issue():
     return ' · '.join(problems)
 
 
-def check_memory():
-    reason=resource_issue()
+def check_memory(*, loading=False):
+    reason=resource_issue(loading=loading)
     if reason:
         raise ResourceBusy('资源等待 · '+reason)
 
@@ -74,7 +96,7 @@ def main():
         # Wait without loading weights if another inference is using the memory.
         for attempt in range(16):
             try:
-                check_memory()
+                check_memory(loading=True)
                 break
             except RuntimeError:
                 if attempt == 15:

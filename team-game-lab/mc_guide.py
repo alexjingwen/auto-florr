@@ -233,6 +233,19 @@ def live_guide(state):
 
 
 def guide_snapshot(reader,state):
+    risk=state.get('safety') or {}
+    stock={name for name,n in state.get('inventory',[]) if n}
+    if risk.get('escaping') or risk.get('enemy'):
+        topic,note='shelter','先脱离敌人视线并找有遮挡的稳定地面。远离陡坎和深水，停止挖掘。'
+    elif (state.get('health',20) or 0)<14 or (state.get('food',20) or 0)<17:
+        topic,note='food','先在安全位置寻找食物和恢复生命值。不要因追逐远处掉落物而坠落。'
+    elif any(n.endswith('_pickaxe') for n in stock):
+        topic,note='progress','已有镐，优先保留食物和木材并寻找地表石材。无需重复合成木制工具。'
+    else:
+        topic=None
+    if topic:
+        return dict(time=0,selector='local',topic=topic,query='',hits=[],reference='',
+                    summary=note,outcome='survival_priority')
     key=(state.get('workstation'),state.get('gameVersion'),state.get('gameMode'),bool(state.get('trees')),
          tuple(sorted(o['name'] for o in state.get('options',[]) if o.get('uses'))),
          any(n and name.endswith(('_log','_planks','_stem')) for name,n in state.get('inventory',[])))

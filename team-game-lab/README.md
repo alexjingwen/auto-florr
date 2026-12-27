@@ -1,6 +1,6 @@
 # AutoPlay — 自动玩游戏
 
-[服务器同步与复现](repro/README.md) · [训练流程](TRAINING.md) · [空闲训练条件](server/training/autoresearch/ongoing/idle/README.md)
+[知识库与现场规划](KNOWLEDGE.md) · [服务器同步与复现](repro/README.md) · [训练流程](TRAINING.md) · [空闲训练条件](server/training/autoresearch/ongoing/idle/README.md)
 
 本目录对应服务器的 `app/`，`server/` 下的目录与 `app/` 同级。构建时会打包阶段记录、训练状态和网页资源。部署前请先导出到新目录，避免把实验工具装进运行中的应用。
 

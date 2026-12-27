@@ -185,11 +185,33 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
                 type='string', enum=[*destinations[k], wait_label])))
             for k in frames
         }
+    single_choice=set()
     if game=='minecraft' and destinations is not None:
-        for definition in properties.values():
-            definition['properties']={'evidence':dict(type='string'),**definition['properties']}
-            definition['required']=['evidence','task','text']
-        purpose+=' evidence 限24字，只写当前瓶颈和预期收益。若库存已有同类产物，比较替代配方的价值。'
+        import knowledge_prompts as prompts
+        library=next(((s or {}).get('知识库参考') for s in observations.values() if (s or {}).get('知识库参考')), {})
+        nodes=library.get('nodes',[])
+        for slot,definition in properties.items():
+            state=observations.get(slot) or {}
+            hp=state.get('health')
+            if state.get('gameMode')=='survival' and type(hp) in (float,int) and hp>0:
+                # The task schema was shared by slots. Replace it for this slot only.
+                definition['properties']['task']=dict(type='string',enum=['play','wait'])
+            definition['properties']['evidence']=dict(type='string')
+            definition['required']=['task','text','evidence']
+            if nodes and state.get('gameMode')=='survival' and type(hp) in (float,int) and hp>0:
+                single_choice.add(slot)
+                fields=definition['properties']
+                fields.pop('task')
+                fields['text']=fields.pop('text')
+                fields.update(prompts.fields(nodes))
+                # Ground attribution in a readable option, not an opaque identifier.
+                labels={n['id']+' | '+n['condition'][:55]+' → '+(n.get('goal') or n['claim'])[:75]:n['id'] for n in nodes}
+                fields['node']['enum']=['none',*labels]
+                definition['required']=list(fields)
+        if single_choice:
+            purpose+='\n'+prompts.PLAN+'\n'+prompts.MC
+        else: purpose+=(' 存活角色的可行动作（含采集和补给）用 play，等待观察用 wait。'
+                  'evidence 限24字，说明所选 text 的直接预期结果，先核对材料名称和用途。若库存已有同类产物，比较替代配方的价值。')
     schema=dict(type='object',properties=properties,
                 required=list(frames),additionalProperties=False)
     content=[dict(type='text',text=json.dumps(dict(game=game,history=history),ensure_ascii=False))]
@@ -198,15 +220,40 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
         content.extend([dict(type='text',text=k+' '+json.dumps(observations.get(k),ensure_ascii=False)),
                         dict(type='image_url',image_url=dict(url='data:image/png;base64,'+image))])
     result=qwen.send_plan(dict(model=qwen.MODEL,temperature=.1,stream=False,
-        max_tokens=160*len(frames)+120,enable_thinking=False,
+        max_tokens=(340 if single_choice else 160)*len(frames)+120,enable_thinking=False,
         response_format=dict(type='json_schema',json_schema=dict(name='roles',strict=True,schema=schema)),
-        messages=[dict(role='system',content=POLICY+' 正常可玩用 play。'+purpose),
+        messages=[dict(role='system',content=(POLICY if not single_choice else '只输出规定格式，不处理账号、付费、聊天和验证。')+purpose),
                   dict(role='user',content=content)]))
+    for k in single_choice:
+        item=result.get(k) if isinstance(result,dict) else None
+        if not isinstance(item,dict) or 'task' in item: continue
+        if item.get('text')==wait_label:
+            item['task']='wait'
+        elif item.get('text') in destinations[k]:
+            item['task']='play'
+        item['node']=labels.get(str(item.get('node')),'none')
     roles = validate_roles(frames,result,{'play','recover','wait'})
     if destinations is not None:
         for k, role in roles.items():
             if role['text'] not in destinations[k] or role['task'] != 'play':
                 roles[k] = dict(task='wait', text=wait_label)
+                if game=='minecraft':
+                    original=result.get(k) if isinstance(result,dict) else None
+                    if not isinstance(original,dict) or not isinstance(original.get('text'),str):
+                        reason='invalid_response'
+                    elif original.get('task')=='wait':
+                        reason='model_wait'
+                    elif original.get('task')=='play' and original['text'] not in destinations[k]:
+                        reason='unknown_destination'
+                    else:
+                        reason='invalid_assignment'
+                    roles[k]['decisionStatus']=reason
+                    if isinstance(original,dict):
+                        if reason=='model_wait' and k in single_choice:
+                            roles[k].update({f:original[f][:140] for f in ('node','verify','fallback')
+                                             if isinstance(original.get(f),str)})
+                        roles[k]['proposal']={f:original[f][:140] for f in ('task','text','evidence')
+                                              if isinstance(original.get(f),str)}
     return roles
 
 

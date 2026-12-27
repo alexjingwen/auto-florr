@@ -95,13 +95,17 @@ function markReady() {
   send({ type: 'ready' });
 }
 // Wait for spawn so pose and inventory are available.
-bot.on('death',()=>releaseAll());
+let life=0;
+bot.on('death',()=>{
+  life++;
+  offers=[];
+  releaseAll();
+  interactions?.cancel();
+});
 bot.once('spawn', () => {
   if (host === '127.0.0.1' && process.argv.includes('--survival'))
     interactions=require('./mc_interactions')(bot);
-  markReady();
-
-  ensureChunks().catch(e=>warn("chunks",e));
+  ensureChunks().then(markReady).catch(e=>warnSend("chunks",e));
 });
 bot.on('end', () => { if (!shuttingDown) markBotDead('bot-end', '连接已结束'); });
 bot.on('error', (e) => markBotDead('bot-error', e));
@@ -320,7 +324,7 @@ function worldState() {
                     x: Math.round(dx), y: Math.round(e.position.y - base), z: Math.round(dz) });
   }
   return {
-    pos: { x: p.x, y: p.y, z: p.z },
+    safety:safety(),life, pos: { x: p.x, y: p.y, z: p.z },
     gameVersion: bot.version || null, worldName: bot.game?.worldName || null,
     health: bot.health === undefined ? 0 : bot.health,
     food: bot.food === undefined ? 0 : bot.food,
@@ -346,7 +350,25 @@ function worldState() {
 
 function clampPitch(v) { return Math.max(-1.55, Math.min(1.55, v)); }
 
+// Navigation may be interrupted for safety. No autonomous movement here.
+let acting=false, escaping=false;
+function safety() {
+  const enemy=interactions?.threat(10);
+  return {escaping,enemy:enemy?.name||null,night:bot.time?.isDay===false,tick:bot.time?.timeOfDay,wet:!!bot.entity?.isInWater};
+}
 async function handle(msg) {
+  if (!interactions || !['input','perform','secure'].includes(msg.type)) return handleRequest(msg);
+  if (escaping || acting || (msg.type==='input' && msg.urgent!==true && interactions.threat(9))) {
+    if (msg.type!=='input') send({type:'receipt',id:msg.id,ok:false,detail:'busy or retreating'});
+    else send({type:'inputResult',id:msg.id,idle:true,detail:'busy or retreating'});
+    return;
+  }
+  acting=true;
+  try { return await handleRequest(msg); }
+  finally { acting=false; }
+}
+
+async function handleRequest(msg) {
   const id = msg.id;
   // bot 已断开：control/look/jump/chat/state/render 立即回 error，不再空等到超时。
   // stop 仍允许，保证退出时能正常回收进程。
@@ -355,13 +377,53 @@ async function handle(msg) {
     return;
   }
   switch (msg.type) {
+    case 'secure': {
+      try {
+        if (!interactions || bot.game.gameMode!=='survival') throw Error('requires local survival');
+        offers=[];
+        const started=life;
+        const folder=path.join(os.homedir(),'.dsh','team-game','logs');
+        const history=path.join(folder,'mc-reserves.jsonl');
+        let recent;
+        if (fs.existsSync(history)) {
+          const fd=fs.openSync(history,'r');
+          try {
+            const size=fs.fstatSync(fd).size;
+            const buf=Buffer.alloc(Math.min(size,65536));
+            const length=fs.readSync(fd,buf,0,buf.length,size-buf.length);
+            const rows=buf.toString('utf8',0,length).trim().split('\n').slice(size>buf.length?1:0)
+              .filter(Boolean).map(line=>JSON.parse(line)).filter(r=>r.port===port &&
+                r.username===username && r.dimension===bot.game.dimension &&
+                (r.world??null)===(bot.game.worldName??null) &&
+                Date.now()-Date.parse(r.time)<3600000);
+            const p=bot.entity.position;
+            const distance=r=>Math.hypot(p.x-r.at.x,p.y-r.at.y,p.z-r.at.z);
+            const sites=[...new Map(rows.map(r=>[JSON.stringify(r.at),r])).values()];
+            recent=sites.sort((a,b)=>distance(a)-distance(b))[0];
+            if (recent && distance(recent)>24 && sites.length<2 &&
+                Date.now()-Date.parse(recent.time)>300000) recent=undefined;
+          } finally {fs.closeSync(fd);}
+        }
+        const data=await interactions.secure(()=>started===life && bot.health>0 && !shuttingDown,entry=>{
+          const folder=path.join(os.homedir(),'.dsh','team-game','logs');
+          fs.mkdirSync(folder,{recursive:true});
+          fs.appendFileSync(path.join(folder,'mc-reserves.jsonl'),JSON.stringify({
+            time:new Date().toISOString(),port,username,world:bot.game.worldName,...entry})+'\n');
+        },recent);
+        send({type:'receipt',id,ok:true,data});
+      } catch(e) {send({type:'receipt',id,ok:false,detail:errText(e)});}
+      break;
+    }
     case 'perform': {
       const option=Number.isInteger(msg.index) && offers[msg.index];
       offers=[];
       try {
-        if (!interactions || !option) throw Error('invalid option');
+        if (!interactions || !option || !(bot.health>0) || bot.game.gameMode!=='survival')
+          throw Error('invalid or stale survival option');
+        const startedLife=life;
         releaseAll();
-        const detail=await interactions.perform(option);
+        const detail=await interactions.perform(option,()=>life===startedLife && bot.health>0);
+        if (life!==startedLife) throw Error('respawned during action');
         survey=null;
         send({type:'receipt',id,ok:true,detail});
       } catch(e) { send({type:'receipt',id,ok:false,detail:errText(e)}); }
@@ -385,6 +447,10 @@ async function handle(msg) {
       }
       break;
     }
+    case 'risk':
+      send({type:'risk',id,data:{health:bot.health,food:bot.food,life,gameMode:bot.game.gameMode,
+        safety:safety(),inventory:bot.inventory.items().map(i=>[i.name,i.count])}});
+      break;
     case 'state':
       send({ type: 'stateResult', id, ok: true, data: worldState() });
       break;
@@ -399,6 +465,7 @@ async function handle(msg) {
 function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
+  interactions?.cancel();
   try {releaseAll();} catch(e) {warn("release",e);}
   try {
     if (bot.viewer && typeof bot.viewer.close === 'function') bot.viewer.close();

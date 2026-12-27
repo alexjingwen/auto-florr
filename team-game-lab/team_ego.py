@@ -86,13 +86,65 @@ for (const [k,s] of entries) {
 }
 """
 
+def recovery_points(frames,slots,reconnect):
+    """Measure the only named control in each of two fresh game frames."""
+    import cv2
+    from florr_actor import named_control
+    points={}
+    if reconnect=='continue':
+        from florr_actor import defeat_control
+        if any(florr_status.classify(p)=='afk' for p in frames.values()):
+            raise florr_status.Stopped('验证中，停止输入')
+        for k in slots:
+            button=defeat_control(frames[k])
+            if not button:
+                raise florr_status.Stopped('阵亡界面变化，取消继续')
+            _,x,y,w,h=button
+            height,width=cv2.imread(str(frames[k])).shape[:2]
+            points[k]=[width,height,x+w//2,y+h//2]
+        return points
+    for k in slots:
+        state=florr_status.classify(frames[k])
+        image=cv2.imread(str(frames[k]))
+        if state not in (('offline','lost') if reconnect else ('lobby',)):
+            raise florr_status.Stopped('恢复画面已变化')
+        if state=='offline' and not florr_status.idle_dialog(florr_status.read_disconnect(frames[k])):
+            raise florr_status.Stopped('断线原因变化，已取消')
+        button=named_control(image,'ack' if reconnect else 'enter',state,
+                             '确定' if reconnect else '开始')
+        if not button:
+            raise florr_status.Stopped('未确认唯一恢复按钮')
+        _,x,y,w,h=button
+        points[k]=[image.shape[1],image.shape[0],x+w//2,y+h//2]
+    return points
+
+
+def checked_start(capture,dispatch,slots,reconnect=False):
+    first=recovery_points(capture(),slots,reconnect)
+    second=recovery_points(capture(),slots,reconnect)
+    # Lobby animations can move the glyph by a pixel. Require a third frame
+    # matching the second exactly before sending the only click.
+    if reconnect is False and first!=second and first.keys()==second.keys() and all(
+            first[k][:2]==second[k][:2] and all(abs(x-y)<=2 for x,y in zip(first[k][2:],second[k][2:]))
+            for k in first):
+        first,second=second,recovery_points(capture(),slots,reconnect)
+    # The defeat banner settles by a pixel. Both centers remain inside the button.
+    stable=(reconnect=='continue' and first.keys()==second.keys() and all(
+        first[k][:2]==second[k][:2] and all(abs(x-y)<=2 for x,y in zip(first[k][2:],second[k][2:]))
+        for k in first))
+    if first!=second and not stable:
+        raise florr_status.Stopped('恢复按钮变化，已取消')
+    dispatch(second,reconnect)
+
+
 START = """
 for (const [k,page] of pages) {
-  if(!data.slots.includes(k)) continue;
+  if(!Object.hasOwn(data.points,k)) continue;
   const [w,h] = await page.evaluate(()=>[innerWidth,innerHeight]);
-  if(w!==1384 || h!==853) throw Error('viewport changed');
-  await page.mouse.click(692,463,{label:data.reconnect?'确认服务器断线':'游客开始'});
-  await page.mouse.move(692,427,{label:'停止移动'});
+  const [sw,sh,x,y]=data.points[k];
+  if(w!==sw || h!==sh) throw Error('viewport changed');
+  await page.mouse.click(x,y,{label:data.reconnect==='continue'?'阵亡后继续':data.reconnect?'确认断线提示':'游客重新入场'});
+  await page.mouse.move(Math.floor(w/2),Math.floor(h/2),{label:'指针回到中央'});
 }
 console.log('PAIR_OK');
 """
@@ -171,6 +223,19 @@ def run(goal, apply, *, hunt_seconds=0):
         return dict(_run(goal, apply, hunt_seconds), workers=workers)
 
 
+def read_pages(request,source,payload):
+    # Only retry established read-only captures, never clicks or ownership changes.
+    try:
+        return request(source,payload)
+    except subprocess.TimeoutExpired:
+        if payload['claim']:
+            raise florr_status.Stopped('浏览器首次接管超时，检查页面归属后重试')
+        try:
+            return request(source,payload)
+        except subprocess.TimeoutExpired:
+            raise florr_status.Stopped('连续两次读取游戏画面超时，已停止输入')
+
+
 def _run(goal, apply, hunt_seconds, *, observe=None, roster=team_plan.SLOTS):
     def request(body,payload):
         return ego(body,dict(payload,roster=list(roster)))
@@ -184,7 +249,7 @@ console.log('PAIR_OK '+JSON.stringify(Object.fromEntries(entries.map(([k,s])=>[k
         def capture():
             nonlocal index
             paths = {k:str(Path(d)/f'{0 if observe else index}-{k}.png') for k in roster}
-            request(OPEN + """
+            read_pages(request,OPEN + """
 await Promise.all(pages.map(async ([k,p])=>{
   await p.waitForLoadState();
   await p.screenshot({path:data.paths[k]});
@@ -200,12 +265,14 @@ console.log('PAIR_OK');
             request(OPEN + MOVE, dict(ids=ids, actions=actions, sizes=sizes, attack=bool(hunt_seconds or observe)))
 
         def start(slots, reconnect=False):
-            request(OPEN + START, dict(ids=ids, slots=slots, reconnect=reconnect))
+            def dispatch(points,ack):
+                request(OPEN + START,dict(ids=ids,points=points,reconnect=ack))
+            checked_start(capture,dispatch,slots,reconnect)
 
-        monitor = florr_status.Monitor(capture, start if hunt_seconds else None)
+        monitor = florr_status.Monitor(capture, start if hunt_seconds or observe else None)
         try:
             if observe:
-                return observe(monitor, move, None, roster)
+                return observe(monitor, move, start, roster)
             if hunt_seconds:
                 import team_hunt
                 result = team_hunt.trial(monitor.check, move, hunt_seconds, monitor=monitor)

@@ -62,6 +62,17 @@ def listener(port):
     return pid
 
 
+def stop_owned(proc):
+    """Only reap children created by this session, never borrowed listeners."""
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=5)
+
+
 @contextmanager
 def session(slots, *, compact=False, memory=None):
     if memory is not None:
@@ -90,7 +101,7 @@ def session(slots, *, compact=False, memory=None):
                     lock.close()
                     continue
                 if pid is None:
-                    check_memory()
+                    check_memory(loading=True)
                     script = Path(__file__).resolve().with_name('compact_act_server.py') if compact else root/'act_server.py'
                     log = stack.enter_context((locks/f'{port}.log').open('ab'))
                     offset = log.tell()
@@ -99,8 +110,7 @@ def session(slots, *, compact=False, memory=None):
                                              *(['--owner',str(os.getpid())] if compact else []),
                                              *(['--memory',str(memory)] if memory else [])], cwd=root,
                                             stdout=log, stderr=subprocess.STDOUT)
-                    stack.callback(proc.wait)
-                    stack.callback(proc.terminate)
+                    stack.callback(stop_owned,proc)
                     deadline = time.monotonic()+60
                     while proc.poll() is None and time.monotonic() < deadline:
                         if listener(port) == proc.pid:
@@ -108,7 +118,7 @@ def session(slots, *, compact=False, memory=None):
                         time.sleep(.5)
                     else:
                         with open(log.name,'rb') as errors:
-                            errors.seek(offset)
+                            errors.seek(max(offset,os.fstat(errors.fileno()).st_size-2048))
                             detail=errors.read()[-2048:].decode(errors='replace')
                         if '资源等待 · ' in detail:
                             raise ResourceBusy('资源等待 · '+detail.rsplit('资源等待 · ',1)[1].splitlines()[0][:85])
