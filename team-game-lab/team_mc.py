@@ -24,7 +24,9 @@ def passages(state):
     blocks = {(b['x'], b['y'], b['z']): b['name'] for b in state.get('blocks', [])}
     yaw = state.get('yaw') or 0
     air = {'air', 'cave_air', 'void_air'}
-    support = {'stone','dirt','grass_block','granite','andesite','sand','gravel','deepslate','diorite','cobblestone'}
+    # Only non-colliding vegetation. Never treat a plant as supporting ground.
+    air.update({'short_grass','tall_grass','fern','large_fern','vine'})
+    support = {'podzol','coarse_dirt','rooted_dirt','moss_block','stone','dirt','grass_block','granite','andesite','sand','gravel','deepslate','diorite','cobblestone'}
     result = {}
     for i, direction in enumerate(('前','右','后','左')):
         angle = yaw - i * math.pi/2
