@@ -1,0 +1,8 @@
+frames/
+features/
+*.json
+*.jsonl
+*.log
+*.safetensors
+__pycache__/
+STOP
