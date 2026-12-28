@@ -247,6 +247,7 @@ def turn(live,frames,plan,capture,move):
     changes={}
     scopes={}
     controls={}
+    menu_feedback={}
     def decide(k):
         try:
             # Steering starts at the neutral center, independent of the last menu click.
@@ -287,17 +288,25 @@ def turn(live,frames,plan,capture,move):
                 if not cv2.imwrite(str(path),image):
                     raise OSError('cursor frame unavailable')
                 pointer=live.pointers[k]
-                view=team_vision.button_view(control,pointer,sizes[k]) if retry else None
+                local_view=team_vision.button_view(control,pointer,sizes[k])
+                _,left,top,width,height=control
+                inside=left<=pointer[0]<left+width and top<=pointer[1]<top+height
+                menu_feedback[k]=dict(label=control[0],insideBefore=inside)
+                view=local_view if (roles[k].get('focus') in ('panel','close') or
+                    (retry and live.stats[k].get('_menu_scope')!='button_view')) else None
                 if view:
                     left,top,right,bottom=view
                     path=path.with_suffix('.focus.png')
                     if not cv2.imwrite(str(path),image[top:bottom,left:right]):
                         raise OSError('button frame unavailable')
-                    response=infer_step(k,str(path),'点击'+control[0])
+                    short='点击'+control[0]
+                    response=infer_step(k,str(path),short,retry_prompt=role['text'] if retry else None)
                     scopes[k]='button_view'
                 else:
                     response=team_vision.predict(k,str(path),role,pointer=pointer,
                                                  size=sizes[k],previous=live.receipts.get(k))
+                live.stats[k]['_menu_scope']=scopes[k]
+                menu_feedback[k]['view']=scopes[k]
                 observed[k]=(response,path)
                 return packet(response.get('action'))
             live.stats[k]['calls']+=1
@@ -395,6 +404,11 @@ def turn(live,frames,plan,capture,move):
                 results[k]='未收到页面回执'
                 continue
             live.pointers[k]=entry['cursor']
+            if k in menu_feedback:
+                _,x,y,w,h=controls[k]
+                px,py=entry['cursor']
+                menu_feedback[k].update(insideAfter=x<=px<x+w and y<=py<y+h,
+                                        clicked=any(a['keys']))
             if states[k]=='playing':
                 live.stats[k]['_steering']=bool(observed[k][0].get('radial'))
                 live.stats[k]['_heading']=[n-s//2 for n,s in zip(entry['cursor'],sizes[k])]
@@ -428,6 +442,8 @@ def turn(live,frames,plan,capture,move):
     metrics={k:dict(hp=live.stats[k].get('_risk',{}).get('hp'),
                     targets=len(live.stats[k].get('_risk',{}).get('bars',[])),
                     stance=live.stats[k].get('_stance')) for k in observed if tasks[k]=='play'}
+    if menu_feedback:
+        report['menuFeedback']=menu_feedback
     report['checks']={k:{f:r[f] for f in ('node','verify','fallback') if f in r} for k,r in roles.items()}
     report.update(kbVersion=plan.get('kbVersion') or {},nodes={k:r.get('node') for k,r in roles.items()},urgent=alerts,rechecks=[k for k in alerts if roles[k].get('recheck')],combat=metrics,objectives={k:r['text'] for k,r in roles.items()},
                   intents={k:r.get('intent') for k,r in roles.items()})

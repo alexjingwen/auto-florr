@@ -271,7 +271,7 @@ def live_decision(frames, guide, history):
         for k,r in (row.get('inputs') or {}).items():
             inputs[k]=dict(dx=r.get('dx'),dy=r.get('dy'),
                            keys=sorted({key for part in r.get('keys',[]) for key in part})) if isinstance(r,dict) else r
-        summaries.append(dict(roles=row.get('roles'),score=row.get('score'),inputs=inputs,地形变化率=row.get('terrainChange'),上次判断=row.get('reason'),上轮目标=row.get('objectives'),上轮意图=row.get('intents'),上轮验收与备选=row.get('checks'),执行时观测=row.get('combat')))
+        summaries.append(dict(roles=row.get('roles'),score=row.get('score'),inputs=inputs,地形变化率=row.get('terrainChange'),上次判断=row.get('reason'),上轮目标=row.get('objectives'),上轮按钮反馈=row.get('menuFeedback'),上轮意图=row.get('intents'),上轮验收与备选=row.get('checks'),执行时观测=row.get('combat')))
     context = dict(攻略=dict(enumerate(notes,1)),近期反馈=summaries,当前观测={k:scene_facts(p) for k,p in frames.items()})
     import game_knowledge
     library=game_knowledge.context('florr')
@@ -304,6 +304,13 @@ def live_decision(frames, guide, history):
         instruction=('生命为0至1比值，缺失表示未知。条形标记依次为向右、向下单位分量和距离与屏高之比。'
                      'score 是可能回绕的经验条像素宽度。地形变化率很低提示受阻。界面交互用 other。\n'
                      +prompts.PLAN+'\n'+prompts.FIELD)
+    instruction+=(
+        '\n每次只给一个肉眼可验证的目标。先以当前画面核实界面。上轮按钮反馈 insideBefore 表示动作前指针是否在按钮内，insideAfter 是收到回执后相对上次按钮的位置，优先使用后者。clicked 只表示发出点击。'
+        '菜单目标的 text 只写短动词和按钮原文，不写方位、坐标或后续步骤，intent 为 other。'
+        '没有反馈或指针未进入目标，focus 选 wide 保留方向参照；已在目标内但未点击时选 panel，'
+        '局部仍无输入则换 wide。已经收到点击时核实界面变化，不把光标位移算作点击。'
+        '场内无输入时简化为最近可辨对象与相对方向。遇险先脱离威胁，禁止沿用菜单或过期攻击目标。'
+        '验证、加载、未知弹窗必须等待，禁止为了减少空动作而操作。')
     live_prompt=LIVE_PROMPT
     if library.get('nodes'):
         live_prompt=live_prompt.replace('限48字。明确一个可见对象、方位和验收结果。','场内目标限20字，验收单独填 verify。')
