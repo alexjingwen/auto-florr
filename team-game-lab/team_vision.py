@@ -165,8 +165,8 @@ def packet(action):
     return result
 
 
-def review_sample(game,slot,role,response,before,after,receipt,*,root=None):
-    """Quarantine actor failures. Never supply a guessed demonstration."""
+def review_sample(game,slot,role,response,before,after,receipt,*,root=None,evidence=None):
+    """Keep observations for offline review, never grant training eligibility here."""
     import hashlib
     import os
     import shutil
@@ -178,18 +178,27 @@ def review_sample(game,slot,role,response,before,after,receipt,*,root=None):
         action=packet(response.get('action'))
         if action is None:
             return
-        if not (action['dx'] or action['dy'] or action.get('wheel') or any(action['keys'])) and not receipt:
+        active=action['dx'] or action['dy'] or action.get('wheel') or any(action['keys'])
+        if evidence and active and receipt and game in ('florr','minecraft'):
+            reason='observed_progress'
+        elif not active and not receipt:
             reason='empty'
         elif any('LB' in part for part in action['keys']) and receipt:
             reason='check_click_outcome'
         else:
             return
-        root=root or Path.home()/'.dsh/team-game/training/actor-review'
+        if reason=='observed_progress':
+            root=root or Path.home()/'.dsh/team-game/training/actor-progress'/game
+        else:
+            root=root or Path.home()/'.dsh/team-game/training/actor-review'
         root.mkdir(parents=True,mode=0o700,exist_ok=True)
         if shutil.disk_usage(root).free<45*2**30:
             return
         digest=lambda b:hashlib.sha256(b).hexdigest()
-        first,last=Path(before).read_bytes(),Path(after).read_bytes()
+        first=before if isinstance(before,bytes) else Path(before).read_bytes()
+        last=Path(after).read_bytes()
+        if evidence and first==last:
+            return
         if not first or not last or len(first)+len(last)>3*2**20:
             return
         uid=digest(first+game.encode()+slot.encode()+raw.encode())
@@ -202,7 +211,7 @@ def review_sample(game,slot,role,response,before,after,receipt,*,root=None):
         meta=dict(time=time.time(),game=game,role=slot,objective=role,actor='Lumine2',
                   prompt=response['actor_prompt'],raw=raw,action=action,receipt=receipt,
                   before=digest(first),after=digest(last),reason=reason,
-                  status='needs_review',eligible_for_imitation=False)
+                  evidence=evidence,status='needs_review',eligible_for_imitation=False)
         with tempfile.TemporaryDirectory(dir=root) as tmp:
             folder=Path(tmp)
             (folder/'actor.png').write_bytes(first)

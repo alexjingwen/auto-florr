@@ -217,13 +217,24 @@ def draw_cursor(image,point):
         cv2.line(image,(x+4,y+4),(x+15,y+15),color,width)
 
 
+def menu_evidence(task, feedback, state):
+    if not feedback or not feedback.get('insideAfter'):
+        return
+    if feedback.get('clicked'):
+        if (task,state) in {('enter','playing'),('recover','lobby'),('recover','playing')}:
+            return dict(kind='transition',state=state,feedback=feedback)
+    elif feedback.get('insideBefore') is False and state in ('lobby','unknown','offline'):
+        return dict(kind='pointer_entry',state=state,feedback=feedback)
+
+
 def turn(live,frames,plan,capture,move):
     import cv2
     for k in list(live.pending):
-        role,response,receipt=live.pending.pop(k)
-        view=Path(frames[k]).with_suffix('.pointer.png')
-        if view.is_file() and florr_status.classify(frames[k])!='afk':
-            review_sample('florr',k,role,response,view,frames[k],receipt)
+        role,response,receipt,view,feedback=live.pending.pop(k)
+        state=florr_status.classify(frames[k])
+        if state!='afk':
+            evidence=menu_evidence(role['task'],feedback,state)
+            review_sample('florr',k,role,response,view,frames[k],receipt,evidence=evidence)
     roles={k:dict(r) for k,r in plan['roles'].items()}
     tasks={k:r['task'] for k,r in roles.items()}
     live.strategy=plan['strategy']
@@ -423,8 +434,14 @@ def turn(live,frames,plan,capture,move):
     for k,(response,view) in observed.items():
         if k not in actions and results[k]=='模型未输出输入' and latest[k]==states[k]:
             review_sample('florr',k,roles[k],response,view,fresh[k],False)
-        elif isinstance(results[k],dict) and response.get('raw') and any('LB' in part for part in actions[k]['keys']):
-            live.pending[k]=(roles[k],response,results[k])
+        elif isinstance(results[k],dict) and response.get('raw') and (
+                k in menu_feedback or any('LB' in part for part in actions[k]['keys'])):
+            # The next capture can reuse the same filename. Preserve the actual model view.
+            try:
+                if Path(view).stat().st_size<=2*2**20:
+                    live.pending[k]=(roles[k],response,results[k],Path(view).read_bytes(),menu_feedback.get(k))
+            except OSError:
+                pass
     for k in roles:
         # A rejected key also left the previous objective unexecuted.
         # Re-plan on a fresh frame. Never forward or repair a blocked key.

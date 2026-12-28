@@ -93,6 +93,21 @@ def movement_prompt(route):
     return f'现在按住 {key} 键不放，连续六个时间片保持移动。'
 
 
+def travel_evidence(before, after, packet):
+    """Report movement only, without inferring collection or combat success."""
+    if not packet or before.get('life') is None or before['life']!=after.get('life'):
+        return
+    hp, final = before.get('health'), after.get('health')
+    if not (type(hp) in (float,int) and type(final) in (float,int) and final>=hp>0):
+        return
+    keys={key for part in packet['keys'] for key in part}
+    if not keys.intersection('wasd') or keys-set('wasd')-{'Space','Shift'}:
+        return
+    distance=displacement(before.get('pos'),after.get('pos'))
+    if distance and .25<=distance<=4:
+        return dict(kind='travel',displacement=distance,health=[hp,final])
+
+
 def displacement(start, end):
     if not start or not end:
         return None
@@ -779,6 +794,7 @@ def run(count,steps,port):
                     k:dict(task='wait',text='风险已解除，重新规划') for k in slots}
             before={k:views[k]['state'].get('inventory') for k in slots}
             lives={k:views[k]['state'].get('life') for k in slots}
+            observed_states={k:v["state"] for k,v in views.items()}
             receipts=team_runtime.parallel(slots,safe_act)
             starts = {k:views[k]['state'].get('pos') for k in slots}
             headings = {k:views[k]['state'].get('yaw') for k in slots}
@@ -836,6 +852,11 @@ def run(count,steps,port):
             for k,(r,first) in candidates.items():
                 if receipts[k]==0:
                     team_vision.review_sample('minecraft',k,roles[k],r,first,views[k]['path'],False)
+                elif type(receipts[k]) is int and receipts[k]>0:
+                    evidence=travel_evidence(observed_states[k],views[k]['state'],team_vision.packet(r.get('action')))
+                    if evidence:
+                        team_vision.review_sample('minecraft',k,roles[k],r,first,views[k]['path'],
+                                                  receipts[k],evidence=evidence)
             if any(r.get('status')=='respawned' for r in results.values()):
                 break
             if interrupted or (not local and any(safety_hold(v['state']) for v in views.values())):
