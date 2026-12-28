@@ -22,7 +22,7 @@ def parallel(slots, fn):
         return {k: job.result() for k, job in jobs.items()}
 
 
-def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, steering=None):
+def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, steering=None, button=False):
     workers = _active.get()
     if workers is None:
         port = BASE + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.index(slot)
@@ -31,6 +31,11 @@ def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, st
         if listener(port) != workers[slot]['pid']:
             raise RuntimeError(f'{slot} 的 Lumine2 进程已变化')
     url = f'http://127.0.0.1:{port}/act'
+    if button:
+        if not workers or not workers[slot].get('steering'):
+            return {}
+        return models.decide_mlx([str(Path(frame).resolve())],prompt,endpoint=url,
+                                 mode='Button226',timeout=15)
     if steering and workers and workers[slot].get('steering'):
         return models.decide_mlx([str(Path(frame).resolve())],
             json.dumps(dict(goal=prompt,**steering),ensure_ascii=False),endpoint=url,

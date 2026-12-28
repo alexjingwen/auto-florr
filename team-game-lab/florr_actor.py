@@ -197,6 +197,23 @@ def scene_change(before, after):
     return round(float(np.mean(delta>8)),3)
 
 
+def menu_step(slot,path,control,pointer,size,retry,feedback):
+    label=control[0]
+    if (Path.home()/'.dsh/team-game/training/buttons226/enabled').is_file():
+        try:
+            proposal=team_runtime.infer(slot,str(path),label,button=True)
+            a=packet(proposal.get('action'))
+            if (proposal.get('diagnostics',{}).get('buttonHead')==226 and a
+                    and any(a['keys']) and team_vision.verified_pointer_action(
+                        control,control,pointer,a,size)):
+                feedback['head226']='proposed'
+                return dict(proposal,actor_prompt=label)
+            feedback['head226']='rejected' if a else 'abstained'
+        except (ValueError,RuntimeError,OSError,KeyError,TypeError) as error:
+            feedback['head226']=type(error).__name__
+    return team_vision.predict_button(slot,path,label,retry=retry)
+
+
 def approaches_button(control,pointer,action):
     """Do not move away from a verified menu control, even on a valid page."""
     if any(action['keys']):
@@ -301,7 +318,7 @@ def turn(live,frames,plan,capture,move):
                 _,left,top,width,height=control
                 inside=left<=pointer[0]<left+width and top<=pointer[1]<top+height
                 menu_feedback[k]=dict(label=control[0],insideBefore=inside)
-                response=team_vision.predict_button(k,path,control[0],retry=retry)
+                response=menu_step(k,path,control,pointer,sizes[k],retry,menu_feedback[k])
                 menu_feedback[k]['view']=scopes[k]
                 observed[k]=(response,path)
                 return packet(response.get('action'))

@@ -1,7 +1,7 @@
 from vision import *
 
 
-def small(seed, background=None):
+def small(seed, background=None, cursor=None):
     r = random.Random(seed)
     if background is None:
         im = Image.new(
@@ -83,9 +83,14 @@ def small(seed, background=None):
         _, x, y, w, h = r.choice(boxes)
         px = r.randrange(x - 15, x + w + 10)
         py = r.randrange(y - 8, y + h + 9)
-    for color, width in [("black", 5), ("white", 3)]:
-        for a, b in [(5, 14), (13, 6), (15, 15)]:
-            d.line((px, py, px + a, py + b), fill=color, width=width)
+    if cursor:
+        arr = np.array(im)
+        cursor(arr, (px, py))
+        im = Image.fromarray(arr)
+    else:
+        for color, width in [("black", 5), ("white", 3)]:
+            for a, b in [(5, 14), (13, 6), (15, 15)]:
+                d.line((px, py, px + a, py + b), fill=color, width=width)
     return (
         im,
         [[n, x / 3, y / 3, w / 3, h / 3] for n, x, y, w, h in boxes],

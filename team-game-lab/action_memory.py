@@ -369,6 +369,10 @@ def install(server, root):
 
     def infer(frames, instruction, history, max_tokens, mode, temperature):
         check_memory()
+        if mode=='Button226':
+            from button_actor import propose
+            return dict(action=propose(server.MODEL.vision_tower,frames[-1],instruction),
+                        diagnostics={'buttonHead':226})
         steering=mode=="Steering"
         if not steering and (mode != "VisualMemory" or not bank):
             feedback.last = None
