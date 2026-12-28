@@ -1,17 +1,33 @@
 from vision import *
 
 
-def small(seed):
+def small(seed, background=None):
     r = random.Random(seed)
-    im = Image.new("RGB", (W * 3, H * 3), tuple(r.randrange(20, 170) for _ in range(3)))
-    d = ImageDraw.Draw(im)
-    for _ in range(70):
-        x = r.randrange(W * 3)
-        y = r.randrange(H * 3)
-        a = r.randint(6, 140)
-        d.ellipse(
-            (x, y, x + a, y + a), fill=tuple(r.randrange(20, 155) for _ in range(3))
+    if background is None:
+        im = Image.new(
+            "RGB", (W * 3, H * 3), tuple(r.randrange(20, 170) for _ in range(3))
         )
+        d = ImageDraw.Draw(im)
+        for _ in range(70):
+            x = r.randrange(W * 3)
+            y = r.randrange(H * 3)
+            a = r.randint(6, 140)
+            d.ellipse(
+                (x, y, x + a, y + a), fill=tuple(r.randrange(20, 155) for _ in range(3))
+            )
+    else:
+        im = background.resize((W * 3, H * 3)).convert("RGB")
+        d = ImageDraw.Draw(im)
+        if r.random() < 0.8:
+            w, h = r.randint(260, 1050), r.randint(150, 560)
+            u, v = r.randrange(W * 3 - w), r.randrange(H * 3 - h)
+            d.rounded_rectangle(
+                (u, v, u + w, v + h),
+                radius=15,
+                fill=tuple(r.randint(38, 150) for _ in range(3)),
+                outline="#283540",
+                width=4,
+            )
     boxes = []
     for n in r.sample(names, r.randint(1, 6)):
         for _ in range(150):

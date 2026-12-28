@@ -18,21 +18,35 @@ def fit(count, epochs):
     opt = AdamW(0.001, weight_decay=0.01)
     fn = nn.value_and_grad(model, loss)
     rng = random.Random(8)
-    if count == 82:
+    if count in (82, 178, 226):
         batches = [
             read(i)
-            for i in [*range(46), *range(50, 78), 46, 47, 78, 79, 48, 49, 80, 81]
+            for i in [
+                *range(46),
+                *range(50, 78),
+                *range(82, count),
+                46,
+                47,
+                78,
+                79,
+                48,
+                49,
+                80,
+                81,
+            ]
         ]
     else:
         batches = [read(i) for i in range(count)]
-    n = 4 if count == 82 else 2
+    n = 4 if count in (82, 178, 226) else 2
     best = -1e9
     for e in range(epochs):
         guard()
         train = batches[: -2 * n]
         rng.shuffle(train)
         opt.learning_rate = 0.001 if e < epochs * 0.6 else 0.0003
-        for z, _, y, d in train:
+        for step, (z, _, y, d) in enumerate(train):
+            if step and step % 64 == 0:
+                guard()
             v, g = fn(model, z, y, d)
             opt.update(model, g)
             mx.eval(model.parameters(), opt.state, v)
@@ -56,4 +70,4 @@ def fit(count, epochs):
 
 if __name__ == "__main__":
     for count in map(int, sys.argv[1:] or [50, 82]):
-        fit(count, {16: 12, 50: 24, 82: 32}[count])
+        fit(count, {16: 12, 50: 24, 82: 32, 178: 32, 226: 32}[count])

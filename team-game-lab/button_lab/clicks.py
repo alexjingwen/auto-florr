@@ -69,7 +69,7 @@ def gate_model():
     return nn.Sequential(nn.Linear(5, 24), nn.ReLU(), nn.Linear(24, 1))
 
 
-def train(model):
+def train(model, output="click.safetensors"):
     mx.random.seed(11)
     gate = gate_model()
     x, t = dataset(model, [46, 47, 78, 79])
@@ -87,7 +87,7 @@ def train(model):
         loss, g = fn(gate)
         opt.update(gate, g)
         mx.eval(gate.parameters(), opt.state)
-    gate.save_weights("click.safetensors")
+    gate.save_weights(output)
     return gate
 
 

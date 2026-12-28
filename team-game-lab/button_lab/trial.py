@@ -38,8 +38,11 @@ def simulate(make, encoder, model, gate):
 if __name__ == "__main__":
     encoder = tower()
     model = Ground()
-    model.load_weights("head82.safetensors")
+    count = int(sys.argv[1]) if len(sys.argv) > 1 else 82
+    model.load_weights(f"head{count}.safetensors")
     gate = gate_model()
-    gate.load_weights("click.safetensors")
+    gate.load_weights(
+        "click.safetensors" if count == 82 else f"click{count}.safetensors"
+    )
     for make in (scene, small):
         simulate(make, encoder, model, gate)
