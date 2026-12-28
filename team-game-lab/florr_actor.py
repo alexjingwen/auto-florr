@@ -293,15 +293,19 @@ def turn(live,frames,plan,capture,move):
                 inside=left<=pointer[0]<left+width and top<=pointer[1]<top+height
                 menu_feedback[k]=dict(label=control[0],insideBefore=inside)
                 view=local_view if (roles[k].get('focus') in ('panel','close') or
-                    (retry and live.stats[k].get('_menu_scope')!='button_view')) else None
+                    (not roles[k].get('focus') and retry and live.stats[k].get('_menu_scope')!='button_view')) else None
                 if view:
                     left,top,right,bottom=view
                     path=path.with_suffix('.focus.png')
                     if not cv2.imwrite(str(path),image[top:bottom,left:right]):
                         raise OSError('button frame unavailable')
                     short='点击'+control[0]
-                    response=infer_step(k,str(path),short,retry_prompt=role['text'] if retry else None)
+                    retry_goal='单击鼠标左键，确认「'+control[0]+'」。' if retry else None
+                    response=infer_step(k,str(path),short,retry_prompt=retry_goal)
                     scopes[k]='button_view'
+                elif inside and retry:
+                    response=infer_step(k,str(path),role['text'],adaptive=True,
+                                        retry_prompt='点击'+control[0])
                 else:
                     response=team_vision.predict(k,str(path),role,pointer=pointer,
                                                  size=sizes[k],previous=live.receipts.get(k))
