@@ -293,34 +293,15 @@ def turn(live,frames,plan,capture,move):
                 scopes[k]='model_pointer'
                 live.stats[k]['calls']+=1
                 retry=live.receipts.get(k) in ('模型未输出输入','指针动作未通过复核')
-                role=dict(roles[k], text=team_vision.button_goal(control,live.pointers[k],retry))
                 draw_cursor(image,live.pointers[k])
                 path=path.with_suffix('.pointer.png')
                 if not cv2.imwrite(str(path),image):
                     raise OSError('cursor frame unavailable')
                 pointer=live.pointers[k]
-                local_view=team_vision.button_view(control,pointer,sizes[k])
                 _,left,top,width,height=control
                 inside=left<=pointer[0]<left+width and top<=pointer[1]<top+height
                 menu_feedback[k]=dict(label=control[0],insideBefore=inside)
-                view=local_view if (roles[k].get('focus') in ('panel','close') or
-                    (not roles[k].get('focus') and retry and live.stats[k].get('_menu_scope')!='button_view')) else None
-                if view:
-                    left,top,right,bottom=view
-                    path=path.with_suffix('.focus.png')
-                    if not cv2.imwrite(str(path),image[top:bottom,left:right]):
-                        raise OSError('button frame unavailable')
-                    short='点击'+control[0]
-                    retry_goal='单击鼠标左键，确认「'+control[0]+'」。' if retry else None
-                    response=infer_step(k,str(path),short,retry_prompt=retry_goal)
-                    scopes[k]='button_view'
-                elif inside and retry:
-                    response=infer_step(k,str(path),role['text'],adaptive=True,
-                                        retry_prompt='点击'+control[0])
-                else:
-                    response=team_vision.predict(k,str(path),role,pointer=pointer,
-                                                 size=sizes[k],previous=live.receipts.get(k))
-                live.stats[k]['_menu_scope']=scopes[k]
+                response=team_vision.predict_button(k,path,control[0],retry=retry)
                 menu_feedback[k]['view']=scopes[k]
                 observed[k]=(response,path)
                 return packet(response.get('action'))

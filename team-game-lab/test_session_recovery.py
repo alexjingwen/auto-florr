@@ -70,13 +70,19 @@ class LateLobby(unittest.TestCase):
 
 
 class PointerChecks(unittest.TestCase):
-    def test_goal_follows_the_button(self):
+    @patch('team_runtime.infer')
+    def test_label_only_full_frame_even_on_retry(self,infer):
+        infer.return_value=dict(action=dict(keys_33ms=[[]]*6))
         for label in ('开始','继续','Play'):
-            for x,y,direction in [(130,10,'右上'),(10,130,'左下'),(130,130,'右下'),(10,10,'左上')]:
-                goal=team_vision.button_goal((label,x,y,40,30),[100,100])
-                self.assertIn(label,goal)
-                self.assertIn(direction,goal)
-            self.assertIn('原地',team_vision.button_goal((label,95,85,40,30),[100,100]))
+            for retry in (False,True):
+                infer.reset_mock()
+                team_vision.predict_button('A','full.png',label,retry=retry)
+                prompts=[f'点击「{label}」按钮。']
+                if retry:
+                    prompts.append(f'用鼠标左键单击「{label}」。')
+                self.assertEqual([c.args for c in infer.call_args_list],
+                                 [('A','full.png',p) for p in prompts])
+                self.assertTrue(all(set(c.kwargs)<= {'adaptive'} for c in infer.call_args_list))
 
     def test_only_model_click_in_both_frames(self):
         b=('Play',125,10,40,30)
@@ -86,14 +92,6 @@ class PointerChecks(unittest.TestCase):
         self.assertIsNone(check(('Play',180,10,40,30),action))
         self.assertIsNone(check(b,dict(action,dx=0)))
         self.assertIsNone(check(b,None))
-
-    def test_crop_only_contains_whole_control(self):
-        for x,y in [(10,10),(360,270),(750,550)]:
-            control=('Play',x,y,40,30)
-            self.assertIsNone(team_vision.button_view(control,[x-1,y],[800,600]))
-            l,t,r,b=team_vision.button_view(control,[x+10,y+10],[800,600])
-            self.assertTrue(0<=l<=x<x+40<=r<=800 and 0<=t<=y<y+30<=b<=600)
-        self.assertIsNone(team_vision.button_view(('Wide',1,1,700,25),[40,10],[800,600]))
 
     def test_button_positions(self):
         try:
@@ -113,7 +111,6 @@ class PointerChecks(unittest.TestCase):
                     img[y+7:y+7+a,x+39:x+39+b][m>0]=255
                     control=fa.named_control(img,'enter','lobby','开始')
                     assert control==('开始',x,y,145,48), (x,y,control)
-                    assert tv.button_view(control,[x+70,y+24],[w,h])
                     assert tv.verified_pointer_action(control,control,[x+70,y+24],None,[w,h]) is None
                     total+=1
         self.assertEqual(total,36)

@@ -22,16 +22,17 @@ class FeedbackTests(TestCase):
         recent=json.loads(messages[1]['content'][0]['text'])['近期反馈']
         reminder=messages[1]['content'][-1]['text']
         self.assertIn('"上轮指针":"内"',reminder)
-        self.assertIn('全屏无输入选 panel',reminder)
+        self.assertIn('text 只写动词与按钮原文',reminder)
         self.assertEqual(recent[-1]['上轮按钮反馈'],observed)
         self.assertIn('insideAfter',messages[0]['content'])
         self.assertEqual(result['roles']['B']['focus'],'panel')
-        for view, expected in [('button_view','改 wide'),('model_pointer','改 panel')]:
+        for view in ('button_view','model_pointer'):
             context.remember(dict(game='florr',menuFeedback={'B':dict(observed['B'],view=view)},
                                   inputs={'B':'模型未输出输入'}))
             team_plan.live_decision({'B':'sample'}, {}, context.payload())
             reminder=send.call_args.args[0]['messages'][1]['content'][-1]['text']
-            self.assertIn(expected,reminder)
+            self.assertIn('菜单用 wide',reminder)
+            self.assertNotIn('panel',reminder)
 
     def test_scoped_menu_observations(self):
         info=dict(label='继续',insideBefore=False,insideAfter=True,view='button_view')

@@ -34,10 +34,6 @@ def predict(slot, frame, role, *, pointer=None, size=None, previous=None, contro
     if role['task']=='wait':
         return dict(action=None, actor_prompt=goal)
     prompt = goal
-    if pointer is not None:
-        prompt += f'。当前指针像素位置{pointer}，窗口大小{size}。'
-    if isinstance(previous,dict) and 'dx' in previous and 'dy' in previous:
-        prompt += f"上次位移({previous['dx']},{previous['dy']})。"
     prompt += '根据画面直接执行当前一步。'
     retry = None
     if isinstance(previous,dict) and previous.get('sent') is False:
@@ -53,34 +49,11 @@ def radial_motion(action, pointer, size):
                 dy=size[1]//2 + action['dy'] - pointer[1])
 
 
-def button_view(control, pointer, size):
-    """Unscaled local view for a stalled pointer already inside the button."""
-    _,x,y,w,h=control
-    px,py=pointer
-    if not (x<=px<x+w and y<=py<y+h):
-        return None
-    width,height=size
-    dx,dy=width//4,height//4
-    left=max(0,min(px-dx,width-2*dx))
-    top=max(0,min(py-dy,height-2*dy))
-    if not (left<=x and top<=y and x+w<=left+2*dx and y+h<=top+2*dy):
-        return None
-    return left,top,left+2*dx,top+2*dy
-
-
-def button_goal(control, pointer, retry=False):
-    """Describe the observed relation, never supply a click point or action packet."""
-    label,x,y,w,h=control
-    px,py=pointer
-    horizontal='右' if px<x else '左' if px>=x+w else ''
-    vertical='下' if py<y else '上' if py>=y+h else ''
-    direction=horizontal+vertical
-    if not direction:
-        return f'白色指针已在「{label}」按钮内。原地单击鼠标左键。'
-    goal=f'将白色鼠标指针向{direction}移入「{label}」按钮。先移动，指针进入后再单击。'
-    if retry:
-        goal+=f'上次动作未生效。当前画面按钮范围 x=[{x},{x+w}), y=[{y},{y+h})，移动量由你判断。'
-    return goal
+def predict_button(slot, frame, label, *, retry=False):
+    """The full frame and visible label are the only grounding cues."""
+    label = objective(dict(text=label))
+    return infer_step(slot, str(frame), f'点击「{label}」按钮。', adaptive=True,
+                      retry_prompt=f'用鼠标左键单击「{label}」。' if retry else None)
 
 
 def unique_labeled_button(image, candidates, glyph):

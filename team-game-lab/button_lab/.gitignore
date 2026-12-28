@@ -1,0 +1,6 @@
+*.safetensors
+*.json
+*.png
+*.log
+STOP
+__pycache__/
