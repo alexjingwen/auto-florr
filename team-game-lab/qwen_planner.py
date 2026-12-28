@@ -110,13 +110,47 @@ def with_screen_text(body):
     return dict(body, messages=messages)
 
 
-def request_plan(req):
+class InvalidPlan(ValueError):
+    """The planner did not return a usable JSON object."""
+
+
+class TruncatedPlan(InvalidPlan):
+    """The provider stopped generation at the output limit."""
+
+
+def decode_plan(raw):
+    if not isinstance(raw, str):
+        raise InvalidPlan('规划结果缺少文本')
+    raw = raw.split('</think>')[-1]
+    start = raw.find('{')
+    if start < 0:
+        raise InvalidPlan('规划结果缺少对象')
+    return json.JSONDecoder().raw_decode(raw[start:])[0]
+
+
+def request_plan(req, *, role_body=None):
     # Retry only inference. A game interaction is never resubmitted.
     deadline=time.monotonic()+90
+    retried_json=False
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req,timeout=max(1,deadline-time.monotonic())) as f:
-                return json.load(f)['choices'][0]['message']['content']
+                choice=json.load(f)['choices'][0]
+            if role_body is not None and choice.get('finish_reason')=='length':
+                raise TruncatedPlan('规划输出达到长度限制')
+            raw=choice['message']['content']
+            if role_body is None:
+                return raw
+            return decode_plan(raw)
+        except (json.JSONDecodeError, TruncatedPlan) as error:
+            if role_body is None:
+                raise
+            if retried_json or attempt==2 or time.monotonic()+2>=deadline:
+                raise InvalidPlan('规划 JSON 不完整，本步不执行') from error
+            retried_json=True
+            # One fresh completion, same observations and schema. Never replay input.
+            limit=role_body['max_tokens']
+            req.data=json.dumps(dict(role_body,max_tokens=limit+min(limit,512))).encode()
         except urllib.error.HTTPError as error:
             if error.fp is not None:
                 error.close()
@@ -135,9 +169,9 @@ def send_plan(body, *, screen=True):
         return json.loads(re.search(r'(?m)^ +'+key+r': *(".*?")', section)[1])
     req = urllib.request.Request(field('baseURL')+'/chat/completions', json.dumps(body).encode(),
           {'Content-Type':'application/json','Authorization':'Bearer '+field('apiKey')})
-    raw = request_plan(req)
-    raw = raw.split('</think>')[-1]
-    return json.JSONDecoder().raw_decode(raw[raw.index('{'):])[0]
+    if body.get('response_format',{}).get('json_schema',{}).get('name')=='roles':
+        return request_plan(req, role_body=body)
+    return decode_plan(request_plan(req))
 
 
 def search(query):

@@ -41,9 +41,10 @@ def classify(path):
     if (present('offline',white[310:445,510:880]) or
             (source.shape[:2]==(865,1396) and present('offline_865',white[310:445,510:880]))):
         return 'lost' if present('lost',white[405:448,590:800]) else 'offline'
-    if (present('guest',white[394:435,650:735]) and present('start',white[442:488,636:730])
-            and np.mean(cv2.inRange(img[445:483,623:760],(30,155,55),(145,245,160))>0)>.55):
-        return 'lobby'
+    if present('guest',white):
+        from florr_actor import named_control
+        if named_control(source,'enter','lobby','开始'):
+            return 'lobby'
     if np.count_nonzero(cv2.inRange(img[60:114,18:78],(0,180,190),(160,255,255)))>700:
         return 'playing'
     return 'unknown'
@@ -109,6 +110,10 @@ def idle_dialog(text):
 
 class Stopped(Exception):
     pass
+
+
+class ReentryPending(Stopped):
+    """Start was sent, but a loading screen still prevents confirmation."""
 
 
 class Monitor:
@@ -222,6 +227,11 @@ class Monitor:
                     return frames
                 if any(v in ('afk','offline') for v in self.states.values()):
                     break
+            if ('unknown' in self.states.values() and
+                    set(self.states.values()) <= {'playing','unknown','lobby'}):
+                reason='重进画面未确认，暂停输入等待识别'
+                publish(self.states, reason)
+                raise ReentryPending(reason)
             self.stop('未确认重进成功，已停止')
         if 'unknown' in self.states.values():
             self.stop('画面未确认，已暂停输入')

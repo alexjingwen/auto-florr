@@ -18,7 +18,7 @@ def predict(slot, frame, role, *, idle=False):
     return team_vision.infer_step(slot,frame,goal,retry_prompt=retry)
 
 
-def visible_button(image, task, state, text):
+def button_candidates(image, task, state, text):
     """Find a unique candidate to frame for Lumine2. Never return an input."""
     import cv2
     if task=='recover' and state=='unknown' and '继续' in text:
@@ -36,9 +36,14 @@ def visible_button(image, task, state, text):
     for row in rows[1:]:
         x,y,bw,bh,area=map(int,row)
         if (.055*w<bw<.21*w and .025*h<bh<.095*h and 1.7<bw/bh<6 and
-                area>.55*bw*bh and abs(x+bw/2-w/2)<w*.09 and .43*h<y+bh/2<.71*h):
+                area>.55*bw*bh):
             matches.append((label,x,y,bw,bh))
-    return matches[0] if len(matches)==1 else None
+    return matches
+
+
+def visible_button(image, task, state, text):
+    matches=button_candidates(image,task,state,text)
+    return matches[0] if matches and len(matches)==1 else None
 
 
 def named_control(image, task, state, text):
@@ -48,18 +53,18 @@ def named_control(image, task, state, text):
             ('ack','offline'):'ack', ('ack','lost'):'ack'}.get((task,state))
     if not name or any(word in text for word in ('不要','禁止','取消','付费','购买','广告','验证','登录账号')):
         return None
-    button=visible_button(image,task,state,text)
-    if not button:
-        return None
-    _,x,y,w,h=button
     if name=='ack' and image.shape[:2]==(865,1396):
         name='ack_865'
-    glyph=florr_status.labels()[name]
-    mask=cv2.inRange(image[y:y+h,x:x+w],(186,)*3,(255,)*3)
-    if min(h-glyph.shape[0],w-glyph.shape[1])<0:
-        return None
-    score=cv2.minMaxLoc(cv2.matchTemplate(mask,glyph,cv2.TM_CCORR_NORMED))[1]
-    return button if score>.84 else None
+    return team_vision.unique_labeled_button(image, button_candidates(image,task,state,text),
+                                             florr_status.labels()[name])
+
+
+def menu_guard(path, task, state):
+    if task=='ack' and state=='offline':
+        return florr_status.idle_dialog(florr_status.read_disconnect(path))
+    if task=='recover':
+        return bool(defeat_control(path))
+    return True
 
 
 def defeat_control(path):
@@ -269,24 +274,30 @@ def turn(live,frames,plan,capture,move):
                 live.stats[k].pop('_scene',None)
             if tasks[k] in ('enter','recover','ack'):
                 control=named_control(image,tasks[k],states[k],roles[k]['text'])
-                if not control:
+                if not control or not menu_guard(frames[k], tasks[k], states[k]):
                     results[k]='未确认目标文字，等待重新规划'
                     return None
                 controls[k]=control
                 scopes[k]='model_pointer'
                 live.stats[k]['calls']+=1
-                role = roles[k]
-                if live.receipts.get(k) in ('模型未输出输入','指针动作未通过复核'):
-                    label,left,top,bw,bh = control
-                    role = dict(role,text=role['text'][:140] +
-                        f'。上次没有执行。画面中「{label}」区域左上角({left},{top})，宽{bw}高{bh}。白色指针尖端为当前位置，向右、向下为正方向。先核对位置，落在目标内部才可点击。')
-                    # Menu inference needs the actual pointer, independent of field steering.
-                    draw_cursor(image,live.pointers[k])
-                    path=path.with_suffix('.pointer.png')
-                    if not cv2.imwrite(str(path),image):
-                        raise OSError('cursor frame unavailable')
-                response=team_vision.predict(k,str(path),role,pointer=live.pointers[k],
-                                             size=sizes[k],previous=live.receipts.get(k))
+                retry=live.receipts.get(k) in ('模型未输出输入','指针动作未通过复核')
+                role=dict(roles[k], text=team_vision.button_goal(control,live.pointers[k],retry))
+                draw_cursor(image,live.pointers[k])
+                path=path.with_suffix('.pointer.png')
+                if not cv2.imwrite(str(path),image):
+                    raise OSError('cursor frame unavailable')
+                pointer=live.pointers[k]
+                view=team_vision.button_view(control,pointer,sizes[k]) if retry else None
+                if view:
+                    left,top,right,bottom=view
+                    path=path.with_suffix('.focus.png')
+                    if not cv2.imwrite(str(path),image[top:bottom,left:right]):
+                        raise OSError('button frame unavailable')
+                    response=infer_step(k,str(path),'点击'+control[0])
+                    scopes[k]='button_view'
+                else:
+                    response=team_vision.predict(k,str(path),role,pointer=pointer,
+                                                 size=sizes[k],previous=live.receipts.get(k))
                 observed[k]=(response,path)
                 return packet(response.get('action'))
             live.stats[k]['calls']+=1
@@ -355,7 +366,8 @@ def turn(live,frames,plan,capture,move):
             state=latest[k]
             image=cv2.imread(str(fresh[k]))
             current=named_control(image,tasks[k],state,roles[k]['text'])
-            if state!=states[k] or list(image.shape[:2])[::-1]!=sizes[k]:
+            if (state!=states[k] or image is None or list(image.shape[:2])[::-1]!=sizes[k]
+                    or not menu_guard(fresh[k],tasks[k],state)):
                 results[k]='界面变化，放弃旧动作'
             elif not team_vision.verified_pointer_action(controls[k],current,live.pointers[k],a,sizes[k]):
                 results[k]='模型未输出输入' if a and not (a['dx'] or a['dy'] or any(a['keys']) or a.get('wheel')) else '指针动作未通过复核'

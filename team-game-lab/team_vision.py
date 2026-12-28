@@ -53,6 +53,51 @@ def radial_motion(action, pointer, size):
                 dy=size[1]//2 + action['dy'] - pointer[1])
 
 
+def button_view(control, pointer, size):
+    """Unscaled local view for a stalled pointer already inside the button."""
+    _,x,y,w,h=control
+    px,py=pointer
+    if not (x<=px<x+w and y<=py<y+h):
+        return None
+    width,height=size
+    dx,dy=width//4,height//4
+    left=max(0,min(px-dx,width-2*dx))
+    top=max(0,min(py-dy,height-2*dy))
+    if not (left<=x and top<=y and x+w<=left+2*dx and y+h<=top+2*dy):
+        return None
+    return left,top,left+2*dx,top+2*dy
+
+
+def button_goal(control, pointer, retry=False):
+    """Describe the observed relation, never supply a click point or action packet."""
+    label,x,y,w,h=control
+    px,py=pointer
+    horizontal='右' if px<x else '左' if px>=x+w else ''
+    vertical='下' if py<y else '上' if py>=y+h else ''
+    direction=horizontal+vertical
+    if not direction:
+        return f'白色指针已在「{label}」按钮内。原地单击鼠标左键。'
+    goal=f'将白色鼠标指针向{direction}移入「{label}」按钮。先移动，指针进入后再单击。'
+    if retry:
+        goal+=f'上次动作未生效。当前画面按钮范围 x=[{x},{x+w}), y=[{y},{y+h})，移动量由你判断。'
+    return goal
+
+
+def unique_labeled_button(image, candidates, glyph):
+    """Match the label inside each live candidate, regardless of screen position."""
+    import cv2
+    matches=[]
+    for button in candidates or ():
+        _,x,y,w,h=button
+        if h<glyph.shape[0] or w<glyph.shape[1]:
+            continue
+        mask=cv2.inRange(image[y:y+h,x:x+w],(186,)*3,(255,)*3)
+        score=cv2.minMaxLoc(cv2.matchTemplate(mask,glyph,cv2.TM_CCORR_NORMED))[1]
+        if score>.84:
+            matches.append(button)
+    return matches[0] if len(matches)==1 else None
+
+
 def verified_pointer_action(before, current, pointer, action, size):
     """Validate the model packet unchanged. Never synthesize a click or snap to center."""
     if not action or not same_button(before, current) or action.get('wheel'):
@@ -234,11 +279,17 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
         image=base64.b64encode(Path(f).read_bytes()).decode()
         content.extend([dict(type='text',text=k+' '+json.dumps(observations.get(k),ensure_ascii=False)),
                         dict(type='image_url',image_url=dict(url='data:image/png;base64,'+image))])
-    result=qwen.send_plan(dict(model=qwen.MODEL,temperature=.1,stream=False,
+    body=dict(model=qwen.MODEL,temperature=.1,stream=False,
         max_tokens=(340 if single_choice or web_library is not None else 160)*len(frames)+120,enable_thinking=False,
         response_format=dict(type='json_schema',json_schema=dict(name='roles',strict=True,schema=schema)),
         messages=[dict(role='system',content=(POLICY if not single_choice else '只输出规定格式，不处理账号、付费、聊天和验证。')+purpose),
-                  dict(role='user',content=content)]))
+                  dict(role='user',content=content)])
+    try:
+        result=qwen.send_plan(body)
+    except qwen.InvalidPlan as exc:
+        # Feed the existing wait/invalid_response path. No previous action is reused.
+        log(dict(game=game,plannerError=str(exc),slots=list(frames)))
+        result={}
     for k in single_choice:
         item=result.get(k) if isinstance(result,dict) else None
         if not isinstance(item,dict) or 'task' in item: continue

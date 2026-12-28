@@ -16,6 +16,8 @@ class VisionTests(unittest.TestCase):
         self.assertEqual(roles['B']['task'],'wait')
 
     @patch.dict(sys.modules,cv2=MagicMock())
+    @patch('florr_actor.menu_guard',new=lambda *args:True)
+    @patch('florr_actor.draw_cursor',new=lambda *args:None)
     @patch('florr_actor.named_control',return_value=('继续',550,380,100,40))
     @patch('florr_actor.log')
     @patch('team_runtime.infer')
@@ -38,8 +40,8 @@ class VisionTests(unittest.TestCase):
         self.assertIn('TimeoutError',result['inputs']['B'])
         for c in infer.call_args_list:
             k,f,prompt=c.args
-            self.assertEqual(f,frames[k]+'.pointer.png' if k=='A' else frames[k])
-            self.assertIn(roles[k]['text'],prompt)
+            self.assertEqual(f,frames[k]+'.pointer.png')
+            self.assertIn(roles[k]['text'] if k=='A' else '继续',prompt)
         roles['A']['task']='wait'
         infer.side_effect=None
         infer.return_value=dict(action=dict(keys_33ms=[['LB']]))

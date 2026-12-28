@@ -288,6 +288,26 @@ class Live:
                     self.camera.attempted.update(monitor.attempted)
                     self.camera.recovered.update(monitor.recovered)
 
+    def wait_reentry(self, reason):
+        # Reuse the read-only UI feed, without another click or model session.
+        self.phase=str(reason)
+        self.monitor_only=True
+        try:
+            while not self.cancel.wait(2):
+                with self.io:
+                    states=dict(self.camera.states)
+                if set(states)!=set(self.roster):
+                    continue
+                if all(v=='playing' for v in states.values()):
+                    self.context=game_context.GameContext('florr')
+                    florr_status.publish(states,'已确认延迟重进')
+                    return
+                if set(states.values()) <= {'offline','lost','playing'}:
+                    # The normal recovery path must still verify the outage.
+                    return
+        finally:
+            self.monitor_only=False
+
     def play(self):
         while not self.cancel.is_set():
             try:
@@ -297,7 +317,10 @@ class Live:
                     self._play_session()
                     return
                 except RecoveryRequired:
-                    self.recover()
+                    try:
+                        self.recover()
+                    except florr_status.ReentryPending as exc:
+                        self.wait_reentry(exc)
             except Cancelled:
                 break
             except florr_status.Stopped as exc:

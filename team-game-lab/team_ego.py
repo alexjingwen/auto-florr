@@ -305,7 +305,9 @@ console.log('PAIR_OK');
 
 def watch(monitor, move, start, roster):
     from team_live import Live
-    Live(monitor,move,start,roster).run()
+    # Live menus must go through the planner and the actor's verified packet.
+    # No automatic button-center dispatcher in the live controller.
+    Live(monitor,move,None,roster).run()
 
 
 if __name__ == '__main__':
