@@ -23,3 +23,22 @@ class MixedTests(TestCase):
             self.assertAlmostEqual(n*w, 1/3)
         with self.assertRaises(ValueError):
             token_weights([0])
+
+    def test_unequal_pools_cover_once_and_balance(self):
+        from mixed_batches import weighted_epochs
+        rows=[dict(id=i,game=g,split='train',digest=str(i)) for i,g in enumerate('aabbbbbccc')]
+        rows.append(dict(id=10,game='a',split='valid',digest='test',end='next'))
+        for epoch in weighted_epochs(iter(rows),'abc',4,123):
+            mass=dict.fromkeys('abc',0)
+            ids=[]
+            for batch in epoch:
+                self.assertEqual({rows[i]['game'] for i,w in batch},set('abc'))
+                for i,w in batch:
+                    ids.append(i)
+                    mass[rows[i]['game']]+=w/len(epoch)
+            self.assertEqual(sorted(ids),list(range(10)))
+            for value in mass.values():
+                self.assertAlmostEqual(value,1/3)
+        for extra in [dict(digest='test'),dict(end='next'),dict(digest='4'),dict(id=3)]:
+            with self.assertRaises(ValueError):
+                list(weighted_epochs([dict(rows[0],**extra)]+rows[1:],'abc',1,123))
