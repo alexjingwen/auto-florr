@@ -1,0 +1,7 @@
+{
+  "name":"local-visual-chess",
+  "type":"module",
+  "private":true,
+  "scripts":{"generate":"node generate.mjs","test":"node test.mjs"},
+  "dependencies":{"chess.js":"1.4.0"}
+}

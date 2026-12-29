@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弈场 · 吃子练习</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#171c24;color:#edf1f7;font:16px -apple-system,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="board" aria-label="弈场 · 吃子练习。拖动棋子，或先后点击起点与终点。按 N 下一题"></canvas>
+<span hidden id="status">loading</span>
+<span hidden id="idx"></span><span hidden id="fen"></span><span hidden id="method"></span>
+<script type="module" src="./ui.mjs"></script>
+</body></html>

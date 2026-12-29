@@ -1,0 +1,13 @@
+*.safetensors
+*.log
+*.jsonl
+/*.json
+*.png
+*.zip
+*.csv
+__pycache__/
+.format/
+STOP
+complete
+cache/
+replay.html

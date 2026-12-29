@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视觉动作实验 · 棋盘实测回放</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e3edf3;background:#0d1218;font:15px/1.6 system-ui,sans-serif}
+main{width:min(1120px,96%);margin:2vh auto} h1{font-size:clamp(20px,3vw,30px);margin:0}
+header,nav,footer,.row{display:flex;gap:.7em;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header,.row{padding:.45em 0} header,.muted,footer{color:#9eafbf}h1,strong{color:#f3f6f9}
+nav{padding:.7em 0;justify-content:flex-start}
+select,button{padding:.5em .9em;background:#1a2531;border:1px solid #394e61;color:inherit;border-radius:.5em;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#64d5bf}button:disabled{opacity:.35} label{cursor:pointer}
+section{position:relative;margin:0 auto;width:min(100%,107vh);border:1px solid #405263;border-radius:12px;overflow:hidden}
+img{display:block;width:100%;height:auto}
+.pin{position:absolute;transform:translate(-50%,-50%);border:3px solid currentColor;width:5.25%;aspect-ratio:1;border-radius:50%;filter:drop-shadow(0 1px 3px #000)}
+.pin span{background:currentColor;display:inline-block;position:absolute;top:-8px;left:-9px;border-radius:50%;width:21px;text-align:center;line-height:21px}
+.pin b{color:#0d1218} .a{color:#63ecd5}.b{color:#ffbe72}
+footer{margin-top:.7em;font-size:13px} #pos{font-variant-numeric:tabular-nums} input[type=range]{accent-color:#63ecd5;flex:1}
+#goal{font-size:20px} #state{font-weight:bold} [hidden]{display:none!important}
+</style>
+<main>
+<header><h1>棋盘实测回放</h1><span>冻结视觉编码器 · 相对鼠标动作</span></header>
+<nav>
+<select id="board" aria-label="棋盘"><option>连续残局</option><option>Canvas</option><option>Chessground</option></select>
+<select id="how" aria-label="手势"><option>拖拽</option><option>两次点击</option></select>
+<label><input type="checkbox" id="errors"> 仅看失败</label>
+<label><input type="checkbox" id="after"> 走后画面</label>
+<span id="rate"></span>
+</nav>
+<div class="row"><strong id="goal"></strong><span id="state"></span><span id="ms" class="muted"></span></div>
+<section id="scene"><img id="photo" alt="浏览器实测棋盘"><div id="from" class="a pin"><span><b>1</b></span></div><div id="to" class="b pin"><span><b>2</b></span></div></section>
+<div class="row"><button id="prev">← 上一条</button><input id="seek" aria-label="记录" type="range" min="0" value="0"><span id="pos"></span><button id="next">下一条 →</button></div>
+<footer><span><b class="a">1 模型起点</b>　<b class="b">2 模型终点</b>　圆圈是事后标记，推理时不可见。</span><span>两个棋盘共用同一批 80 道题。连续残局另测，走后画面仅该组提供。</span></footer>
+</main>
+<script>
+const data=/*RECORDS*/[];
+const $=id=>document.getElementById(id);
+let rows=[],index=0;
+function render(){
+  const row=rows[index];
+  $('scene').hidden=!row;
+  $('prev').disabled=index<=0;
+  $('next').disabled=index>=rows.length-1;
+  $('seek').max=Math.max(rows.length-1,0);$('seek').value=index;
+  $('pos').textContent=rows.length?(index+1)+' / '+rows.length:'0 / 0';
+  $('ms').textContent='';$('state').textContent='';
+  if(!row){$('goal').textContent='没有符合条件的记录';return}
+  $('goal').textContent=(row.after?'第 '+(row.idx+1)+' 手':'题库 #'+row.idx)+'　'+row.goal;
+  $('state').textContent=row.hit?'通过':row.points.length?'走子失败':'未执行';
+  $('state').style.color=row.hit?'#63ecd5':'#ff9679';
+  $('ms').textContent='推理 '+row.ms+' ms';
+  const after=row.after&&$('after').checked;
+  $('photo').src=after?row.after:row.image;
+  for(const [i,id] of ['from','to'].entries()){
+    const p=row.points[i];
+    $(id).hidden=!p||!!after;
+    if(p){$(id).style.left=p[0]+'%';$(id).style.top=p[1]+'%'}
+  }
+}
+function filter(){
+  const all=data.filter(r=>r.board===$('board').value&&r.mode===$('how').value);
+  $('rate').textContent='通过 '+all.filter(r=>r.hit).length+' / '+all.length;
+  rows=all.filter(r=>!$('errors').checked||!r.hit);
+  $('after').disabled=$('board').value!=='连续残局';
+  if($('after').disabled)$('after').checked=false;
+  index=0;render();
+}
+for(const id of ['board','how','errors'])$(id).onchange=filter;
+$('after').onchange=render;
+$('seek').oninput=e=>{index=Number(e.target.value);render()};
+$('next').onclick=()=>{index++;render()};
+$('prev').onclick=()=>{index--;render()};
+addEventListener('keydown',e=>{
+ if(['SELECT','INPUT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowRight')$('next').click();
+ if(e.key==='ArrowLeft')$('prev').click();
+});
+filter();
+</script>
+</html>

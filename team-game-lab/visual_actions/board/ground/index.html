@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弈场 · 吃子练习</title>
+<link rel="stylesheet" href="./node_modules/@lichess-org/chessground/assets/chessground.base.css">
+<style>
+  body { margin: 0; overflow: hidden; background: #192620; color: #eef4ed;
+    font: 15px -apple-system, sans-serif; user-select: none }
+  header, footer { position:absolute; left:5vw; right:5vw; display:flex;
+    align-items:center; justify-content:space-between }
+  header { top:3.5vh; font-size:21px; font-weight:600 }
+  footer { bottom:3.5vh; color:#c0d3ca }
+  #status { font:16px ui-monospace, monospace; color:#a5edd4 }
+  kbd { border:1px solid #799389; padding:2px 6px; border-radius:4px }
+  #board { position:absolute; width:544px; height:544px }
+  cg-board { background-image:conic-gradient(#84ad88 25%, #d1e6c6 0 50%, #84ad88 0 75%, #d1e6c6 0);
+    background-size:136px 136px }
+  .cg-wrap piece { display:grid; place-items:center; font:64px/1 "Apple Symbols", "DejaVu Sans", serif;
+    color:#10121a; font-variant-emoji:text }
+  .cg-wrap piece.white { color:#fff }
+  piece.king::before   { content:'♚︎' }
+  piece.queen::before  { content:'♛︎' }
+  piece.rook::before   { content:'♜︎' }
+  piece.bishop::before { content:'♝︎' }
+  piece.knight::before { content:'♞︎' }
+  piece.pawn::before   { content:'♟︎' }
+</style>
+<header>弈场 · 吃子练习 <span id="status">loading</span></header>
+<footer>拖动棋子，或先后点击起点与终点 <span><kbd>N</kbd> 下一题</span></footer>
+<div id="board"></div>
+<div hidden>
+  <span id="idx"></span><span id="fen"></span><span id="method"></span>
+  <span id="settled">0</span><span id="orientation"></span>
+</div>
+<script type="module" src="./main.mjs"></script>
+</html>
