@@ -170,6 +170,21 @@ class SharedActorTests(unittest.TestCase):
                 self.assertNotIn('花朵',result['actor_prompt'])
 
     @patch('team_runtime.infer')
+    def test_idle_retry_requires_valid_action_evidence(self,infer):
+        empty = dict(keys_33ms=[[]]*6)
+        raw = '<|action_start|>0 0 0' + '<|action_sep|>'*6 + '<|action_end|>'
+        for res in (dict(action={}), dict(action=dict(keys_33ms=[])),
+                    dict(action=empty,parseError='timeout'), dict(action=empty,rejected=True),
+                    dict(action=empty,raw='malformed'), dict(action=empty,raw=None),
+                    dict(action=empty,raw=raw.replace('0 0 0','1 0 0'))):
+            with self.subTest(res=res):
+                infer.reset_mock()
+                infer.return_value=res
+                vision.infer_step('A','test.png','go',retry_prompt='retry')
+                self.assertEqual(infer.call_count,1)
+        self.assertTrue(vision.confirmed_idle(dict(action=empty,raw=raw)))
+
+    @patch('team_runtime.infer')
     def test_malformed_or_blocked_actions_are_not_retried(self,infer):
         for invalid in (None,dict(keys_33ms=[['Ctrl','w']]),dict(mouse=dict(wheel=1))):
             infer.reset_mock()
@@ -194,7 +209,7 @@ class SharedActorTests(unittest.TestCase):
     def test_observed_failure_expires_on_position_or_heading_change(self):
         pos=dict(x=2,y=4,z=1)
         state=dict(corridor(),pos=pos)
-        entry=dict(start=dict(A=pos),end=dict(A=pos),heading=dict(A=0),
+        entry=dict(start=dict(A=pos),end=dict(A=pos),heading=dict(A=0),inputs=dict(A=1),
                    roles=dict(A=dict(task='play',route=dict(direction='前',climb=False))))
         history=[entry,entry]
         blocked=mc.blocked_directions(history,'A',state)
@@ -204,6 +219,20 @@ class SharedActorTests(unittest.TestCase):
         self.assertFalse(mc.blocked_directions(history,'A',dict(state,yaw=1)))
         self.assertFalse(mc.blocked_directions(history,'A',dict(state,pos=dict(pos,x=3))))
         self.assertFalse(mc.blocked_directions([entry],'A',state))
+
+    def test_only_dispatched_steps_can_block_a_route(self):
+        pos=dict(x=2,y=4,z=1)
+        state=dict(corridor(),pos=pos)
+        step=dict(start=dict(A=pos),end=dict(A=pos),heading=dict(A=0),
+                  roles=dict(A=dict(task='play',route=dict(direction='前',climb=False))))
+        sent=dict(step,inputs=dict(A=1))
+        for inputs in (None,1,{},dict(B=1),dict(A=0,B=1),dict(A=True),
+                       dict(A='RuntimeError'),dict(A=-1)):
+            with self.subTest(inputs=inputs):
+                skipped=step if inputs is None else dict(step,inputs=inputs)
+                self.assertFalse(mc.blocked_directions([skipped,skipped],'A',state))
+                self.assertFalse(mc.blocked_directions([sent,skipped],'A',state))
+        self.assertEqual(mc.blocked_directions([sent,sent],'A',state),{'前'})
 
 
 class ExplorationMemoryTests(unittest.TestCase):

@@ -128,7 +128,7 @@ def last_direction(previous, slot):
 
 
 def blocked_directions(previous, slot, state):
-    """Ignore repeated failed approaches only while position and heading match."""
+    """Count only acknowledged steps while position and heading match."""
     attempts = {}
     for row in reversed(previous):
         start = row.get('start',{}).get(slot)
@@ -141,6 +141,11 @@ def blocked_directions(previous, slot, state):
                 displacement(start,end) >= .05 or
                 abs(start.get('y',0)-state['pos'].get('y',0)) >= .05):
             break
+        # A planned direction with no dispatched input says nothing about terrain.
+        inputs = row.get('inputs')
+        receipt = inputs.get(slot) if isinstance(inputs,dict) else None
+        if type(receipt) is not int or receipt != 1:
+            continue
         role = row.get('roles',{}).get(slot,{})
         direction = role.get('route',{}).get('direction')
         if direction and role.get('task')=='play':

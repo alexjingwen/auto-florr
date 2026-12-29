@@ -1,0 +1,338 @@
+{
+  "games": {
+    "target": 4,
+    "dock": 4,
+    "mine": 4,
+    "coord": 4,
+    "lights": 4,
+    "runner": 4,
+    "mc": 4,
+    "florr": 4
+  },
+  "scores": {
+    "ref": {
+      "0.0": [
+        {
+          "idle": 19,
+          "keys": 4,
+          "distance": 4,
+          "match": 4,
+          "hold": 1
+        }
+      ],
+      "0.7": [
+        {
+          "idle": 19,
+          "keys": 5,
+          "distance": 5,
+          "match": 3
+        },
+        {
+          "idle": 16,
+          "keys": 7,
+          "distance": 3,
+          "match": 5,
+          "hold": 1
+        },
+        {
+          "idle": 16,
+          "keys": 5,
+          "distance": 6,
+          "match": 4,
+          "hold": 1
+        }
+      ],
+      "1.0": [
+        {
+          "distance": 7,
+          "idle": 12,
+          "keys": 9,
+          "match": 3,
+          "hold": 1
+        },
+        {
+          "idle": 9,
+          "distance": 8,
+          "keys": 9,
+          "hold": 2,
+          "invalid": 1,
+          "match": 3
+        },
+        {
+          "idle": 14,
+          "keys": 9,
+          "distance": 3,
+          "match": 5,
+          "hold": 1
+        }
+      ],
+      "1.15": [
+        {
+          "distance": 10,
+          "keys": 9,
+          "idle": 8,
+          "invalid": 2,
+          "match": 2,
+          "hold": 1
+        },
+        {
+          "keys": 11,
+          "idle": 10,
+          "distance": 4,
+          "invalid": 2,
+          "match": 4,
+          "hold": 1
+        },
+        {
+          "distance": 6,
+          "keys": 5,
+          "idle": 15,
+          "match": 4,
+          "invalid": 1,
+          "hold": 1
+        }
+      ],
+      "1.35": [
+        {
+          "invalid": 3,
+          "keys": 11,
+          "distance": 6,
+          "idle": 8,
+          "match": 4
+        },
+        {
+          "distance": 8,
+          "keys": 9,
+          "invalid": 4,
+          "idle": 9,
+          "match": 2
+        },
+        {
+          "distance": 8,
+          "keys": 11,
+          "invalid": 2,
+          "idle": 6,
+          "match": 3,
+          "extra_motion": 1,
+          "hold": 1
+        }
+      ],
+      "1.6": [
+        {
+          "keys": 11,
+          "invalid": 10,
+          "distance": 5,
+          "idle": 4,
+          "match": 2
+        },
+        {
+          "keys": 16,
+          "invalid": 5,
+          "distance": 6,
+          "idle": 4,
+          "match": 1
+        },
+        {
+          "distance": 8,
+          "idle": 5,
+          "keys": 10,
+          "invalid": 6,
+          "match": 2,
+          "hold": 1
+        }
+      ]
+    },
+    "rl": {
+      "0.0": [
+        {
+          "idle": 13,
+          "distance": 10,
+          "match": 7,
+          "keys": 2
+        }
+      ],
+      "0.7": [
+        {
+          "idle": 14,
+          "distance": 9,
+          "match": 7,
+          "keys": 2
+        },
+        {
+          "idle": 12,
+          "keys": 3,
+          "distance": 10,
+          "match": 7
+        },
+        {
+          "idle": 13,
+          "distance": 10,
+          "match": 7,
+          "keys": 2
+        }
+      ],
+      "1.0": [
+        {
+          "idle": 13,
+          "distance": 10,
+          "match": 5,
+          "keys": 3,
+          "hold": 1
+        },
+        {
+          "idle": 12,
+          "keys": 5,
+          "distance": 10,
+          "match": 5
+        },
+        {
+          "idle": 12,
+          "invalid": 1,
+          "distance": 10,
+          "match": 6,
+          "keys": 3
+        }
+      ],
+      "1.15": [
+        {
+          "idle": 11,
+          "keys": 7,
+          "distance": 10,
+          "match": 3,
+          "hold": 1
+        },
+        {
+          "idle": 12,
+          "distance": 9,
+          "keys": 4,
+          "match": 7
+        },
+        {
+          "idle": 12,
+          "keys": 4,
+          "hold": 1,
+          "distance": 8,
+          "match": 7
+        }
+      ],
+      "1.35": [
+        {
+          "idle": 11,
+          "distance": 10,
+          "keys": 4,
+          "invalid": 1,
+          "match": 6
+        },
+        {
+          "idle": 11,
+          "keys": 7,
+          "distance": 8,
+          "match": 4,
+          "extra_motion": 1,
+          "invalid": 1
+        },
+        {
+          "idle": 9,
+          "hold": 1,
+          "distance": 10,
+          "keys": 5,
+          "match": 7
+        }
+      ],
+      "1.6": [
+        {
+          "idle": 9,
+          "keys": 6,
+          "invalid": 4,
+          "distance": 10,
+          "match": 3
+        },
+        {
+          "idle": 7,
+          "keys": 11,
+          "distance": 8,
+          "invalid": 2,
+          "hold": 1,
+          "match": 3
+        },
+        {
+          "idle": 10,
+          "keys": 8,
+          "hold": 2,
+          "distance": 7,
+          "match": 4,
+          "invalid": 1
+        }
+      ]
+    }
+  },
+  "cold_by_game": {
+    "ref": {
+      "target": {
+        "idle": 1,
+        "keys": 1,
+        "distance": 2
+      },
+      "dock": {
+        "idle": 4
+      },
+      "mine": {
+        "idle": 4
+      },
+      "coord": {
+        "distance": 2,
+        "idle": 2
+      },
+      "lights": {
+        "match": 2,
+        "idle": 2
+      },
+      "runner": {
+        "keys": 1,
+        "idle": 2,
+        "match": 1
+      },
+      "mc": {
+        "idle": 2,
+        "hold": 1,
+        "match": 1
+      },
+      "florr": {
+        "idle": 2,
+        "keys": 2
+      }
+    },
+    "rl": {
+      "target": {
+        "idle": 4
+      },
+      "dock": {
+        "distance": 3,
+        "idle": 1
+      },
+      "mine": {
+        "idle": 1,
+        "distance": 3
+      },
+      "coord": {
+        "distance": 4
+      },
+      "lights": {
+        "match": 3,
+        "idle": 1
+      },
+      "runner": {
+        "match": 1,
+        "idle": 3
+      },
+      "mc": {
+        "match": 3,
+        "idle": 1
+      },
+      "florr": {
+        "idle": 2,
+        "keys": 2
+      }
+    }
+  }
+}

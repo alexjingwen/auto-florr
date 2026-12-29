@@ -1,0 +1,10 @@
+run/
+.venv/
+.ruff_cache/
+__pycache__/
+*.log
+*.jsonl
+*.safetensors
+*.npy
+*.npz
+STOP

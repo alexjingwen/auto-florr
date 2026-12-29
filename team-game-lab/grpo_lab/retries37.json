@@ -1,0 +1,1002 @@
+{
+  "quoted": 4,
+  "ref_retries": {
+    "cross": [
+      {
+        "overall": {
+          "cold": {
+            "idle": 19,
+            "keys": 4,
+            "distance": 4,
+            "match": 4,
+            "hold": 1
+          },
+          "heat": {
+            "distance": 11,
+            "keys": 12,
+            "idle": 4,
+            "match": 4,
+            "hold": 1
+          },
+          "vote": {
+            "idle": 18,
+            "keys": 4,
+            "distance": 5,
+            "match": 4,
+            "hold": 1
+          },
+          "menu": {
+            "idle": 17,
+            "keys": 4,
+            "distance": 4,
+            "match": 6,
+            "hold": 1
+          },
+          "menu_vote": {
+            "idle": 16,
+            "keys": 4,
+            "distance": 5,
+            "match": 6,
+            "hold": 1
+          },
+          "0.7": {
+            "idle": 19,
+            "keys": 5,
+            "distance": 5,
+            "match": 3
+          },
+          "1.0": {
+            "distance": 7,
+            "idle": 12,
+            "keys": 9,
+            "match": 3,
+            "hold": 1
+          },
+          "1.15": {
+            "distance": 10,
+            "keys": 9,
+            "idle": 8,
+            "invalid": 2,
+            "match": 2,
+            "hold": 1
+          },
+          "1.35": {
+            "invalid": 3,
+            "keys": 11,
+            "distance": 6,
+            "idle": 8,
+            "match": 4
+          },
+          "1.6": {
+            "keys": 11,
+            "invalid": 10,
+            "distance": 5,
+            "idle": 4,
+            "match": 2
+          }
+        },
+        "from_idle": {
+          "cold": {
+            "idle": 19
+          },
+          "heat": {
+            "distance": 7,
+            "idle": 4,
+            "keys": 8
+          },
+          "vote": {
+            "idle": 18,
+            "distance": 1
+          },
+          "menu": {
+            "idle": 17,
+            "match": 2
+          },
+          "menu_vote": {
+            "idle": 16,
+            "distance": 1,
+            "match": 2
+          },
+          "0.7": {
+            "idle": 17,
+            "keys": 1,
+            "distance": 1
+          },
+          "1.0": {
+            "distance": 2,
+            "idle": 12,
+            "keys": 5
+          },
+          "1.15": {
+            "distance": 7,
+            "idle": 7,
+            "keys": 4,
+            "invalid": 1
+          },
+          "1.35": {
+            "invalid": 2,
+            "idle": 8,
+            "distance": 3,
+            "keys": 6
+          },
+          "1.6": {
+            "keys": 8,
+            "invalid": 5,
+            "idle": 3,
+            "distance": 2,
+            "match": 1
+          }
+        }
+      },
+      {
+        "overall": {
+          "cold": {
+            "idle": 19,
+            "keys": 4,
+            "distance": 4,
+            "match": 4,
+            "hold": 1
+          },
+          "heat": {
+            "keys": 13,
+            "distance": 10,
+            "hold": 2,
+            "idle": 2,
+            "match": 5
+          },
+          "vote": {
+            "idle": 19,
+            "keys": 4,
+            "distance": 4,
+            "match": 4,
+            "hold": 1
+          },
+          "menu": {
+            "idle": 17,
+            "keys": 4,
+            "distance": 4,
+            "match": 6,
+            "hold": 1
+          },
+          "menu_vote": {
+            "idle": 17,
+            "keys": 4,
+            "distance": 4,
+            "match": 6,
+            "hold": 1
+          },
+          "0.7": {
+            "idle": 16,
+            "keys": 7,
+            "distance": 3,
+            "match": 5,
+            "hold": 1
+          },
+          "1.0": {
+            "idle": 9,
+            "distance": 8,
+            "keys": 9,
+            "hold": 2,
+            "invalid": 1,
+            "match": 3
+          },
+          "1.15": {
+            "keys": 11,
+            "idle": 10,
+            "distance": 4,
+            "invalid": 2,
+            "match": 4,
+            "hold": 1
+          },
+          "1.35": {
+            "distance": 8,
+            "keys": 9,
+            "invalid": 4,
+            "idle": 9,
+            "match": 2
+          },
+          "1.6": {
+            "keys": 16,
+            "invalid": 5,
+            "distance": 6,
+            "idle": 4,
+            "match": 1
+          }
+        },
+        "from_idle": {
+          "cold": {
+            "idle": 19
+          },
+          "heat": {
+            "keys": 9,
+            "hold": 1,
+            "distance": 6,
+            "idle": 2,
+            "match": 1
+          },
+          "vote": {
+            "idle": 19
+          },
+          "menu": {
+            "idle": 17,
+            "match": 2
+          },
+          "menu_vote": {
+            "idle": 17,
+            "match": 2
+          },
+          "0.7": {
+            "idle": 16,
+            "keys": 2,
+            "match": 1
+          },
+          "1.0": {
+            "idle": 8,
+            "hold": 1,
+            "distance": 5,
+            "keys": 5
+          },
+          "1.15": {
+            "keys": 7,
+            "idle": 8,
+            "distance": 3,
+            "invalid": 1
+          },
+          "1.35": {
+            "distance": 5,
+            "invalid": 4,
+            "idle": 8,
+            "keys": 2
+          },
+          "1.6": {
+            "keys": 9,
+            "idle": 3,
+            "distance": 3,
+            "invalid": 3,
+            "match": 1
+          }
+        }
+      },
+      {
+        "overall": {
+          "cold": {
+            "idle": 19,
+            "keys": 4,
+            "distance": 4,
+            "match": 4,
+            "hold": 1
+          },
+          "heat": {
+            "distance": 10,
+            "keys": 13,
+            "idle": 3,
+            "match": 5,
+            "hold": 1
+          },
+          "vote": {
+            "idle": 17,
+            "keys": 5,
+            "distance": 5,
+            "match": 4,
+            "hold": 1
+          },
+          "menu": {
+            "idle": 17,
+            "keys": 4,
+            "distance": 4,
+            "match": 6,
+            "hold": 1
+          },
+          "menu_vote": {
+            "idle": 15,
+            "keys": 5,
+            "distance": 5,
+            "match": 6,
+            "hold": 1
+          },
+          "0.7": {
+            "idle": 16,
+            "keys": 5,
+            "distance": 6,
+            "match": 4,
+            "hold": 1
+          },
+          "1.0": {
+            "idle": 14,
+            "keys": 9,
+            "distance": 3,
+            "match": 5,
+            "hold": 1
+          },
+          "1.15": {
+            "distance": 6,
+            "keys": 5,
+            "idle": 15,
+            "match": 4,
+            "invalid": 1,
+            "hold": 1
+          },
+          "1.35": {
+            "distance": 8,
+            "keys": 11,
+            "invalid": 2,
+            "idle": 6,
+            "match": 3,
+            "extra_motion": 1,
+            "hold": 1
+          },
+          "1.6": {
+            "distance": 8,
+            "idle": 5,
+            "keys": 10,
+            "invalid": 6,
+            "match": 2,
+            "hold": 1
+          }
+        },
+        "from_idle": {
+          "cold": {
+            "idle": 19
+          },
+          "heat": {
+            "distance": 6,
+            "keys": 9,
+            "idle": 3,
+            "match": 1
+          },
+          "vote": {
+            "idle": 17,
+            "distance": 1,
+            "keys": 1
+          },
+          "menu": {
+            "idle": 17,
+            "match": 2
+          },
+          "menu_vote": {
+            "idle": 15,
+            "distance": 1,
+            "keys": 1,
+            "match": 2
+          },
+          "0.7": {
+            "idle": 15,
+            "distance": 2,
+            "match": 1,
+            "keys": 1
+          },
+          "1.0": {
+            "idle": 13,
+            "distance": 1,
+            "keys": 5
+          },
+          "1.15": {
+            "distance": 3,
+            "idle": 12,
+            "invalid": 1,
+            "match": 1,
+            "keys": 2
+          },
+          "1.35": {
+            "distance": 4,
+            "keys": 8,
+            "idle": 5,
+            "match": 1,
+            "extra_motion": 1
+          },
+          "1.6": {
+            "distance": 6,
+            "idle": 2,
+            "keys": 7,
+            "invalid": 4
+          }
+        }
+      }
+    ],
+    "full": [
+      {
+        "overall": {
+          "cold": {
+            "idle": 19,
+            "keys": 4,
+            "distance": 4,
+            "match": 4,
+            "hold": 1
+          },
+          "heat": {
+            "idle": 8,
+            "keys": 11,
+            "distance": 8,
+            "match": 4,
+            "hold": 1
+          },
+          "vote": {
+            "idle": 18,
+            "keys": 4,
+            "distance": 5,
+            "match": 4,
+            "hold": 1
+          },
+          "menu": {
+            "idle": 17,
+            "keys": 4,
+            "distance": 4,
+            "match": 6,
+            "hold": 1
+          },
+          "menu_vote": {
+            "idle": 16,
+            "keys": 4,
+            "distance": 5,
+            "match": 6,
+            "hold": 1
+          },
+          "0.7": {
+            "idle": 18,
+            "distance": 5,
+            "keys": 6,
+            "match": 3
+          },
+          "1.0": {
+            "idle": 16,
+            "keys": 8,
+            "distance": 5,
+            "match": 3
+          },
+          "1.15": {
+            "idle": 14,
+            "keys": 9,
+            "distance": 4,
+            "match": 3,
+            "invalid": 2
+          },
+          "1.35": {
+            "invalid": 23,
+            "keys": 5,
+            "distance": 2,
+            "idle": 2
+          },
+          "1.6": {
+            "invalid": 32
+          }
+        },
+        "from_idle": {
+          "cold": {
+            "idle": 19
+          },
+          "heat": {
+            "idle": 8,
+            "distance": 4,
+            "keys": 7
+          },
+          "vote": {
+            "idle": 18,
+            "distance": 1
+          },
+          "menu": {
+            "idle": 17,
+            "match": 2
+          },
+          "menu_vote": {
+            "idle": 16,
+            "distance": 1,
+            "match": 2
+          },
+          "0.7": {
+            "idle": 14,
+            "keys": 2,
+            "distance": 3
+          },
+          "1.0": {
+            "idle": 15,
+            "distance": 2,
+            "keys": 2
+          },
+          "1.15": {
+            "idle": 13,
+            "keys": 3,
+            "invalid": 2,
+            "distance": 1
+          },
+          "1.35": {
+            "invalid": 13,
+            "distance": 2,
+            "keys": 2,
+            "idle": 2
+          },
+          "1.6": {
+            "invalid": 19
+          }
+        }
+      }
+    ]
+  },
+  "rl_retries": {
+    "cross": [
+      {
+        "overall": {
+          "cold": {
+            "idle": 13,
+            "distance": 10,
+            "match": 7,
+            "keys": 2
+          },
+          "heat": {
+            "idle": 7,
+            "keys": 6,
+            "distance": 12,
+            "match": 7
+          },
+          "vote": {
+            "idle": 13,
+            "distance": 10,
+            "match": 7,
+            "keys": 2
+          },
+          "menu": {
+            "idle": 11,
+            "distance": 10,
+            "match": 9,
+            "keys": 2
+          },
+          "menu_vote": {
+            "idle": 11,
+            "distance": 10,
+            "match": 9,
+            "keys": 2
+          },
+          "0.7": {
+            "idle": 14,
+            "distance": 9,
+            "match": 7,
+            "keys": 2
+          },
+          "1.0": {
+            "idle": 13,
+            "distance": 10,
+            "match": 5,
+            "keys": 3,
+            "hold": 1
+          },
+          "1.15": {
+            "idle": 11,
+            "keys": 7,
+            "distance": 10,
+            "match": 3,
+            "hold": 1
+          },
+          "1.35": {
+            "idle": 11,
+            "distance": 10,
+            "keys": 4,
+            "invalid": 1,
+            "match": 6
+          },
+          "1.6": {
+            "idle": 9,
+            "keys": 6,
+            "invalid": 4,
+            "distance": 10,
+            "match": 3
+          }
+        },
+        "from_idle": {
+          "cold": {
+            "idle": 13
+          },
+          "heat": {
+            "idle": 7,
+            "keys": 4,
+            "distance": 2
+          },
+          "vote": {
+            "idle": 13
+          },
+          "menu": {
+            "idle": 11,
+            "match": 2
+          },
+          "menu_vote": {
+            "idle": 11,
+            "match": 2
+          },
+          "0.7": {
+            "idle": 13
+          },
+          "1.0": {
+            "idle": 12,
+            "keys": 1
+          },
+          "1.15": {
+            "idle": 10,
+            "keys": 2,
+            "distance": 1
+          },
+          "1.35": {
+            "idle": 9,
+            "distance": 1,
+            "keys": 3
+          },
+          "1.6": {
+            "idle": 8,
+            "keys": 2,
+            "distance": 2,
+            "invalid": 1
+          }
+        }
+      },
+      {
+        "overall": {
+          "cold": {
+            "idle": 13,
+            "distance": 10,
+            "match": 7,
+            "keys": 2
+          },
+          "heat": {
+            "idle": 9,
+            "keys": 6,
+            "distance": 10,
+            "match": 7
+          },
+          "vote": {
+            "idle": 13,
+            "distance": 10,
+            "match": 7,
+            "keys": 2
+          },
+          "menu": {
+            "idle": 11,
+            "distance": 10,
+            "match": 9,
+            "keys": 2
+          },
+          "menu_vote": {
+            "idle": 11,
+            "distance": 10,
+            "match": 9,
+            "keys": 2
+          },
+          "0.7": {
+            "idle": 12,
+            "keys": 3,
+            "distance": 10,
+            "match": 7
+          },
+          "1.0": {
+            "idle": 12,
+            "keys": 5,
+            "distance": 10,
+            "match": 5
+          },
+          "1.15": {
+            "idle": 12,
+            "distance": 9,
+            "keys": 4,
+            "match": 7
+          },
+          "1.35": {
+            "idle": 11,
+            "keys": 7,
+            "distance": 8,
+            "match": 4,
+            "extra_motion": 1,
+            "invalid": 1
+          },
+          "1.6": {
+            "idle": 7,
+            "keys": 11,
+            "distance": 8,
+            "invalid": 2,
+            "hold": 1,
+            "match": 3
+          }
+        },
+        "from_idle": {
+          "cold": {
+            "idle": 13
+          },
+          "heat": {
+            "idle": 9,
+            "keys": 4
+          },
+          "vote": {
+            "idle": 13
+          },
+          "menu": {
+            "idle": 11,
+            "match": 2
+          },
+          "menu_vote": {
+            "idle": 11,
+            "match": 2
+          },
+          "0.7": {
+            "idle": 12,
+            "keys": 1
+          },
+          "1.0": {
+            "idle": 11,
+            "keys": 2
+          },
+          "1.15": {
+            "idle": 11,
+            "keys": 2
+          },
+          "1.35": {
+            "idle": 10,
+            "keys": 2,
+            "invalid": 1
+          },
+          "1.6": {
+            "idle": 7,
+            "keys": 4,
+            "distance": 1,
+            "invalid": 1
+          }
+        }
+      },
+      {
+        "overall": {
+          "cold": {
+            "idle": 13,
+            "distance": 10,
+            "match": 7,
+            "keys": 2
+          },
+          "heat": {
+            "idle": 7,
+            "keys": 7,
+            "distance": 11,
+            "match": 7
+          },
+          "vote": {
+            "idle": 13,
+            "distance": 10,
+            "match": 7,
+            "keys": 2
+          },
+          "menu": {
+            "idle": 11,
+            "distance": 10,
+            "match": 9,
+            "keys": 2
+          },
+          "menu_vote": {
+            "idle": 11,
+            "distance": 10,
+            "match": 9,
+            "keys": 2
+          },
+          "0.7": {
+            "idle": 13,
+            "distance": 10,
+            "match": 7,
+            "keys": 2
+          },
+          "1.0": {
+            "idle": 12,
+            "invalid": 1,
+            "distance": 10,
+            "match": 6,
+            "keys": 3
+          },
+          "1.15": {
+            "idle": 12,
+            "keys": 4,
+            "hold": 1,
+            "distance": 8,
+            "match": 7
+          },
+          "1.35": {
+            "idle": 9,
+            "hold": 1,
+            "distance": 10,
+            "keys": 5,
+            "match": 7
+          },
+          "1.6": {
+            "idle": 10,
+            "keys": 8,
+            "hold": 2,
+            "distance": 7,
+            "match": 4,
+            "invalid": 1
+          }
+        },
+        "from_idle": {
+          "cold": {
+            "idle": 13
+          },
+          "heat": {
+            "idle": 7,
+            "keys": 5,
+            "distance": 1
+          },
+          "vote": {
+            "idle": 13
+          },
+          "menu": {
+            "idle": 11,
+            "match": 2
+          },
+          "menu_vote": {
+            "idle": 11,
+            "match": 2
+          },
+          "0.7": {
+            "idle": 13
+          },
+          "1.0": {
+            "idle": 11,
+            "invalid": 1,
+            "keys": 1
+          },
+          "1.15": {
+            "idle": 11,
+            "keys": 2
+          },
+          "1.35": {
+            "idle": 9,
+            "distance": 1,
+            "keys": 3
+          },
+          "1.6": {
+            "idle": 8,
+            "keys": 4,
+            "invalid": 1
+          }
+        }
+      }
+    ],
+    "full": [
+      {
+        "overall": {
+          "cold": {
+            "idle": 13,
+            "distance": 10,
+            "match": 7,
+            "keys": 2
+          },
+          "heat": {
+            "idle": 6,
+            "keys": 9,
+            "distance": 10,
+            "match": 7
+          },
+          "vote": {
+            "idle": 13,
+            "distance": 10,
+            "match": 7,
+            "keys": 2
+          },
+          "menu": {
+            "idle": 11,
+            "distance": 10,
+            "match": 9,
+            "keys": 2
+          },
+          "menu_vote": {
+            "idle": 11,
+            "distance": 10,
+            "match": 9,
+            "keys": 2
+          },
+          "0.7": {
+            "idle": 13,
+            "distance": 9,
+            "keys": 3,
+            "match": 7
+          },
+          "1.0": {
+            "idle": 12,
+            "keys": 4,
+            "distance": 9,
+            "match": 7
+          },
+          "1.15": {
+            "idle": 11,
+            "keys": 5,
+            "distance": 9,
+            "match": 7
+          },
+          "1.35": {
+            "idle": 9,
+            "keys": 5,
+            "distance": 8,
+            "invalid": 4,
+            "match": 6
+          },
+          "1.6": {
+            "invalid": 22,
+            "keys": 2,
+            "idle": 5,
+            "distance": 1,
+            "match": 2
+          }
+        },
+        "from_idle": {
+          "cold": {
+            "idle": 13
+          },
+          "heat": {
+            "idle": 6,
+            "keys": 7
+          },
+          "vote": {
+            "idle": 13
+          },
+          "menu": {
+            "idle": 11,
+            "match": 2
+          },
+          "menu_vote": {
+            "idle": 11,
+            "match": 2
+          },
+          "0.7": {
+            "idle": 12,
+            "keys": 1
+          },
+          "1.0": {
+            "idle": 11,
+            "keys": 2
+          },
+          "1.15": {
+            "idle": 10,
+            "keys": 3
+          },
+          "1.35": {
+            "idle": 9,
+            "keys": 2,
+            "invalid": 2
+          },
+          "1.6": {
+            "invalid": 10,
+            "idle": 3
+          }
+        }
+      }
+    ]
+  },
+  "peak_gib": {
+    "cross": 11.778,
+    "full": 9.613
+  },
+  "quoted_clicks": {
+    "cross": {
+      "cold_kind": {
+        "idle": 2,
+        "move_only": 2
+      },
+      "cold": {
+        "idle": 2,
+        "keys": 2
+      },
+      "menu": {
+        "match": 2,
+        "keys": 2
+      },
+      "reader": {
+        "match": 4
+      }
+    },
+    "full": {
+      "cold_kind": {
+        "idle": 2,
+        "move_only": 2
+      },
+      "cold": {
+        "idle": 2,
+        "keys": 2
+      },
+      "menu": {
+        "match": 2,
+        "keys": 2
+      },
+      "reader": {
+        "match": 4
+      }
+    }
+  }
+}

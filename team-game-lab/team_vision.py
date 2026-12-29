@@ -19,11 +19,29 @@ def objective(role):
     return text.strip()
 
 
+def confirmed_idle(response):
+    """Distinguish a decoded wait from an empty or rejected worker reply."""
+    if response.get('parseError') or response.get('rejected'):
+        return False
+    action = packet(response.get('action'))
+    if not action or not action['keys'] or (
+            action['dx'] or action['dy'] or action.get('wheel') or any(action['keys'])):
+        return False
+    if 'raw' in response:
+        from lumine_protocol import parse_action
+        try:
+            native = packet(parse_action(response['raw']))
+        except ValueError:
+            return False
+        if not native or native['dx'] or native['dy'] or native.get('wheel') or any(native['keys']):
+            return False
+    return True
+
+
 def infer_step(slot, frame, prompt, *, adaptive=False, retry_prompt=None):
     """Only retry a valid idle response, before any input is sent."""
     response = team_runtime.infer(slot, str(frame), prompt, adaptive=adaptive)
-    action = packet(response.get('action'))
-    if retry_prompt and action and not (action['dx'] or action['dy'] or action.get('wheel') or any(action['keys'])):
+    if retry_prompt and confirmed_idle(response):
         prompt = retry_prompt
         response = team_runtime.infer(slot, str(frame), prompt)
     return dict(response, actor_prompt=prompt)
