@@ -47,7 +47,7 @@ export async function perform(page, request) {
       await page.mouse.click(x,y,{label:'Click game target'});
       applied.push('LB');
     }
-  } else {
+  } else if (action.mouse || action.keys_33ms?.length) {
     const {dx=0,dy=0,wheel=0} = action.mouse || {};
     const start=[x,y];
     if (![dx,dy,wheel].every(Number.isFinite)) throw Error('Invalid pointer data');
@@ -152,7 +152,16 @@ export async function gameInput(page, cmd, start, end, check = async()=>{}) {
   const held=new Set(), applied=[];
   const [x,y]=start, [nx,ny]=end;
   const slices=cmd.keys;
-  const drag=slices.length>1 && [...buttons.keys()].some(k=>slices.every(s=>s.includes(k)));
+  if (cmd.clickOnly) {
+    let presses=0;
+    for (const [i,row] of slices.entries()) {
+      if (!Array.isArray(row) || row.length>1 || (row.length && row[0]!=='LB'))
+        throw Error('菜单操作仅允许单次左键');
+      if (row.length && (!i || !slices[i-1].length)) presses++;
+    }
+    if (cmd.sequence || cmd.wheel || presses>1) throw Error('菜单操作仅允许单次左键');
+  }
+  const drag=!cmd.clickOnly && slices.length>1 && [...buttons.keys()].some(k=>slices.every(s=>s.includes(k)));
   const move=(x,y)=>page.mouse.move(Math.round(x),Math.round(y),{label:'Lumine2'});
   async function change(key,down) {
     if (down) await check();

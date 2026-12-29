@@ -16,6 +16,7 @@ class VisionTests(unittest.TestCase):
         self.assertEqual(roles['B']['task'],'wait')
 
     @patch.dict(sys.modules,cv2=MagicMock())
+    @patch('florr_actor.scene_change',new=lambda *args:None)
     @patch('florr_actor.log')
     @patch('team_runtime.infer')
     @patch('florr_status.classify',side_effect=lambda f:'playing' if f=='arena' else 'unknown')
@@ -40,9 +41,11 @@ class VisionTests(unittest.TestCase):
             self.assertEqual(f,frames[k]+'.pointer.png')
             self.assertIn(roles[k]['text'],prompt)
         roles['A']['task']='wait'
+        roles['B']['intent']='fight'
         infer.side_effect=None
         infer.return_value=dict(action=dict(keys_33ms=[['LB']]))
         move.return_value=dict(B=dict(sent=True,cursor=[600,400]))
+        move.reset_mock()
         florr_actor.turn(live,frames,plan,lambda:frames,move)
         self.assertEqual(set(move.call_args.args[0]),{'B'})
         infer.return_value=dict(action={})

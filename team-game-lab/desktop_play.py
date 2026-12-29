@@ -548,7 +548,10 @@ def run_mineflayer(game, model, a, out, log, instruction, run_id):
 
     全程不截图、不启动/激活客户端、不调用 cliclick、不碰用户桌面。
     """
+    observe = bool(getattr(a, "dry_run", False))
     print("[safe] Mineflayer 模式不使用物理键鼠", flush=True)
+    if observe:
+        print("[safe] 仅观察与推理，仍会连接服务器，不发送游戏操作", flush=True)
     if a.allow_control:
         print("[safe] 已忽略 --allow-control（协议控制器无需系统级键鼠）", flush=True)
     if a.launch:
@@ -574,6 +577,9 @@ def run_mineflayer(game, model, a, out, log, instruction, run_id):
             except OSError:pass
     if goal:
         identity += f":{goal.item}:{goal.target}"
+    if observe:
+        # Keep dry-run planning separate from the live world's checkpoints.
+        identity += ":observe"
     loop = AdaptiveLoop(game,model,instruction,"minecraft",identity)
     progress = None
 
@@ -589,7 +595,8 @@ def run_mineflayer(game, model, a, out, log, instruction, run_id):
     try:
         bridge = mc_controller.start(a.mc_host, a.mc_port, a.mc_username)
         bridge.continuous = model.get("id") == "mlx:lumine2"
-        print(f"[自主] {game['name']} · {model['name']} · {a.steps} 步 · 仅执行模型输入",flush=True)
+        policy = "仅观察" if observe else "仅执行模型输入"
+        print(f"[自主] {game['name']} · {model['name']} · {a.steps} 步 · {policy}",flush=True)
         for i in range(a.steps):
             view = bridge.render_view(out / f"frame-{i:02d}.png")
             state = view.get("state") or {}
@@ -601,7 +608,8 @@ def run_mineflayer(game, model, a, out, log, instruction, run_id):
                     break
                 observation["acceptance"] = progress
             observation["orientation"] = [state.get("yaw"),state.get("pitch")]
-            decision = loop.observe(view["path"], observation, rows)
+            observation["observeOnly"] = observe
+            decision = loop.observe(view["path"], observation, [] if observe else rows)
             if loop.planner.enabled and not decision.version:
                 print("[Qwen] 等待初始任务，本帧不执行任何操作",flush=True)
                 time.sleep(5)
@@ -617,17 +625,19 @@ def run_mineflayer(game, model, a, out, log, instruction, run_id):
                        viewMode=view["mode"], viewReason=view.get("reason"),
                        modelKeys=row.get("modelKeys",[]),keys_33ms=(action or {}).get("keys_33ms",[]))
             bridge.continuous = bool(bridge.continuous and i+1 < a.steps)
-            commands=bridge.apply(action or {"keys_33ms":[]})
-            receipt=getattr(bridge,"last_input",{})
+            # Even an empty input packet changes held keys. In observation mode
+            # never dispatch it or attribute an earlier receipt to this frame.
+            commands=[] if observe else bridge.apply(action or {"keys_33ms":[]})
+            receipt={} if observe else getattr(bridge,"last_input",{})
             row["controlPrompt"]=plan
             row["inputState"]={k:receipt.get(k,[]) for k in ("held","released","timedOut")}
-            if goal:
+            if goal and not observe:
                 result = bridge._request({"type":"state"}, timeout=10)
                 progress = checkpoint(result.get("data") or {}, i+1)
                 row["acceptanceAfter"] = progress
             row["commands"]=commands
-            row["ignored"]=getattr(bridge,"last_input",{}).get("ignored",[])
-            row["executor"]=model["id"] if commands else "idle"
+            row["ignored"]=receipt.get("ignored",[])
+            row["executor"]="observe" if observe else (model["id"] if commands else "idle")
             commands_sent+=len(commands)
             print(f"[动作] step={i} v{version} {row['executor']} keys={row['modelKeys']} mouse={row.get('mouse')} ignored={row['ignored']} state={row['inputState']}",flush=True)
             rows.append(row)
@@ -639,7 +649,7 @@ def run_mineflayer(game, model, a, out, log, instruction, run_id):
         if goal:
             summary["acceptance"] = progress
             summary["goalStatus"] = "complete" if progress and progress["complete"] else "paused"
-        summary["dryRun"] = False
+        summary["dryRun"] = observe
         summary["control"] = False       # 没有系统级键鼠接管
         summary["controller"] = "mineflayer"
         summary["commandsSent"] = commands_sent
@@ -660,6 +670,7 @@ def run_mineflayer(game, model, a, out, log, instruction, run_id):
         if sys.exc_info()[0] is not None or "summary" not in locals():
             partial = _base_summary(run_id,game,model,a,rows)
             partial.update(steps=len(rows), plannedSteps=a.steps, commandsSent=commands_sent,
+                           dryRun=observe, control=False, controller="mineflayer",
                            travel=round(getattr(bridge,"_travel",0.0),2), incomplete=True)
             print("SUMMARY "+json.dumps(partial,ensure_ascii=False),flush=True)
         if bridge is not None:
@@ -679,7 +690,7 @@ def main():
     ap.add_argument("--wait", type=float, default=10.0, help="启动后等待秒数")
     ap.add_argument("--allow-control", action="store_true",
                     help="显式允许接管键鼠；不传则只观察画面、不操作")
-    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--dry-run", action="store_true", help="只观察与推理。Mineflayer 仍连接服务器，不发送游戏操作")
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--controller", choices=["input", "mineflayer"], default="input",
                     help="input=原键鼠链路；mineflayer=协议控制（零物理键鼠 + 零桌面占用）")

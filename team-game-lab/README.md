@@ -12,10 +12,12 @@
 
 Minecraft 这一行支持 1–6 名角色，使用内置本地服务器和 Mineflayer 离屏视角，无需 Ego Lite。每轮以 AutoTeam_A 到 AutoTeam_F 中对应的名称加入，默认执行 3 步后退出。Qwen 分配探索、跟随、观察或等待，每个角色有独立的 Lumine2 进程。移动距离包含被动位移，请结合有效输入次数判断。并行 Minecraft 与 Minecraft 主任务互斥。
 
-- 「暂停」等当前局结算，保留名额和累计数据。「继续」恢复开局。「停止」立即请求结束并释放名额。「重开」从第 1 局重新计数。
-- 「全部停止」只影响并行栏。「停止主任务」只影响原来的单局、轮换或 Minecraft。单个任务异常会保留错误提示，其余游戏继续。
+- 「暂停」等当前局结算，保留名额和累计数据。「继续」恢复开局。「停止」立即请求结束并释放名额。Minecraft 停止或失败后，「续跑」沿用原端口、人数、步数和累计计数，重新观察现场。「新开」使用当前选择、清零计数。
+- 并行 Minecraft 遇到明确的回合超时，会依次等待 10、30、60 秒再重新观察，不重发旧指令。超时局不计入已完成局数和输入总数。成功结算后重置重试次数。等待期间可以暂停或停止。
+- 本机的 `.mc-background.json` 仅保存 Minecraft 的配置和计数。服务重启后显示上次计数，须手动续跑，不恢复旧计划、游戏世界或角色位置。
+- 「全部停止」只影响并行栏，启服期间也能取消待启动的 Minecraft 任务。共享的本地服务器仍由服务端按钮管理。「停止主任务」只影响原来的单局、轮换或 Minecraft。单个任务异常会保留错误提示，其余游戏继续。
 - 拖动浮窗顶栏移动位置，可切换置顶、收起为状态条、返回主窗口。关闭浮窗时主窗口仍开着，任务继续。退出应用会清理任务，重启后不会自动恢复。
-- `background_games.py` 负责进程与局间等待。`web/background.js` 是两处共享的控制面板。运行 `python3 -m unittest test_background` 可验证并发上限、暂停恢复、异常隔离和退出清理。
+- `background_games.py` 负责进程与局间等待。`web/background.js` 是两处共享的控制面板。运行 `python3 -m unittest test_background test_mc_recovery test_mc_pipe` 和 `node test_background_panel.mjs` 可验证并发上限、暂停恢复、异常隔离和退出清理。
 
 ### 多角色挂机
 
@@ -59,6 +61,8 @@ Ego Lite 入口要求 `Florr A` 和 `Florr B` 分别对应 `Duo A` 和 `Duo B`�
 
 每轮 Qwen 结合角色画面与上轮回执，分别给出一个目标和完成标志。各角色的 Lumine2 只接收本人的任务与画面。支持独立战斗、等待和恢复。普通游戏内复活、断线确认和大厅进场也需要模型自主输出输入。验证、账号和付费提示应等待。单个角色阵亡、等待、空动作或推理异常不会取消其他角色的有效动作。所有角色共享一次 Qwen 规划和一轮推理屏障，慢请求仍会影响整轮用时。
 
+团队选择 `hold` 时全员等待。场内只有明确的 `fight` 意图允许攻击。移动、探索、避险和脱困时，如果模型同时发出攻击按键，本次操作整包丢弃。菜单确认仍需用两帧画面复核。
+
 「监控」只读画面。「停挂」停止挂机并保留监控。「停止」交还该行的游戏页面。点击 Florr 展开角色目标和输入反馈。浏览器截图没有指针时，模型视图从窗口中心初始化虚拟指针，随后按最近一次页面回执更新。执行器不选择目标、不补攻击、不替模型复活。输入回执只说明页面收到了指令，需通过后续画面确认进度。
 
 本机日志 `~/.dsh/team-game/logs/actor-turns.jsonl` 记录逐轮目标和输入结果，超过 1 MiB 后轮转并保留上一份。日志可能含游戏画面中的文字，不保存截图。该策略用于 Florr 实时挂机、并行 Minecraft 安全探索及内置网页游戏。Minecraft 探索仍只允许移动与观察。下述旧版命令行实验有独立的执行路径。
@@ -90,6 +94,8 @@ python3 autoplay.py auto --adaptive --steps 3
 
 自主网页需要 Ego Lite 和下文的 describe-image 配置。游戏画面、可见文字及目标会送给所配置的 Qwen 服务，连续操控还需启动本机 Lumine2。请只使用可信且没有敏感内容的游戏页。仅支持 HTTP(S)，跨站跳转、密码框等会中止操作。暂不支持跨域内嵌游戏、锁定指针或需要精确时序的长按组合。3D 射击仍走 Hybrid。
 
+自主网页模式支持核对单个绝对分数目标，例如「得分达到 100」。首次观察、每步操作后和最后一帧都会核对可见分数。画面没有明确分数或出现多个分数时，验收结果为未知。规划器返回 `wait`、未知操作或未经确认的 `done` 时只观察，不发送按键或鼠标输入，也不把该步记成通过验收。
+
 ## 网页游戏与 Ego Lite（默认策略）
 
 在「网页游戏」选好卡片和步数，点「开始自动玩」运行一局。右侧分别显示观察步数、实际输入次数和游戏指标。跑酷在安全时等待下一帧，所以输入数可能小于步数。扫雷踩雷属于游戏结束，退出码只表示驱动是否正常完成。
@@ -103,7 +109,7 @@ python3 autoplay.py auto --adaptive --steps 3
 
 当前 Minecraft 版本由 Qwen 规划目标，Lumine2 决定每步操作，Mineflayer 转发输入。原来的自动采集辅助已在服务器版本中移除。Lumine2 默认启用 Qwen，会把游戏画面发给 `~/.dsh/profiles/desktop/cordis.patch.yml` 中的 describe-image 服务，并可能使用 Bing 检索攻略。设置 `AUTOPLAY_QWEN=0` 可关闭规划器。单窗口录制见 [VanillaCapture](vanilla-capture/README.md)。
 
-- 在 macOS 上用 `AUTOPLAY_INSTALL=0 bash build_app.sh` 从当前源码构建，输出到 `~/.dsh/team-game/app/AutoPlay.app`。省略该变量会同时安装到 /Applications。启动器默认从 PATH 查找 Python，可通过 `AUTOPLAY_PYTHON` 指定解释器。
+- 在 macOS 上用 `bash build_app.sh --build-only` 或 `AUTOPLAY_INSTALL=0 bash build_app.sh` 单独构建，输出到 `~/.dsh/team-game/app/AutoPlay.app`。直接运行 `bash build_app.sh` 会同时安装到 `/Applications`。启动器默认从 PATH 查找 Python，可通过 `AUTOPLAY_PYTHON` 指定解释器。
 
 
 > 接手入口：先看 [HANDOFF.md](HANDOFF.md)（当前状态、三层目录、操作速查、MC 效果复盘、已知问题与待办）。
@@ -246,6 +252,10 @@ GUI 接入（本地游戏分区的「运行方式」选 `Minecraft 免占用（�
 
 关键约束：
 
+- 使用 `--controller mineflayer --dry-run` 可以观察和推理。机器人仍会连接服务器、获取状态和画面、调用配置的模型并记录预测，游戏操作发送数为零。试运行与实操使用独立的规划检查点。
+- 第一人称画面与俯视示意图切换时，从新视图重新规划，不复用之前视图的动作和短期目标。续跑仍核对同一存档、版本与目标。
+- Java 版生存攻略会过滤明确标注为其他版本、基岩版或预发布版的摘要。缓存命中后也会复核。未标明版本的摘要只作为参考，不能据此确认适用性。
+- 并行生存模式只在收到对应方块的挖掘回执、且前后背包可读时记录本步是否有物品增加。开始挖掘不能证明物品已入包。
 - `--controller mineflayer` 即使传了 `--allow-control` / `--launch` 也会被忽略并打印 `[safe]` 提示；
   不调用 `execute()`、`cliclick`、`localgames.launch()`、`capture_window()`、`screencapture`。
 - 该模式不依赖可见/前台的 Minecraft 客户端窗口；它连接的是 `localhost:25565` 上的原版 MC 服务器。

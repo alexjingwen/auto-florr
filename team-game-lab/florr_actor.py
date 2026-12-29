@@ -7,6 +7,10 @@ import team_vision
 from team_vision import infer_step, log, objective, packet, review_sample, same_button
 
 
+def _has_attack(action):
+    return any(key in ('LB','Space') for part in action['keys'] for key in part)
+
+
 def predict(slot, frame, role, *, idle=False):
     if role['task']=='wait':
         return dict(action=None, actor_prompt=objective(role))
@@ -118,8 +122,8 @@ def turn(live,frames,plan,capture,move):
         if view.is_file() and florr_status.classify(frames[k])!='afk':
             review_sample('florr',k,role,response,view,frames[k],receipt)
     roles=plan['roles']
-    tasks={k:r['task'] for k,r in roles.items()}
     live.strategy=plan['strategy']
+    tasks={k:'wait' if live.strategy=='hold' else r['task'] for k,r in roles.items()}
     live.phase='Qwen · '+plan['brief'][:48]+' · Lumine2'
     states={k:florr_status.classify(f) for k,f in frames.items()}
     sizes={}
@@ -212,7 +216,7 @@ def turn(live,frames,plan,capture,move):
             elif not team_vision.verified_pointer_action(controls[k],current,live.pointers[k],a,sizes[k]):
                 results[k]='模型未输出输入' if a and not (a['dx'] or a['dy'] or any(a['keys']) or a.get('wheel')) else '指针动作未通过复核'
             else:
-                actions[k]=dict(a,cursor=live.pointers[k])
+                actions[k]=dict(a,cursor=live.pointers[k],clickOnly=True)
             continue
         if not a:
             results[k]='格式或输入未获允许'
@@ -220,6 +224,10 @@ def turn(live,frames,plan,capture,move):
             results[k]='模型未输出输入'
         elif florr_status.classify(fresh[k])!=states[k]:
             results[k]='状态变化，放弃旧动作'
+        elif tasks[k]=='play' and _has_attack(a) and (
+                roles[k].get('intent')!='fight' or roles[k].get('reposition')):
+            # Reject the entire model packet, including any accompanying movement.
+            results[k]='当前意图不允许攻击'
         elif tasks[k]!='play' and any(key not in ('LB','Enter','Space','Escape') for part in a['keys'] for key in part):
             results[k]='恢复界面未确认该操作'
         else:
@@ -235,8 +243,7 @@ def turn(live,frames,plan,capture,move):
             live.pointers[k]=entry['cursor']
             results[k]=dict(cursor=entry['cursor'],dx=a['dx'],dy=a['dy'],wheel=a.get('wheel',0),keys=a['keys'])
             live.stats[k]['moves']+=int(bool(a['dx'] or a['dy']))
-            live.stats[k]['attacks']+=int(tasks[k]=='play' and any(
-                key in ('LB','Space') for part in a['keys'] for key in part))
+            live.stats[k]['attacks']+=int(tasks[k]=='play' and _has_attack(a))
     for k,(response,view) in observed.items():
         if k not in actions and results[k]=='模型未输出输入' and florr_status.classify(fresh[k])==states[k]:
             review_sample('florr',k,roles[k],response,view,fresh[k],False)
@@ -246,7 +253,7 @@ def turn(live,frames,plan,capture,move):
         # A rejected key also left the previous objective unexecuted.
         # Re-plan on a fresh frame. Never forward or repair a blocked key.
         live.stats[k]['idle'] = (tasks[k]=='play' and k in observed and
-                                  results.get(k) in ('模型未输出输入','格式或输入未获允许'))
+                                  results.get(k) in ('模型未输出输入','格式或输入未获允许','当前意图不允许攻击'))
     live.receipts=results
     for k,r in results.items():
         live.feedback[k]+=' · '+str(r)[:110]

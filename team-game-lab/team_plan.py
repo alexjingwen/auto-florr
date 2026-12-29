@@ -204,6 +204,9 @@ def stalled_roles(frames, recent):
         if any((r.get('roles') or {}).get(k)!='play' for r in samples):
             continue
         bars=[(r.get('score') or {}).get(k) for r in samples]
+        # A stationary fight can still earn XP. A bar reset can also be a level-up.
+        if len({v for v in bars if type(v) in (int, float)}) > 1:
+            continue
         receipts=[(r.get('inputs') or {}).get(k) for r in samples]
         changes=[(r.get('terrainChange') or {}).get(k) for r in samples]
         if all(isinstance(v,(int,float)) and v<.055 for v in changes):
@@ -242,8 +245,9 @@ def live_decision(frames, guide, history):
     notes = guide.get('notes', [])
     tasks = ['ack','enter','recover','play','wait']
     strategies = ['hold','solo','hunt']
+    intents = ['travel','fight','escape','other']
     role = obj(dict(task=dict(type='string',enum=tasks),
-                    intent=dict(type='string',enum=['travel','fight','escape','other']),text=dict(type='string'),
+                    intent=dict(type='string',enum=intents),text=dict(type='string'),
                     focus=dict(type='string',enum=['close','panel','wide'])))
     schema = obj(dict(guide=dict(type='integer',enum=list(range(1,len(notes)+1))+[0]),
                       basis=dict(type='string'),roles=obj(dict.fromkeys(frames,role)),
@@ -269,7 +273,8 @@ def live_decision(frames, guide, history):
             '找通往地图内侧的新路线。不要重复原地攻击。text只写可见的开阔区域和相对方位，先核对各侧是否真的有路，不照搬历史方位。'
             '不同地图位置的角色不能假定在一起，先确认彼此可见再会合。'))
     deep=not notes or bool(stalled) or bool(recent and recent[-1].get('guideChoice')==0)
-    instruction=('intent 按角色选择：探索或接近 travel，攻击 fight，受阻改道 escape，菜单与其他交互 other。'
+    instruction=('每名 play 角色都需明确 intent。探索或接近选 travel，只有目标可见且在攻击范围内并需要攻击时选 fight，'
+        '避险或受阻改道选 escape，菜单与其他交互选 other。hold 表示全员 wait，暂停恢复操作。'
         '先判断攻略是否适用，选出实际使用的一条编号，basis 用一句话说明该条如何改变目标。'
         '无适用攻略时选0，独立比较两种方案，basis 简述选择依据及下一帧可验收变化。'
         '地形变化率很低说明画面近似静止，指针变化不能证明角色移动。按当前角色周围实际通路选择目标。')
@@ -284,12 +289,20 @@ def live_decision(frames, guide, history):
         result=qwen.send_plan(dict(body,enable_thinking=False,max_tokens=620))
         deep=False
     result['deep']=deep
-    result['roles']=team_vision.validate_roles(frames,result.get('roles'),set(tasks))
-    for k in stalled:
-        if result['roles'][k]['task']=='play':
-            result['roles'][k]['reposition']=True
-            result['roles'][k]['intent']='escape'
     if (result['strategy'] not in strategies or type(result['guide'])!=int
             or not 0<=result['guide']<=len(notes) or not isinstance(result['brief'],str)):
         raise ValueError('Qwen 团队计划无效')
+    roles=team_vision.validate_roles(frames,result.get('roles'),set(tasks))
+    for k,role in roles.items():
+        if result['strategy']=='hold':
+            roles[k]=dict(task='wait',intent='other',text='全员等待')
+        elif role['task']=='play' and role.get('intent') not in intents:
+            roles[k]=dict(task='wait',intent='other',text='场内意图无效，等待重新规划')
+        elif role['task']=='play' and k in stalled:
+            role.update(reposition=True,intent='escape')
+    if all(r['task']=='wait' for r in roles.values()):
+        result['strategy']='hold'
+    elif result['strategy']=='hunt' and any(r['task']!='play' for r in roles.values()):
+        result['strategy']='solo'
+    result['roles']=roles
     return result

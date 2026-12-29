@@ -7,6 +7,7 @@
   * 离屏渲染不可用时，用 bot 结构化世界状态在内存里合成"状态示意图"（非真实画面），
     并写入日志的 viewMode/viewReason，绝不回退到截屏。
 """
+import codecs
 import json
 import math
 import os
@@ -290,12 +291,13 @@ class Controller:
     # 类级默认值：兼容绕过 __init__ 的单元测试构造
     _last_pos = None
     _travel = 0.0
+    _decoder = None
 
     def __init__(self, proc, stderr_file=None):
         self.proc = proc
         self._stderr_file = stderr_file
         self._id = 0
-        self._buf = ""       # 跨 select 累积的半行（bridge 可能分多次写一行 JSON）
+        self._buf = ""       # 已解码的待处理行和末尾的半行
         self._last_pos = None
         self._travel = 0.0
 
@@ -310,9 +312,27 @@ class Controller:
         self.proc.stdin.write((json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8"))
         self.proc.stdin.flush()
 
+    def _append_output(self, chunk):
+        # read 和 poll 可能从同一 UTF-8 字符中间切开，解码状态由本连接独享。
+        if self._decoder is None:
+            self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        self._buf += self._decoder.decode(chunk)
+
     def _read_line(self, timeout):
         deadline = time.monotonic() + max(0.0, timeout)
         while True:
+            # 同一次 read 可能收到 warn 和 ready，或迟到的旧回执和当前回执。
+            # 已收到的完整行必须先消费，否则管道可能不再产生可读事件。
+            while "\n" in self._buf:
+                line, self._buf = self._buf.split("\n", 1)
+                if not line.strip():
+                    continue
+                try:
+                    msg = json.loads(line)
+                except (ValueError, TypeError):
+                    continue
+                if isinstance(msg, dict):
+                    return msg
             left = deadline - time.monotonic()
             if left <= 0:
                 raise TimeoutError("等待 Mineflayer bridge 响应超时")
@@ -328,18 +348,7 @@ class Controller:
                 raise RuntimeError("Mineflayer bridge stdout 不可用")
             if not chunk:
                 raise RuntimeError("Mineflayer bridge 连接关闭")
-            self._buf += chunk.decode("utf-8", "replace")
-            # 只有真正读到换行符才切出一行；半行继续攒，绝不调用阻塞的 readline()。
-            while "\n" in self._buf:
-                line, self._buf = self._buf.split("\n", 1)
-                if not line.strip():
-                    continue
-                try:
-                    msg = json.loads(line)
-                except (ValueError, TypeError):
-                    continue
-                if isinstance(msg, dict):
-                    return msg
+            self._append_output(chunk)
 
     def _drain_available(self):
         """非阻塞丢弃非请求消息，避免缓冲区堆积（poll 用，不阻塞等待）。"""
@@ -355,14 +364,8 @@ class Controller:
             return
         if not chunk:
             return
-        self._buf += chunk.decode("utf-8", "replace")
-        while "\n" in self._buf:
-            line, self._buf = self._buf.split("\n", 1)
-            if line.strip():
-                try:
-                    json.loads(line)   # 合法 JSON 行直接丢弃；非法行同样不回传
-                except (ValueError, TypeError):
-                    pass
+        self._append_output(chunk)
+        self._buf = self._buf.rsplit("\n", 1)[-1]
 
     def _request(self, cmd, timeout=REQUEST_TIMEOUT):
         self._id += 1
@@ -374,11 +377,11 @@ class Controller:
             if left <= 0:
                 raise TimeoutError("等待 Mineflayer bridge 响应超时")
             msg = self._read_line(left)
+            if msg.get("type") == "error":
+                # 断线既可能是异步通知，也可能是带有本次请求 id 的失败回执。
+                raise RuntimeError(str(msg.get("message"))[:200])
             if msg.get("id") == cid:
                 return msg
-            if msg.get("type") == "error":
-                # fail-fast：bot 断线等错误不再当普通消息打印后空等到超时。
-                raise RuntimeError(str(msg.get("message"))[:200])
 
     def _note_state(self, state):
         """攻略判据：相对锚点的净进展，而非帧间位移之和（避免来回抖动被算成探索）。"""
@@ -413,35 +416,36 @@ class Controller:
 
     def render_view(self, path):
         """离屏渲染 bot 视角；失败时用结构化状态合成示意图，绝不触屏。"""
-        reason = None
-        state = {}
+        render_timeout = None
         try:
             res = self._request({"type": "render", "path": str(path)}, timeout=45)
-            if res.get("ok") and Path(res.get("path") or path).exists():
-                try:
-                    st = self._request({"type": "state"}, timeout=10)
-                    if st.get("ok") and isinstance(st.get("data"), dict):
-                        state = self._note_state(st["data"])
-                except Exception:
-                    pass
-                return {"mode": "offscreen", "path": str(path), "reason": None, "state":state}
+            offscreen = res.get("ok") and Path(path).is_file() and Path(path).stat().st_size > 0
             reason = res.get("reason") or "bridge 未返回离屏画面"
-        except RuntimeError:
-            # bridge 显式报的 error（如 bot 已断开）属于连接级失败，必须 fail-fast，
-            # 让 run_mineflayer 的异常捕获尽早返回非 0，而不是退化成空示意图继续跑。
-            raise
-        except Exception as e:
-            reason = str(e)[:200]
-        state = {}
+        except TimeoutError as exc:
+            offscreen = False
+            render_timeout = exc
+            reason = str(exc)[:200] or "离屏渲染超时"
+
+        # 有真实画面时状态只是补充信息。断线错误必须直接上报，不能继续发送输入。
         try:
-            res = self._request({"type": "state"}, timeout=10)
-            if res.get("ok") and isinstance(res.get("data"), dict):
-                state = res["data"]
-        except Exception:
-            pass
-        self._note_state(state)
+            reply = self._request({"type": "state"}, timeout=10)
+        except TimeoutError:
+            if not offscreen:
+                raise
+            reply = {}
+        state = reply.get("data") if reply.get("ok") else None
+        state = self._note_state(state) if isinstance(state, dict) else {}
+        if offscreen:
+            return {"mode": "offscreen", "path": str(path), "reason": None, "state": state}
+
+        # 空状态会被绘图函数填成零坐标、零生命值，不能拿它冒充有效观测。
+        if not (state.get("pos") or state.get("blocks") or state.get("entities")
+                or state.get("health") is not None or state.get("food") is not None):
+            if render_timeout is not None:
+                raise render_timeout
+            raise RuntimeError(f"Mineflayer 缺少可用观测：{reason}")
         _draw_schematic(state, path)
-        return {"mode": "schematic", "path": str(path), "reason": reason,"state":state}
+        return {"mode": "schematic", "path": str(path), "reason": reason, "state": state}
 
     def poll(self):
         rc = self.proc.poll()

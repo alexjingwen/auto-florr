@@ -78,10 +78,14 @@ class Stages:
         self.path=path
         self.version=version
         if old:
+            changed_view = self.view.startswith('agent-v1') and (
+                not old.get('mcView') or old['mcView'] != obs.get('view'))
             for field in ('task','mission','evidence','version','progress','recent_tasks'):
+                if changed_view and field not in ('mission','version'):
+                    continue
                 setattr(p,field,old[field])
             self.events=old['events']
-            self.route=old['route']
+            self.route='' if changed_view else old['route']
             print('[续跑] 上次任务仅作参考，按最新画面重新验收',flush=True)
         print('[阶段记录]',path,flush=True)
 
@@ -106,6 +110,16 @@ class Stages:
         measured={k:state[k] for k in ('hud','acceptance','inventory','pos','health','score','level') if k in state}
         prior['observed']=measured
         prior['frame']=hashlib.sha256(Path(frame).read_bytes()).hexdigest()
+        # Web goals are verified locally. A changing frame alone cannot
+        # validate a wait, an unknown control or an unconfirmed completion.
+        if self.view.startswith('adaptive:web:') and result.get('control') != 'native':
+            if result.get('control') == 'done' and (state.get('acceptance') or {}).get('complete') is True:
+                return
+            if result.get('control') != 'wait':
+                prior['rejected']='没有可核实的达标或终局证据，重新观察'
+            result['control']='wait'
+            result['stage']='continue' if prior['task'] else 'start'
+            return
         if result.get('stage')=='advance':
             last=self.events[-1] if self.events else {}
             if not prior['task'] or not prior['criterion']:
@@ -127,6 +141,8 @@ class Stages:
                  task=p.task,criterion=p.evidence,version=p.version,control=p.control)
         self.events=(self.events+[obs])[-40:]
         data={k:getattr(p,k) for k in ('task','mission','evidence','version','progress','recent_tasks')}
+        if self.view.startswith('agent-v1'):
+            data['mcView']=p.mc_view
         put(self.path,dict(data,identity=self.path.stem,slot=self.slot,game=p.name,goal=p.goal,
             gameVersion=self.version,route=p.profile.get('route',''),events=self.events,
             sources=self.guide,quote=p.profile.get('guide_notes','')))

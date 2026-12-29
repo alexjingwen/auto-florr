@@ -16,6 +16,7 @@ import argparse
 import base64
 import json
 import re
+import stat
 import time
 import urllib.request
 from pathlib import Path
@@ -88,10 +89,24 @@ def _mlx_weights(path):
     idx = path / "model.safetensors.index.json"
     if idx.exists():
         try:
-            return sorted(set(json.loads(idx.read_text())["weight_map"].values()))
-        except Exception:
+            mapping = json.loads(idx.read_text(encoding="utf-8"))["weight_map"]
+        except (OSError, ValueError, KeyError, TypeError):
             return []
+        if not isinstance(mapping, dict) or any(
+                not isinstance(name, str) or not name.endswith(".safetensors")
+                or Path(name).is_absolute() or ".." in Path(name).parts for name in mapping.values()):
+            return []
+        return sorted(set(mapping.values()))
     return sorted(p.name for p in path.glob("*.safetensors"))
+
+
+def _shard_size(path):
+    """只统计实际存在的非空普通文件，不加载权重。"""
+    try:
+        info = path.stat()
+    except (OSError, ValueError):
+        return 0
+    return info.st_size if stat.S_ISREG(info.st_mode) else 0
 
 
 def mlx_models():
@@ -109,9 +124,15 @@ def mlx_models():
             cfg = json.loads(cfg_p.read_text())
         except Exception:
             continue
-        shards = _mlx_weights(path)
-        missing = [s for s in shards if not (path / s).exists()]
-        size = sum((path / s).stat().st_size for s in shards if (path / s).exists())
+        sizes = [_shard_size(path / name) for name in _mlx_weights(path)]
+        missing = sizes.count(0)
+        ready = bool(sizes) and not missing
+        if not sizes:
+            note = "未找到权重分片或索引无效"
+        elif missing:
+            note = f"权重缺失或为空，共 {missing} 个分片"
+        else:
+            note = "原生动作协议，可直接驱动游戏"
         vision = cfg.get("image_token_id") is not None or "vision_config" in cfg
         arch = (cfg.get("architectures") or ["?"])[0]
         is_lumine = mid == "lumine2"
@@ -123,11 +144,11 @@ def mlx_models():
             "path": str(path),
             "params": "9B" if is_lumine else arch,
             "quant": cfg.get("dtype", ""),
-            "sizeGB": round(size / 1e9, 1),
+            "sizeGB": round(sum(sizes) / 1e9, 1),
             "vision": vision,
             "drive": "native",
-            "ready": not missing,
-            "note": "原生动作协议，可直接驱动游戏" if not missing else f"权重缺失 {len(missing)} 个分片",
+            "ready": ready,
+            "note": note,
         })
     return out
 
@@ -359,7 +380,13 @@ def decide_mlx(frames, instruction, history=None, max_tokens=96, mode="Adaptive 
     # 调用方按「单帧 + 累积历史」滚动调用时，把多余历史裁掉，避免 500
     # "history/frames mismatch: N actions for 1 frames" 误触发 MLX 降级；
     # 不用伪造空动作补齐（那会让模型把空动作当自己的历史，陷入空循环）。
-    hist = list(history or [])[:max(0, len(fs) - 1)]
+    hist = []
+    if len(fs) > 1:
+        if isinstance(history, (str, bytes, dict)):
+            raise ValueError("MLX 多帧请求需要逐帧动作列表")
+        hist = list(history or [])[:len(fs) - 1]
+        if len(hist) != len(fs) - 1 or any(not isinstance(h, str) or not h.strip() for h in hist):
+            raise ValueError(f"MLX 的 {len(fs)} 帧请求需要 {len(fs) - 1} 条有效的历史动作")
     payload = {"frames": fs, "instruction": instruction,
                "history": hist, "maxTokens": max_tokens, "mode": mode}
     t0 = time.time()

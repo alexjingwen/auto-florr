@@ -25,7 +25,7 @@ window.backgroundPanel = function(root) {
   error.setAttribute('role','alert');
   root.append(top,list,error,make('small','展开游戏查看角色 · 各游戏独立规划，同一游戏共享 Qwen，每人独立 Lumine2'));
   const rows = new Map();
-  let busy = false;
+  let pending = null;
   function create(game) {
     const florr = game.id==='florr';
     const el = make('div','','bg-game');
@@ -51,7 +51,8 @@ window.backgroundPanel = function(root) {
   }
   root.addEventListener('click',async e=>{
     const btn=e.target.closest('button');
-    if(!btn || btn.disabled || busy) return;
+    if(!btn || btn.disabled) return;
+    if(pending && !(pending.mcStarting && btn===stopAll)) return;
     const game=btn.closest('[data-game]')?.dataset.game;
     const row=rows.get(game);
     const {action,id}=btn.dataset;
@@ -60,16 +61,27 @@ window.backgroundPanel = function(root) {
       btn.setAttribute('aria-expanded',String(!row.details.hidden));
       return;
     }
-    busy=true;
+    // Server startup may take over a minute. Keep Stop All available and
+    // ignore the original response if a cancellation has superseded it.
+    const request={mcStarting:game==='minecraft' && ['retry','start'].includes(action)};
+    pending=request;
+    if(request.mcStarting) {
+      stopAll.disabled=false;
+      row.badge.textContent=states.starting;
+    }
     btn.disabled=true;
     error.textContent='';
     try {
       const r=await fetch('/api/background',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({action,game,id,roles:row ? Number(row.roles.value) : undefined})});
       const result=await r.json();
-      if(!result.ok) error.textContent=result.error || '操作失败';
-    } catch { error.textContent='连接中断，请检查本地服务'; }
-    finally { busy=false;btn.disabled=false; }
+      if(pending===request && !result.ok) error.textContent=result.error || '操作失败';
+    } catch {
+      if(pending===request) error.textContent='连接中断，请检查本地服务';
+    } finally {
+      if(pending===request) pending=null;
+      btn.disabled=false;
+    }
   });
   function controls(row,options,id){
     const key=JSON.stringify([options,id]);
@@ -141,25 +153,26 @@ window.backgroundPanel = function(root) {
     row.details.replaceChildren(...kids,cards);
   }
   return data=>{
-    if(!data || busy) return;
+    if(!data || pending) return;
     const f=data.florr||{};
     const watching=['live','stale','starting','stopping'].includes(f.mode);
     const active=data.jobs.filter(j=>!['failed','stopped'].includes(j.state));
     const n=active.length+Number(watching);
     const players=active.reduce((sum,j)=>sum+j.roles,0)+(watching?f.roles:0);
     count.textContent=n+' 款 · '+players+' 角色';
-    stopAll.disabled=!n;
+    stopAll.disabled=!n && !data.mcStarting;
     const florr=rows.get('florr')||create({id:'florr',name:'Florr'});
     showFlorr(florr,f,watching);
     for(const game of data.games){
       const row=rows.get(game.id)||create(game);
       const j=data.jobs.find(v=>v.game===game.id);
       const on=active.includes(j);
-      row.roles.disabled=on;
+      const starting=!!data.mcStarting && game.id==='minecraft' && !on;
+      row.roles.disabled=on || starting;
       if(on) row.roles.value=String(j.roles);
-      row.el.dataset.state=j?.state||'off';
+      row.el.dataset.state=starting?'starting':(j?.state||'off');
       row.badge.textContent=states[row.el.dataset.state];
-      row.alert.textContent=j?.error||'';
+      row.alert.textContent=[j?.error,j?.saveError].filter(Boolean).join(' · ');
       if(on && game.id==='minecraft' && j.result && !j.error && ['running','waiting'].includes(j.state)) {
         const stalled=Object.entries(j.result.net||{}).filter(([,v])=>v!=null && v<0.05).map(([k])=>k);
         if(!j.result.inputs || stalled.length) {
@@ -168,12 +181,18 @@ window.backgroundPanel = function(root) {
         }
       }
       const resume=['paused','pausing'].includes(j?.state);
+      const full=starting || active.length>=data.limit;
+      const inactive=j && game.id==='minecraft'
+        ? [['续跑','retry',full],['新开','start',full]]
+        : [['挂机','start',full]];
       controls(row,on ? [[resume?'继续':'暂停',resume?'resume':'pause',j.state==='stopping'],
-          ['停止','stop',j.state==='stopping']] : [['挂机','start',active.length>=data.limit]],j?.id);
+          ['停止','stop',j.state==='stopping']] : inactive,j?.id);
       if(row.details.hidden) continue;
       const detail=j ? j.rounds+' 局 · '+j.inputs+' 次输入 · 每局 '+j.steps+' 步' :
         game.id==='minecraft' ? '本地服 · Mineflayer · 独立 Qwen 上下文 · 每局 3 步' : '单人本地策略 · 多人每局 5 步';
       row.details.replaceChildren(make('small',detail));
+      if(!on && j && game.id==='minecraft')
+        row.details.append(make('small','续跑沿用原 '+j.roles+' 人配置和计数，新开采用当前选择并清零计数。'));
       if(j?.result) {
         const r=j.result;
         row.details.append(make('small','上局'+(r.scoreLabel||'得分')+' '+(r.score??'—')));
