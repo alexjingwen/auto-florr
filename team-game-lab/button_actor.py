@@ -150,7 +150,65 @@ def propose(tower, frame, label):
     )
 
 
-def propose_menu(tower, frame, label):
+def _text_view(frame, marked, raw_frame):
+    """Use the original capture only if replaying our cursor exactly recreates the overlay."""
+    from team_runtime import paired_button_paths
+    pair = paired_button_paths(frame, raw_frame)
+    if not pair or marked is None:
+        return marked
+    try:
+        from florr_actor import draw_cursor
+
+        # Check dimensions before decoding a second full image.
+        with Image.open(pair[0]) as src:
+            if src.format != "PNG" or src.size != (marked.shape[1], marked.shape[0]):
+                return marked
+        raw = cv2.imread(pair[0])
+        if raw is None or raw.shape != marked.shape:
+            return marked
+        changes = cv2.bitwise_not(cv2.inRange(cv2.absdiff(marked, raw), (0,)*3, (0,)*3))
+        x, y, w, h = cv2.boundingRect(changes)
+        # draw_cursor has strokes spanning -2..17 in each axis. A background
+        # of the same colour can hide part of a stroke. Check all alignments
+        # that could cover the changed region, including clipped edges.
+        if not (4 <= w <= 20 and 4 <= h <= 20):
+            return marked
+        left, top = max(x-20, 0), max(y-20, 0)
+        patch = np.s_[top:y+h+20, left:x+w+20]
+        before, after = raw[patch], marked[patch]
+        for j in range(max(y+h-18, 0), min(y+3, raw.shape[0])):
+            for i in range(max(x+w-18, 0), min(x+3, raw.shape[1])):
+                expected = before.copy()
+                draw_cursor(expected, (i-left, j-top))
+                if np.array_equal(expected, after):
+                    return raw
+    except (OSError, ValueError, TypeError, ImportError, cv2.error, Image.DecompressionBombError):
+        pass
+    return marked
+
+
+def _word_proposal(directory, cursor, frame, marked, raw_frame, label):
+    if (directory / "glyph31_enabled").is_file():
+        try:
+            from word_actor import action, load
+            model = load(directory / "glyph31.safetensors")
+        except (ImportError, ValueError, OSError, RuntimeError, KeyError, TypeError) as error:
+            load_error = type(error).__name__
+        else:
+            view = _text_view(frame, marked, raw_frame)
+            cmd, info = action(model, cursor, view, marked, label, threshold=.995)
+            return cmd, dict(info, reader="glyph31", splitFrame=view is not marked)
+    else:
+        load_error = None
+    from glyph_actor import action, load
+    cmd, info = action(load(directory / "glyph.safetensors"), cursor, marked, marked,
+                       label, threshold=.995)
+    if load_error:
+        info = dict(info, glyph31Error=load_error)
+    return cmd, info
+
+
+def propose_menu(tower, frame, label, *, raw_frame=None):
     """Reuse the active tower. Never supply coordinates, game state, or a box."""
     directory = Path.home() / ".dsh/team-game/training/visual_actions"
     primary, info = None, {}
@@ -164,10 +222,8 @@ def propose_menu(tower, frame, label):
                 info = {"reason": type(error).__name__}
         if (directory / "glyph_enabled").is_file():
             try:
-                from glyph_actor import action as word_action, load as word_model
                 _, _, cursor = weights(True)
-                cmd, word = word_action(word_model(directory / "glyph.safetensors"),
-                                        cursor, im, im, label, threshold=.995)
+                cmd, word = _word_proposal(directory, cursor, frame, im, raw_frame, label)
                 if cmd and cmd.get("act") and cmd.get("drag") is None:
                     secondary = dict(mouse=dict(dx=cmd["dx"], dy=cmd["dy"], wheel=0),
                                      keys_33ms=[["LB"], [], [], [], [], []])

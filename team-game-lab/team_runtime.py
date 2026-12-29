@@ -22,7 +22,26 @@ def parallel(slots, fn):
         return {k: job.result() for k, job in jobs.items()}
 
 
-def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, steering=None, button=False):
+def paired_button_paths(frame, raw_frame):
+    """Accept an explicit capture and its sibling overlay, never infer a raw file."""
+    if raw_frame is None:
+        return None
+    try:
+        raw, marked = Path(raw_frame), Path(frame)
+        if (raw.is_symlink() or marked.is_symlink() or raw.suffix!='.png'
+                or raw.with_suffix('.pointer.png')!=marked):
+            return None
+        raw, marked = raw.resolve(strict=True), marked.resolve(strict=True)
+        if (raw.is_file() and marked.is_file() and not raw.samefile(marked)
+                and raw.with_suffix('.pointer.png')==marked):
+            return [str(raw),str(marked)]
+    except (OSError,ValueError,TypeError,RuntimeError):
+        pass
+    return None
+
+
+def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, steering=None,
+          button=False, raw_frame=None):
     workers = _active.get()
     if workers is None:
         port = BASE + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.index(slot)
@@ -34,7 +53,8 @@ def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, st
     if button:
         if not workers or not workers[slot].get('steering'):
             return {}
-        return models.decide_mlx([str(Path(frame).resolve())],prompt,endpoint=url,
+        frames=paired_button_paths(frame,raw_frame) or [str(Path(frame).resolve())]
+        return models.decide_mlx(frames,prompt,endpoint=url,
                                  mode='Button226',timeout=15)
     if steering and workers and workers[slot].get('steering'):
         return models.decide_mlx([str(Path(frame).resolve())],

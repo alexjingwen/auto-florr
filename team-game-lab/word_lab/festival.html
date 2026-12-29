@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锦灯夜市 · 七色灯轮</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden;background:#1a1539}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;cursor:pointer}
+</style>
+<canvas id="board" aria-label="锦灯夜市互动灯轮"></canvas>
+<div hidden>
+  <span id="goal"></span><span id="status"></span><span id="score"></span>
+  <span id="round"></span><span id="method"></span>
+</div>
+<script>
+'use strict';
+(()=>{
+const el=id=>document.getElementById(id);
+const board=el('board'), c=board.getContext('2d',{alpha:false});
+const params=new URLSearchParams(location.search);
+const seed=Number(params.get('seed'))>>>0;
+let stage=Math.max(0,Number(params.get('i'))|0),score=0;
+const TAU=Math.PI*2;
+const families={
+  '确定':[['确认','设定','确实'],['已确定','确定了']],
+  '确认':[['确定','确实','认证'],['已确认','确认中']],
+  '取消':[['取回','消除','取出'],['已取消','取消中']],
+  '继续':[['连续','继承','续期'],['可继续','继续中']],
+  '开始':[['开局','开启','初始'],['开始了','开始游戏']],
+  '返回':[['回退','返航','回返'],['已返回','返回中']]
+};
+const words=Object.keys(families);
+const colors=[
+  ['#ffedbd','#481d32','#f3ac4a'],['#c4f4dc','#133932','#63d8b8'],
+  ['#eedcff','#342050','#c399eb'],['#ffceb9','#572233','#ec876d'],
+  ['#752445','#fff3dc','#ff8d97'],['#0b5157','#fffae5','#5bc7ba'],
+  ['#3d327a','#fff2c9','#ad93fa']
+];
+const fonts=['PingFang SC','Heiti SC','Songti SC','Kaiti SC'];
+let w,h,k,cx,cy,rx,ry,salt,rand,tiles,goal,held,pressed,chosen,done;
+const put=(key,value)=>{el(key).textContent=String(value)};
+function stream(a){
+  return ()=>{
+    a=(a+0x6d2b79f5)|0;
+    let t=Math.imul(a^(a>>>15),a|1);
+    t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+const pick=a=>a[Math.floor(rand()*a.length)];
+function shuffle(list){
+  for(let i=list.length-1;i>0;--i){
+    const j=Math.floor(rand()*(i+1));
+    [list[i],list[j]]=[list[j],list[i]];
+  }
+  return list;
+}
+function polygon(p,points){
+  p.moveTo(...points[0]);
+  for(const point of points.slice(1))p.lineTo(...point);
+  p.closePath();
+}
+function plaque(type){
+  const p=new Path2D();
+  switch(type){
+    case 0:p.ellipse(0,0,81,39,0,0,TAU);break;
+    case 1:p.roundRect(-75,-32,150,64,32);break;
+    case 2:polygon(p,[[-82,0],[-65,-34],[65,-34],[82,0],[65,34],[-65,34]]);break;
+    case 3:p.roundRect(-76,-39,152,78,[36,36,7,7]);break;
+    case 4:polygon(p,[[-77,-32],[-52,-32],[-42,-39],[42,-39],[52,-32],[77,-32],
+                      [77,32],[52,32],[42,39],[-42,39],[-52,32],[-77,32]]);break;
+    case 5:p.roundRect(-73,-35,146,70,[5,28,5,28]);break;
+    case 6:polygon(p,[[-75,-33],[75,-33],[75,26],[0,40],[-75,26]]);break;
+  }
+  return p;
+}
+function build(){
+  board.width=innerWidth;board.height=innerHeight;
+  k=Math.min(1,board.width/1080,board.height/760);
+  w=board.width/k;h=board.height/k;
+  cx=w*.5;cy=h*.53;rx=w*.384;ry=h*.325;
+  salt=seed^Math.imul(stage+1,0x85ebca6b)^0x67f37929;
+  rand=stream(salt);
+  const absent=params.has('absent')?params.get('absent')==='1':stage%6===5;
+  goal=pick(words);
+  const [short,long]=families[goal],twins=shuffle([...short]);
+  const labels=[absent?twins[2]:goal,twins[0],twins[1],pick(long)];
+  const other=shuffle(words.filter(s=>s!==goal&&!labels.includes(s)));
+  labels.push(other[0],other[1],pick(families[other[0]][1]));
+  shuffle(labels);
+  // 字号、底色和轮廓独立洗牌。标牌的尺寸与词长、目标身份无关。
+  const palette=shuffle([...colors]),shapes=shuffle([0,1,2,3,4,5,6]);
+  const sizes=shuffle([13,pick([14,15]),pick([16,17]),pick([18,19]),pick([20,21]),pick([22,23,24,25]),26]);
+  const faces=shuffle([...fonts,pick(fonts),pick(fonts),pick(fonts)]);
+  const phase=rand()*TAU;
+  tiles=labels.map((word,i)=>{
+    const a=phase+i*TAU/labels.length;
+    return {word,x:Math.round(cx+rx*Math.cos(a)),y:Math.round(cy+ry*Math.sin(a)),
+            path:plaque(shapes[i]),size:sizes[i],face:faces[i],colors:palette[i]};
+  });
+  held=pressed=chosen=null;done=false;
+  put('goal',goal);put('round',stage);put('score',score);put('status','ready');put('method','');
+  paint();
+}
+function text(str,x,y,size,color,align='center',face='PingFang SC',weight=500){
+  c.font=weight+' '+size+'px "'+face+'","PingFang SC",sans-serif';
+  c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y);
+}
+function dot(x,y,r,fill){
+  c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill();
+}
+function line(x1,y1,x2,y2,stroke,width=1){
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=stroke;c.lineWidth=width;c.stroke();
+}
+function wheel(ax,ay,color,width){
+  c.beginPath();c.ellipse(cx,cy,ax,ay,0,0,TAU);c.lineWidth=width;c.strokeStyle=color;c.stroke();
+}
+function night(){
+  const noise=stream(salt^0x9ca5e887);
+  const sky=c.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,'#131536');sky.addColorStop(.6,'#422350');sky.addColorStop(1,'#963e52');
+  c.fillStyle=sky;c.fillRect(0,0,w,h);
+  for(let i=0;i<190;i++)dot(noise()*w,noise()*h,.3+noise()*1.25,'#f9d59780');
+  for(let j=0;j<5;j++){
+    const x=noise()*w,y=h*(.12+noise()*.58),r=40+noise()*64;
+    const tone=['#f5c38166','#c3bcff55','#ff8d8666'][j%3];
+    for(let i=0;i<26;i++){
+      const a=i/26*TAU,dx=Math.cos(a)*r,dy=Math.sin(a)*r;
+      line(x+dx*.38,y+dy*.38,x+dx*.8,y+dy*.8,tone,1.4);
+      dot(x+dx,y+dy,1.9,tone);
+    }
+  }
+  for(let x=-70;x<w+80;x+=93){
+    const y=h-38-noise()*68;
+    c.fillStyle='#271838';c.fillRect(x,y,95,h-y);
+    c.beginPath();c.moveTo(x-12,y+5);c.quadraticCurveTo(x+10,y+11,x+46,y-32);
+    c.quadraticCurveTo(x+82,y+11,x+104,y+5);c.fill();
+    for(let j=0;j<4;j++){
+      c.fillStyle=noise()<.65?'#f4af625e':'#180f2c';
+      c.fillRect(x+12+j*18,y+13,11,15);
+    }
+  }
+  wheel(rx,ry,'#ecad6577',5);wheel(rx-12,ry-12,'#efcb8855',1);
+  c.setLineDash([2,10]);wheel(rx+13,ry+13,'#ffe9ac9c',2);c.setLineDash([]);
+  for(const t of tiles){
+    line(cx,cy,t.x,t.y,'#dfad7155',1.8);
+    dot(cx+(t.x-cx)*.58,cy+(t.y-cy)*.58,3.8,'#f2ba6e');
+  }
+  dot(cx,cy,85,'#231b40');dot(cx,cy,80,'#ebaf62');dot(cx,cy,77,'#8e2947');
+  for(let i=0;i<28;i++)dot(cx+70*Math.cos(i*TAU/28),cy+70*Math.sin(i*TAU/28),1.6,'#efba77');
+  text('灯谜会',cx,cy-10,32,'#fff0bd','center','Kaiti SC',600);
+  text('第 '+(stage+1)+' 轮',cx,cy+25,15,'#ffde9a');
+  text('锦灯夜市',38,42,27,'#ffe3ab','left','Songti SC',600);
+  text('找出完整词牌，点亮彩灯',cx,42,17,'#fddcae');
+  text('已点亮  '+score,w-38,42,18,'#ffe3ab','right');
+}
+function drawTile(t){
+  const [fill,ink,trim]=t.colors;
+  const ring=t===chosen?(el('status').textContent==='success'?'#9bf9b6':'#ff7169'):trim;
+  c.save();c.translate(t.x,t.y);
+  line(0,29,0,54,'#ecb76c',2);
+  dot(0,46,3.7,trim);
+  for(let i=-2;i<=2;i++)line(0,50,i*2,59-Math.abs(i),trim,1.5);
+  c.save();c.shadowColor='#100b28aa';c.shadowBlur=15;c.shadowOffsetY=6;
+  c.fillStyle=fill;c.fill(t.path);c.restore();
+  c.strokeStyle=ring;c.lineWidth=t===chosen||(!done&&pressed===t)?6:3;c.stroke(t.path);
+  c.save();c.scale(.93,.84);c.strokeStyle=ink+'65';c.lineWidth=1;c.stroke(t.path);c.restore();
+  text(t.word,0,0,t.size,ink,'center',t.face,600);
+  c.restore();
+}
+function paint(){
+  c.setTransform(k,0,0,k,0,0);night();
+  tiles.forEach(drawTile);
+  c.fillStyle='#1a1432dd';c.fillRect(0,h-42,w,42);
+  const note={ready:'',selected:'已选中',success:'点亮成功  +1',wrong:'词牌不符',miss:'未命中'}[el('status').textContent];
+  text(note,cx,h-21,18,'#ffdf95');
+  text('七色灯轮',37,h-21,15,'#e1bbcf','left');
+  text('N  下一关',w-37,h-21,15,'#ffe3ab','right');
+}
+function hit(event){
+  const x=event.clientX/k,y=event.clientY/k;
+  c.save();c.resetTransform();
+  const tile=tiles.find(t=>c.isPointInPath(t.path,x-t.x,y-t.y));
+  c.restore();return tile;
+}
+function finish(tile){
+  chosen=tile;held=null;done=true;
+  const ok=tile&&tile.word===goal;
+  if(ok)put('score',++score);
+  put('method','click');put('status',ok?'success':tile?'wrong':'miss');paint();
+}
+board.addEventListener('pointerdown',e=>{
+  if(done||held!==null||e.button!==0||!e.isTrusted)return;
+  held=e.pointerId;board.setPointerCapture(held);pressed=hit(e);
+  put('status','selected');paint();
+});
+board.addEventListener('pointerup',e=>{
+  if(done||held!==e.pointerId||!e.isTrusted)return;
+  const tile=hit(e);finish(tile===pressed?tile:null);
+});
+board.addEventListener('pointercancel',e=>{if(held===e.pointerId)finish(null)});
+addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='n'){stage++;build()}});
+addEventListener('resize',build);
+build();
+})();
+</script>
+</html>

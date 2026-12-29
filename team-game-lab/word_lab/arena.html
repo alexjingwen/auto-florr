@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮汐岛</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:#0b2533}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;cursor:crosshair}
+</style>
+<canvas id="board" aria-label="潮汐岛游戏区域"></canvas>
+<div hidden>
+  <span id="goal"></span><span id="status"></span><span id="score"></span>
+  <span id="round"></span><span id="method"></span>
+</div>
+<script>
+'use strict';
+(()=>{
+const el=id=>document.getElementById(id);
+const canvas=el('board'), c=canvas.getContext('2d',{alpha:false});
+const params=new URLSearchParams(location.search);
+const modes={
+  clear:['潮池拾贝','击碎指定贝壳','#0c3447','#154f61','#8be7d6'],
+  dock:['风帆驿站','拖动飞船到指定泊位','#17233b','#253956','#ffc065'],
+  gate:['花园巡游','选对通道，进入下一层','#427e58','#3c785d','#e9ffa1'],
+  echo:['山谷电台','选中频道，接收信号','#e2d5be','#d5c2a7','#683a36']
+};
+const game=Object.hasOwn(modes,params.get('game'))?params.get('game'):'clear';
+const [title,hint,back,panel,accent]=modes[game];
+document.title=title+' · 潮汐岛';
+const seed=Number(params.get('seed'))>>>0;
+let stage=Math.max(0,Number(params.get('i'))|0),score=0;
+const near={
+  '确定':[['确认','设定','确实'],['已确定','确定了']],
+  '确认':[['确定','确实','认证'],['已确认','确认中']],
+  '取消':[['取回','消除','取出'],['已取消','取消中']],
+  '继续':[['连续','继承','续期'],['继续中','可继续']],
+  '开始':[['开局','开启','初始'],['开始了','开始游戏']],
+  '返回':[['回退','返航','返回键'],['已返回','返回中']]
+};
+const words=Object.keys(near);
+let W,H,k,w,h,items,goal,ship,selected,aimed,trail,drag,held,done,rand,style,dialog,salt;
+const put=(key,value)=>{el(key).textContent=String(value)};
+function randomStream(a){
+  return ()=>{a=(a+0x6d2b79f5)|0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};
+}
+const pick=a=>a[Math.floor(rand()*a.length)];
+function shuffle(a){
+  for(let i=a.length-1;i>0;--i){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+}
+function build(){
+  W=canvas.width=innerWidth;H=canvas.height=innerHeight;
+  k=Math.min(1,W/1000,H/690);w=W/k;h=H/k;
+  salt=seed^Math.imul(stage+1,0x85ebca6b)^Math.imul(game.charCodeAt(0),0xc2b2ae35);
+  rand=randomStream(salt);
+  const absent=params.has('absent')?params.get('absent')==='1':stage%6===5;
+  goal=pick(words);
+  const [twins,long]=near[goal];
+  const rivals=shuffle([...twins]);
+  const labels=[absent?rivals[2]:goal,rivals[0],rivals[1],pick(long)];
+  const other=shuffle(words.filter(s=>s!==goal&&!labels.includes(s)));
+  labels.push(other[0],other[1]);
+  if(game==='dock')labels.push('飞船');
+  shuffle(labels);
+
+  const isGate=game==='gate', isEcho=game==='echo';
+  const size=pick(isGate?[13,14,15,16,17,18,19]:[13,14,15,16,17,18,19,21,23,26]);
+  const face=pick(params.get('family')==='wide'?['Hiragino Sans GB','STSong','Kaiti SC','STFangsong','Songti SC']:isEcho?['Songti SC','STSong']:['PingFang SC','Heiti SC','Arial Unicode MS']);
+  const light=rand()<(isEcho?.66:isGate?.27:.45);
+  const fill=light?pick(['#fff4d8','#e7f2eb','#ede5ff']):
+    isGate?pick(['#49b953','#52bf65','#50ad62']):isEcho?'#854433':pick(['#116684','#6b4776','#197362']);
+  style={size,face,fill,ink:light?'#172636':'#fff',weight:pick([400,500,600]),
+         outline:!light&&(isGate||rand()<.36),stretch:pick([.94,1,1.04])};
+
+  // All labels, including the ship, use the same shuffled pool of slots.
+  const cols=isGate?pick([2,3]):isEcho?2:game==='dock'?pick([3,4]):3;
+  const rows=Math.ceil(labels.length/cols);
+  const tileW=Math.ceil(4.3*size)+(isGate?28:isEcho?125:55);
+  const tileH=isGate?size+23:isEcho?size+46:game==='dock'?size+54:size+78;
+  const cellW=isGate?tileW+16:isEcho?tileW+54:(w-104)/cols;
+  const cellH=isGate?tileH+16:isEcho?tileH+35:(h-166)/rows;
+  const x0=52+rand()*Math.max(0,w-104-cols*cellW);
+  const y0=102+rand()*Math.max(0,h-166-rows*cellH);
+  dialog={x:x0-15,y:y0-39,w:cellW*cols+30,h:cellH*rows+55};
+  const cells=shuffle(Array.from({length:rows*cols},(_,i)=>i));
+  items=labels.map((word,i)=>{
+    const col=cells[i]%cols,row=Math.floor(cells[i]/cols);
+    const x=x0+cellW*(col+.5)+(isGate||isEcho?0:(rand()-.5)*(cellW-tileW-26));
+    const y=y0+cellH*(row+.5)+(isGate||isEcho?0:(rand()-.5)*(cellH-tileH-22));
+    return {word,x:Math.round(x),y:Math.round(y),w:tileW,h:tileH};
+  });
+  ship=items.find(a=>a.word==='飞船');
+  selected=aimed=drag=held=null;trail=[];done=false;
+  put('goal',goal);put('round',stage);put('score',score);put('status','ready');put('method','');
+  paint();
+}
+function text(str,x,y,size,color,align='center',weight=500){
+  c.font=weight+' '+size+'px "PingFang SC",sans-serif';
+  c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function box(x,y,width,height,r,color,outline,lw=2){
+  c.beginPath();c.roundRect(x,y,width,height,r);c.fillStyle=color;c.fill();
+  if(outline){c.strokeStyle=outline;c.lineWidth=lw;c.stroke()}
+}
+function orb(x,y,r,color,outline){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
+  if(outline){c.strokeStyle=outline;c.lineWidth=1.5;c.stroke()}
+}
+function tile(a){
+  const success=done&&el('status').textContent==='success',chosen=done&&a===aimed;
+  const W=a.w,H=a.h;
+  let stroke=chosen?(success?'#60f299':'#ff7169'):accent;
+  c.save();c.translate(a.x,a.y);
+  if(game==='clear'){
+    if(chosen&&success){
+      for(let j=0;j<12;j++){c.rotate(Math.PI/6);orb(46+(j%3)*8,0,3+j%3,accent)}
+      text('+1',0,0,30,accent);c.restore();return;
+    }
+    for(let i=0;i<10;i++){
+      const t=i*Math.PI/5;orb(Math.cos(t)*W*.38,Math.sin(t)*H*.38,18,panel,stroke);
+    }
+    c.beginPath();c.ellipse(0,0,W*.5,H*.5,0,0,Math.PI*2);
+    c.fillStyle=style.fill;c.fill();c.strokeStyle=stroke;c.lineWidth=2;c.stroke();
+    orb(0,-H*.34,4,stroke);
+  }else if(game==='dock'){
+    if(a.word==='飞船'){
+      c.beginPath();c.moveTo(-W*.5,-H*.5);c.lineTo(W*.31,-H*.5);c.lineTo(W*.55,0);
+      c.lineTo(W*.31,H*.5);c.lineTo(-W*.5,H*.5);c.lineTo(-W*.4,0);c.closePath();
+      c.fillStyle=style.fill;c.fill();c.strokeStyle=stroke;c.lineWidth=3;c.stroke();
+      for(const sign of [-1,1])box(-W*.6,sign*H*.26-3,W*.13,6,3,stroke);
+    }else{
+      c.setLineDash([6,6]);box(-W/2-5,-H/2-5,W+10,H+10,13,panel,stroke);c.setLineDash([]);
+      box(-W/2,-H/2,W,H,9,style.fill);
+      for(const sign of [-1,1])orb(W*.42*sign,0,3,stroke);
+    }
+  }else if(game==='gate'){
+    box(-W/2,-H/2+4,W,H,6,'#245239');
+    box(-W/2,-H/2,W,H,6,style.fill,chosen?stroke:'#284d37',3);
+  }else{
+    box(-W/2,-H/2,W,H,13,style.fill,stroke);
+    for(let j=-2;j<=2;j++){
+      const d=(3-Math.abs(j))*6;
+      box(-W/2+25+j*5,-d/2,2,d,1,stroke);
+    }
+    orb(W/2-27,0,8,'#e7b66b',stroke);
+  }
+  c.scale(style.stretch,1);
+  c.font=style.weight+' '+style.size+'px "'+style.face+'","PingFang SC",sans-serif';
+  c.textAlign='center';c.textBaseline='middle';
+  if(style.outline){
+    c.lineJoin='round';c.lineWidth=2.2;c.strokeStyle='#25302a';c.strokeText(a.word,0,0);
+  }
+  c.fillStyle=style.ink;c.fillText(a.word,0,0);
+  c.restore();
+}
+function scene(){
+  const noise=randomStream(salt^0x9e3779b9);
+  c.fillStyle=back;c.fillRect(0,0,w,h);
+  if(game==='gate'){
+    for(let i=0;i<1450;i++){
+      const x=noise()*w,y=noise()*h,r=noise()*13+2;
+      orb(x,y,r,noise()>.45?'#82cb6345':'#214d3848');
+      if(i%18===0){
+        for(let j=0;j<6;j++)orb(x+Math.cos(j*Math.PI/3)*r,y+Math.sin(j*Math.PI/3)*r,r*.6,'#f1f3c7b0');
+        orb(x,y,r*.8,'#f0c053');
+      }
+    }
+    const a=dialog;
+    box(a.x+2,a.y+6,a.w,a.h,12,'#11261888');
+    box(a.x,a.y,a.w,a.h,12,'#62825c','#254632',4);
+    text('选择出口',a.x+a.w/2,a.y+20,16,'#eaf6dc');
+  }else if(game==='echo'){
+    const a=dialog;
+    for(let i=0;i<52;i++){
+      const n=28+noise()*100;
+      box(w*i/52,h*.5-n,3,n*2,1,'#ad866888');
+    }
+    box(a.x,a.y,a.w,a.h,26,panel,accent,3);
+    text('FM   /   山谷广播',a.x+a.w/2,a.y+20,14,accent);
+  }else{
+    for(let i=0;i<210;i++){
+      const x=noise()*w,y=noise()*h;
+      if(game==='clear')orb(x,y,noise()*9+2,'#416c7933','#79d9dd44');
+      else orb(x,y,noise()*2+.4,'#d7efff85');
+    }
+    if(game==='dock')for(let j=1;j<=6;j++)orb(w*.5,h*.5,j*94,'#00000000','#608eb32a');
+  }
+  const tone=game==='echo'?accent:'#e5f1ed';
+  box(24,16,w-48,52,15,panel);
+  text(title,47,43,22,accent,'left');text(hint,w/2,43,16,tone);
+  text('得分  '+score,w-50,43,18,accent,'right');
+}
+function paint(){
+  c.setTransform(k,0,0,k,0,0);
+  scene();
+  items.filter(a=>a!==ship).forEach(tile);
+  if(ship){
+    if(trail.length>0){
+      c.strokeStyle=accent+'88';c.lineWidth=3;c.beginPath();c.moveTo(ship.x,ship.y);
+      for(const p of trail)c.lineTo(p.x,p.y);c.stroke();
+    }
+    tile(drag?{...ship,...drag}:ship);
+  }
+  text('第 '+(stage+1)+' 关',45,h-30,16,accent,'left');
+  const notice={ready:'',selected:'已选中',success:'完成  +1',wrong:'目标不符',miss:'未命中'}[el('status').textContent];
+  text(notice,w/2,h-30,21,accent);
+  text('N  下一关',w-45,h-30,16,accent,'right');
+}
+function point(e){return {x:e.clientX/k,y:e.clientY/k}}
+function hit(p){
+  return items.find(a=>game==='clear'?Math.hypot((a.x-p.x)/a.w,(a.y-p.y)/a.h)<=.5:
+    Math.abs(a.x-p.x)<=a.w/2&&Math.abs(a.y-p.y)<=a.h/2);
+}
+function finish(a,method){
+  aimed=a;done=true;held=null;
+  const ok=a&&a.word===goal;
+  if(ok)put('score',++score);
+  put('status',ok?'success':a?'wrong':'miss');put('method',method);
+  paint();
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(done||held!==null||e.button!==0||!e.isTrusted)return;
+  held=e.pointerId;canvas.setPointerCapture(held);selected=hit(point(e));
+  put('status','selected');
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!ship||selected!==ship||held!==e.pointerId||done||!e.isTrusted)return;
+  drag=point(e);trail.push(drag);paint();
+});
+canvas.addEventListener('pointerup',e=>{
+  if(done||held!==e.pointerId||!e.isTrusted)return;
+  const p=point(e),a=hit(p);
+  if(ship){
+    const moved=selected===ship&&trail.length>0&&Math.hypot(p.x-ship.x,p.y-ship.y)>ship.h/2;
+    drag=moved?p:null;
+    finish(moved?a:null,'drag');
+  }else finish(a===selected?a:null,'click');
+});
+canvas.addEventListener('pointercancel',e=>{if(held===e.pointerId)finish(null,ship?'drag':'click')});
+addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='n'){stage++;build()}});
+addEventListener('resize',build);
+build();
+})();
+</script>
+</html>

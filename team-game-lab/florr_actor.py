@@ -199,15 +199,20 @@ def scene_change(before, after):
     return round(float(np.mean(delta>8)),3)
 
 
-def menu_step(slot,path,control,pointer,size,retry,feedback):
+def menu_step(slot,path,control,pointer,size,retry,feedback,*,raw_frame=None):
     label=control[0]
     if (Path.home()/'.dsh/team-game/training/buttons226/enabled').is_file():
         try:
-            proposal=team_runtime.infer(slot,str(path),label,button=True)
+            views={'raw_frame':str(raw_frame)} if raw_frame is not None else {}
+            proposal=team_runtime.infer(slot,str(path),label,button=True,**views)
             diagnostics=proposal.get('diagnostics') or {}
             reader=team_vision.button_reader(proposal)
             if reader:
                 feedback['reader']=reader
+            if reader=='glyph31':
+                feedback['splitFrame']=diagnostics.get('splitFrame') is True
+            if reader=='glyph30' and diagnostics.get('glyph31Error'):
+                feedback['glyph31Error']=diagnostics['glyph31Error']
             for metric in ('probability','score','cursorConfidence'):
                 value=diagnostics.get(metric)
                 if type(value) in (float,int):
@@ -226,10 +231,14 @@ def menu_step(slot,path,control,pointer,size,retry,feedback):
             extra=alt.get('diagnostics') or {}
             candidate=packet(alt.get('action'))
             if (diagnostics.get('buttonHead')==226 and reader=='link29'
-                    and extra.get('reader')=='glyph30' and candidate and any(candidate['keys'])
+                    and extra.get('reader') in ('glyph30','glyph31') and candidate and any(candidate['keys'])
                     and team_vision.verified_pointer_action(control,control,pointer,candidate,size)):
-                feedback.update(reader='glyph30',readerReason='proposed',
+                feedback.update(reader=extra['reader'],readerReason='proposed',
                                 head226='proposed',fallbackReason='link29_rejected')
+                if extra['reader']=='glyph31':
+                    feedback['splitFrame']=extra.get('splitFrame') is True
+                if extra.get('glyph31Error'):
+                    feedback['glyph31Error']=extra['glyph31Error']
                 return dict(alt,actor_prompt=label,diagnostics=dict(extra,buttonHead=226))
             feedback['head226']='rejected' if a else 'abstained'
             if not reader:
@@ -360,7 +369,8 @@ def turn(live,frames,plan,capture,move):
                 _,left,top,width,height=control
                 inside=left<=pointer[0]<left+width and top<=pointer[1]<top+height
                 menu_feedback[k]=dict(label=control[0],insideBefore=inside)
-                response=menu_step(k,path,control,pointer,sizes[k],retry,menu_feedback[k])
+                response=menu_step(k,path,control,pointer,sizes[k],retry,menu_feedback[k],
+                                   raw_frame=frames[k])
                 menu_feedback[k]['view']=scopes[k]
                 observed[k]=(response,path)
                 return packet(response.get('action'))

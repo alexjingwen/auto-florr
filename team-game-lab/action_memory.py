@@ -373,7 +373,9 @@ def install(server, root):
         check_memory()
         if mode=='Button226':
             from button_actor import propose_menu
-            action,details=propose_menu(server.MODEL.vision_tower,frames[-1],instruction)
+            # Two simultaneous views of the same capture, not a turn history.
+            views={'raw_frame':frames[0]} if len(frames)==2 and not history else {}
+            action,details=propose_menu(server.MODEL.vision_tower,frames[-1],instruction,**views)
             return dict(action=action,diagnostics=dict(details,buttonHead=226))
         steering=mode=="Steering"
         if not steering and (mode != "VisualMemory" or not bank):
