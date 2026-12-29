@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回声工坊 · 双轨录音台</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#14141e}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;cursor:pointer}
+</style>
+<canvas id="board" aria-label="回声工坊双轨录音台"></canvas>
+<div hidden>
+  <span id="goal"></span><span id="round"></span><span id="score"></span>
+  <span id="method"></span><span id="status"></span>
+</div>
+<script>
+'use strict';
+(()=>{
+const el=id=>document.getElementById(id);
+const put=(key,value)=>{el(key).textContent=String(value)};
+const board=el('board'),c=board.getContext('2d',{alpha:false});
+const params=new URLSearchParams(location.search);
+const seed=Number(params.get('seed'))>>>0;
+let stage=Math.max(0,Number(params.get('i'))|0),score=0;
+const TAU=Math.PI*2;
+const families={
+  '确定':['设定','确实','锁定','待确定','确定曲目'],
+  '确认':['认定','认证','确切','确认中','确认录音'],
+  '取消':['取样','消音','消除','已取消','取消合并'],
+  '继续':['连续','继承','续播','可继续','继续录音'],
+  '开始':['开启','开播','初始','已开始','开始演出'],
+  '返回':['返还','回放','返听','已返回','返回首页'],
+  '重试':['复试','调试','重启','重试中','点击重试'],
+  '重连':['重选','连线','重叠','待重连','自动重连'],
+  '连接':['连续','连按','接线','连接中','连接耳机'],
+  '关闭':['关门','关闸','紧闭','已关闭','关闭音轨'],
+  '退出':['退回','进出','导出','退出中','退出编辑'],
+  '暂停':['暂定','暂存','停顿','已暂停','暂停播放'],
+  '恢复':['回复','修复','复原','恢复中','恢复音量'],
+  '进入':['进人','进场','载入','已进入','进入现场'],
+  '加入':['加人','加大','叠入','待加入','加入合奏'],
+  '准备':['准许','预备','装备','准备中','准备演出'],
+  '保存':['保留','暂存','保管','已保存','保存片段'],
+  '设置':['设定','重置','安置','设置中','音频设置']
+};
+const words=Object.keys(families),faces=['Yuanti SC','SimSong'];
+const pads=[
+  ['#ffd4aa','#282037','#ffab65'],['#18283c','#a2ffed','#64f7d8'],
+  ['#e1d6ff','#26213f','#a992ff'],['#372538','#fff4cc','#f6aa83'],
+  ['#d3f5b5','#102e2a','#99e26e'],['#31304f','#fff6fe','#bcb7ff'],
+  ['#ffbcca','#331c37','#ff6388'],['#182e3c','#e4faff','#75d1ff']
+];
+function stream(state){
+  return ()=>{
+    state=(state+0x6d2b79f5)|0;
+    let n=Math.imul(state^(state>>>15),state|1);
+    n^=n+Math.imul(n^(n>>>7),n|61);
+    return ((n^(n>>>14))>>>0)/4294967296;
+  };
+}
+function mix(array,rng){
+  const a=array.slice();
+  for(let i=a.length-1;i>0;--i){
+    const j=Math.floor(rng()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function target(){
+  const cycle=Math.floor(stage/22),slot=stage%22;
+  if(slot<18)return mix(words,stream(seed^0x1993712b^Math.imul(cycle+1,0x1707a7bf)))[slot];
+  const n=cycle*4+slot-18;
+  return mix(words,stream(seed^0x627f34ad^Math.imul(1+Math.floor(n/18),0x55441757)))[n%18];
+}
+function labels(rng){
+  const near=mix(families[goal].slice(0,3),rng);
+  const rest=mix(words.filter(s=>s!==goal&&!near.includes(s)),rng);
+  return mix([near[0],near[1],...families[goal].slice(3),rest[0],rest[1],
+              families[rest[1]][3+Math.floor(rng()*2)],stage%22<18?goal:rest[2]],rng);
+}
+let w,h,k,cx,cy,salt,keys,goal,pressed,held,chosen,done,span;
+function build(){
+  board.width=innerWidth;board.height=innerHeight;
+  k=Math.min(1,board.width/1060,board.height/680);
+  w=board.width/k;h=board.height/k;cx=w/2;cy=h/2+12;
+  salt=seed^Math.imul(stage+1,0x16f11fe9);
+  goal=target();
+  const deck=labels(stream(salt^0x74c451d7));
+  const rng=stream(salt^0x19eebcab);
+  const colors=mix(pads,rng),sizes=mix([14,16,18,20,22,24,26,28,30],rng);
+  const fonts=mix([...faces,...faces,...faces,...faces],rng);
+  span=Math.min(w-82,1340);
+  const pitch=(span-30)/4,offset=Math.min(208,(h-300)/2);
+  const shifts=[rng()-.5,rng()-.5].map(t=>t*(pitch-224));
+  keys=deck.map((word,i)=>{
+    const row=i>>2,column=i%4;
+    const x=Math.round(cx+(column-1.5)*pitch+shifts[row]+(rng()-.5)*12);
+    const y=Math.round(cy+(row?1:-1)*offset+(rng()-.5)*24);
+    const path=new Path2D();
+    path.roundRect(-98,-39,196,78,[10,10,20,20]);
+    return {word,x,y,path,colors:colors[i],size:sizes[i],face:fonts[i]};
+  });
+  held=pressed=chosen=null;done=false;
+  put('goal',goal);put('round',stage);put('score',score);put('status','ready');put('method','');
+  paint();
+}
+function text(str,x,y,size,color,align='center',face=faces[0]){
+  c.font=size+'px "'+face+'","'+(face===faces[0]?faces[1]:faces[0])+'"';
+  c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function box(x,y,a,b,r,color){
+  c.fillStyle=color;c.beginPath();c.roundRect(x,y,a,b,r);c.fill();
+}
+function dot(x,y,r,color){
+  c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+}
+function line(x,y,u,v,width,color){
+  c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+}
+function reel(x,y,turn){
+  c.save();c.translate(x,y);
+  dot(0,0,76,'#080b12');dot(0,0,71,'#a4a4b0');dot(0,0,68,'#454558');
+  dot(0,0,64,'#211d26');dot(0,0,59,'#11101b');dot(0,0,55,'#9494a7');
+  c.rotate(turn);
+  for(let j=0;j<6;j++){
+    c.rotate(TAU/6);dot(0,35,13,'#222232');dot(0,34,11,'#161521');
+    line(-5,52,5,52,1.3,'#c7c7da');
+  }
+  dot(0,0,19,'#262635');dot(0,0,13,'#ffe0ae');dot(0,0,7,'#242433');
+  box(-2,-7,4,14,1,'#686979');c.restore();
+}
+function rack(x,y,side,rng){
+  c.save();c.translate(x,y);
+  for(let j=-1;j<=1;j++){
+    const u=j*51,v=(rng()-.5)*92;
+    for(let i=-6;i<=6;i++){
+      const len=i%3?5:10;
+      line(u-21,i*10,u-21+len,i*10,1.3,'#81849a');
+    }
+    box(u-4,-67,8,134,4,'#0e111b');
+    box(u-1,v,2,61-v,1,side?'#9aeac7':'#deb4ff');
+    box(u-11,v-11,22,25,4,'#080a14');box(u-10,v-12,20,23,4,'#757688');
+    box(u-9,v-11,18,15,3,'#adafbd');line(u-10,v,u+10,v,3,'#202033');
+  }
+  c.restore();
+}
+function scope(rng){
+  const left=cx-171,top=cy-73;
+  box(left-5,top-5,352,156,15,'#505364');box(left,top,342,146,11,'#0a161c');
+  for(let i=0;i<15;i++)line(left+17+i*22,top+14,left+17+i*22,top+104,1,'#183136');
+  for(let i=0;i<5;i++)line(left+12,top+16+i*21,left+330,top+16+i*21,1,'#183136');
+  const phase=rng()*TAU;
+  for(let j=-37;j<=37;j++){
+    const energy=5+32*Math.pow(Math.sin(j*.13+phase),2)*(.4+rng()*.6);
+    const color=Math.abs(j)<2?'#fff5b0':'#6be3c6';
+    line(cx+j*4,cy-15-energy,cx+j*4,cy-15+energy,2.4,color);
+  }
+  for(let i=0;i<35;i++){
+    box(left+15+9*i,top+119,6,9,1,i<22?'#7ddebf':i<26?'#efaa78':'#313746');
+  }
+}
+function consoleArt(){
+  const rng=stream(salt^0xa16bb60f);
+  const background=c.createLinearGradient(0,0,w,h);
+  background.addColorStop(0,'#2b1d3d');background.addColorStop(.55,'#131420');
+  background.addColorStop(1,'#352438');c.fillStyle=background;c.fillRect(0,0,w,h);
+  for(let i=-14;i<=14;i++){
+    const bar=7+22*(.5+.5*Math.cos(i*.9))*rng();
+    box(cx+7*i-2,41-bar/2,4,bar,2,i>0?'#ab88ed':'#78e2c2');
+  }
+  text('回声工坊',cx-span/2,40,28,'#fff3d4','left',faces[1]);
+  text('双轨录音台',cx-span/2+137,42,16,'#bebdcf','left');
+  text('第 '+(stage+1)+' 轨     /     得分 '+score,cx+span/2,41,18,'#cfbee7','right');
+  const edge=Math.min(291,(h-142)/2),left=cx-span/2,top=cy-edge;
+  box(left-13,top-7,span+26,edge*2+21,28,'#0d0e17');
+  box(left-9,top-9,span+18,edge*2+18,25,'#776556');
+  const shell=c.createLinearGradient(0,top,0,top+2*edge);
+  shell.addColorStop(0,'#484757');shell.addColorStop(.35,'#272834');
+  shell.addColorStop(.65,'#242635');shell.addColorStop(1,'#373849');
+  box(left,top,span,2*edge,20,shell);
+  for(const x of [left+13,left+span-13])for(const y of [top+13,cy+edge-13]){
+    dot(x,y,5,'#121420');dot(x,y,3,'#9295a5');line(x-2,y+2,x+2,y-2,1.5,'#292936');
+  }
+  for(const sign of [-1,1]){
+    line(left+19,cy+sign*104,left+span-19,cy+sign*104,2,'#121421');
+    line(left+19,cy+sign*104+2,left+span-19,cy+sign*104+2,1,'#515060');
+  }
+  const tape=span*.275;
+  line(cx-tape,cy-71,cx+tape,cy-71,4,'#15141c');
+  line(cx-tape,cy+71,cx+tape,cy+71,4,'#15141c');
+  for(const sign of [-1,1]){
+    reel(cx+sign*tape,cy,rng()*TAU);
+    rack(cx+sign*span*.414,cy,sign>0,rng);
+  }
+  scope(rng);
+}
+function pad(t){
+  const [surface,ink,lamp]=t.colors;
+  c.save();c.translate(t.x,t.y);
+  box(-104,-45,208,96,17,'#12111c');
+  box(-98,-34,196,79,18,'#555569');
+  const down=(!done&&pressed===t)||chosen===t;
+  c.save();if(down)c.translate(0,3);
+  c.fillStyle=surface;c.fill(t.path);
+  c.strokeStyle=chosen===t?(el('status').textContent==='success'?'#65ffac':'#ff5164'):lamp;
+  c.lineWidth=down?5:2;c.stroke(t.path);
+  text(t.word,0,0,t.size,ink,'center',t.face);c.restore();
+  c.shadowBlur=6;c.shadowColor=lamp;box(-21,45,42,3,1.5,lamp);c.restore();
+}
+function paint(){
+  c.setTransform(k,0,0,k,0,0);consoleArt();keys.forEach(pad);
+  const note={ready:'按下词名完全相同的音垫',selected:'已按下',success:'录入成功  +1',wrong:'词名不符',miss:'未命中'};
+  text(note[el('status').textContent],cx,h-24,16,'#e1dded');
+  text('N  下一轨',cx+span/2,h-24,15,'#bfbbd9','right');
+}
+function hit(event){
+  const x=event.clientX/k,y=event.clientY/k;
+  c.save();c.resetTransform();
+  const target=keys.find(t=>c.isPointInPath(t.path,x-t.x,y-t.y));
+  c.restore();return target;
+}
+function finish(key){
+  chosen=key;held=null;done=true;
+  const ok=key&&key.word===goal;
+  if(ok)put('score',++score);
+  put('method','click');put('status',ok?'success':key?'wrong':'miss');paint();
+}
+board.addEventListener('pointerdown',e=>{
+  if(done||held!==null||e.button!==0||!e.isTrusted)return;
+  held=e.pointerId;board.setPointerCapture(held);pressed=hit(e);
+  put('status','selected');paint();
+});
+board.addEventListener('pointerup',e=>{
+  if(done||held!==e.pointerId||!e.isTrusted)return;
+  const key=hit(e);finish(key===pressed?key:null);
+});
+board.addEventListener('pointercancel',e=>{if(held===e.pointerId)finish(null)});
+addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='n'){stage++;build()}});
+addEventListener('resize',build);
+build();
+})();
+</script>
+</html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霜环观测站 · 巡天图</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#070e20}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;cursor:pointer}
+</style>
+<canvas id="board" aria-label="霜环观测站巡天星图"></canvas>
+<div hidden>
+  <span id="round"></span><span id="score"></span><span id="goal"></span>
+  <span id="status"></span><span id="method"></span>
+</div>
+<script>
+'use strict';
+(()=>{
+const el=id=>document.getElementById(id);
+const put=(key,value)=>{el(key).textContent=String(value)};
+const board=el('board'),c=board.getContext('2d',{alpha:false});
+const params=new URLSearchParams(location.search),seed=Number(params.get('seed'))>>>0;
+let stage=Math.max(0,Number(params.get('i'))|0),score=0;
+const TAU=Math.PI*2;
+const fonts=['Lantinghei SC','Baoli SC'];
+const phrases={
+  '确定':['测定','确立','未确定','确定星位'],
+  '确认':['认星','确证','再确认','确认轨道'],
+  '取消':['取景','消光','未取消','取消追踪'],
+  '继续':['接续','继任','继续看','继续观测'],
+  '开始':['开镜','起始','将开始','开始测光'],
+  '返回':['返照','回归','返回舱','返回地球'],
+  '重试':['测试','重识','重试后','重试校准'],
+  '重连':['重选','连星','重连后','重连天线'],
+  '连接':['联接','相连','连接器','连接探针'],
+  '关闭':['关阀','闭合','关闭前','关闭穹顶'],
+  '退出':['退场','移出','退出键','退出星图'],
+  '暂停':['暂时','停机','暂停时','暂停扫描'],
+  '恢复':['复位','修复','已恢复','恢复信号'],
+  '进入':['进站','切入','可进入','进入暗区'],
+  '加入':['加号','调入','新加入','加入星表'],
+  '准备':['准星','备份','准备室','准备变轨'],
+  '保存':['保全','存档','未保存','保存图像'],
+  '设置':['设立','放置','设置项','光圈设置']
+};
+const words=Object.keys(phrases);
+const palette=[
+  ['#e7fffb','#082735','#72ebda'],['#fff2c6','#351f2b','#fec864'],
+  ['#e7dcff','#261442','#c1a8ff'],['#ffe1e7','#351732','#ff92b7'],
+  ['#102841','#effcff','#79cfeb'],['#302553','#fff5dc','#ba9df9'],
+  ['#0b383e','#edffea','#92eec7'],['#492438','#fff7ef','#ffa18d']
+];
+function stream(state){
+  return ()=>{
+    state=(state+0x9e3779b9)|0;
+    let n=Math.imul(state^(state>>>16),0x7feb352d);
+    n=Math.imul(n^(n>>>15),0x846ca68b);
+    return ((n^(n>>>16))>>>0)/4294967296;
+  };
+}
+function mix(array,rng){
+  const copy=array.slice();
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(rng()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+function target(){
+  const cycle=Math.floor(stage/22),slot=stage%22;
+  if(slot<18)return mix(words,stream(seed^0xc342918b^Math.imul(cycle+1,0x546a91cb)))[slot];
+  const n=cycle*4+slot-18;
+  return mix(words,stream(seed^0x72a1861f^Math.imul(1+Math.floor(n/18),0x91cfe01f)))[n%18];
+}
+function labels(rng){
+  const near=phrases[goal].filter(s=>s!==goal);
+  const others=mix(words.filter(s=>s!==goal&&!near.includes(s)),rng);
+  const distractors=[...near,others[0],others[1],phrases[others[0]][rng()<.5?2:3]];
+  return mix([...distractors,stage%22<18?goal:others[2]],rng);
+}
+let w,h,k,cx,cy,salt,goal,nodes,pressed,held,chosen,done;
+// The star positions do not depend on the target, its presence or word length.
+function constellation(rng){
+  const points=[];
+  for(let attempt=0;attempt<24;attempt++){
+    points.length=0;
+    for(let i=0;i<180&&points.length<8;i++){
+      const x=Math.round(130+rng()*(w-260)),y=Math.round(132+rng()*(h-235));
+      if(Math.abs(x-cx)<267&&Math.abs(y-cy)<159)continue;
+      if(points.some(p=>Math.abs(p.x-x)<232&&Math.abs(p.y-y)<111))continue;
+      points.push({x,y});
+    }
+    if(points.length===8)return points;
+  }
+  // Deterministic disjoint sectors if the scatter search runs out of space.
+  return [0,1,2,3,5,6,7,8].map(i=>({
+    x:Math.round(w*((i%3+.5)/3+(rng()-.5)*.064)),
+    y:Math.round(h*(.244+Math.floor(i/3)*.28+(rng()-.5)*.064))
+  }));
+}
+function beacon(){
+  const p=new Path2D();
+  p.moveTo(-102,-19);p.lineTo(-85,-36);p.lineTo(91,-36);
+  p.lineTo(102,-25);p.lineTo(102,19);p.lineTo(85,36);
+  p.lineTo(-91,36);p.lineTo(-102,25);p.closePath();
+  return p;
+}
+function build(){
+  board.width=innerWidth;board.height=innerHeight;
+  k=Math.min(1,board.width/1080,board.height/720);
+  w=board.width/k;h=board.height/k;cx=w/2;cy=h/2+14;
+  salt=seed^Math.imul(stage+1,0x66552abb);goal=target();
+  const deck=labels(stream(salt^0xb8c3c4ad));
+  const points=constellation(stream(salt^0x73c1af49));
+  const rng=stream(salt^0xb4e910d3),colors=mix(palette,rng);
+  const faces=mix([...fonts,...fonts,...fonts,...fonts],rng);
+  const sizes=mix(Array.from({length:17},(_,i)=>14+i),rng);
+  nodes=points.map(({x,y},i)=>({
+    x,y,word:deck[i],face:faces[i],size:sizes[i],colors:colors[i],path:beacon()
+  }));
+  held=pressed=chosen=null;done=false;
+  put('goal',goal);put('round',stage);put('score',score);put('status','ready');put('method','');
+  paint();
+}
+function text(str,x,y,size,color,align='center',face=fonts[0]){
+  c.font=size+'px "'+face+'","'+(face===fonts[0]?fonts[1]:fonts[0])+'"';
+  c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function dot(x,y,r,color){
+  c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+}
+function line(x,y,u,v,width,color){
+  c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+}
+function ellipse(x,y,a,b,angle,width,color,lo=0,hi=TAU){
+  c.beginPath();c.ellipse(x,y,a,b,angle,lo,hi);
+  c.lineWidth=width;c.strokeStyle=color;c.stroke();
+}
+function star(x,y,r,color){
+  c.beginPath();
+  for(let i=0;i<8;i++){
+    const a=TAU*i/8,d=i%2?r*.24:r;
+    c.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d);
+  }
+  c.closePath();c.fillStyle=color;c.fill();
+}
+function planet(){
+  c.save();c.translate(cx,cy);c.rotate(-.29);
+  const haze=c.createRadialGradient(0,0,48,0,0,157);
+  haze.addColorStop(0,'#52d3ff61');haze.addColorStop(1,'#52d3ff00');dot(0,0,157,haze);
+  ellipse(0,0,134,30,0,15,'#af9dd1',Math.PI,TAU);
+  ellipse(0,0,147,35,0,2,'#d7e8ff',Math.PI,TAU);
+  const globe=c.createRadialGradient(-40,-53,7,-24,-34,113);
+  globe.addColorStop(0,'#f2fae6');globe.addColorStop(.31,'#70c8d1');
+  globe.addColorStop(.74,'#325c9d');globe.addColorStop(1,'#142146');
+  dot(0,0,83,globe);
+  c.save();c.beginPath();c.arc(0,0,83,0,TAU);c.clip();
+  for(let j=0;j<12;j++){
+    const y=-86+j*13;
+    ellipse(0,y,93,13,0,[4,1,9][j%3],j%2?'#24377354':'#f9ffff45',0,Math.PI);
+  }
+  c.restore();
+  ellipse(0,0,134,30,0,15,'#dac0ed',0,Math.PI);
+  ellipse(0,0,129,28,0,3,'#8165a7',0,Math.PI);
+  ellipse(0,0,147,35,0,2,'#d7e8ff',0,Math.PI);
+  dot(103,-51,9,'#ffecb6');dot(106,-49,7,'#cf986d');c.restore();
+}
+function sky(){
+  const rng=stream(salt^0x87ed215f);
+  const bg=c.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#07152b');bg.addColorStop(.48,'#232345');bg.addColorStop(1,'#0b1c34');
+  c.fillStyle=bg;c.fillRect(0,0,w,h);
+  for(let j=0;j<7;j++){
+    const x=rng()*w,y=rng()*h,r=120+rng()*255;
+    const glow=c.createRadialGradient(x,y,0,x,y,r);
+    glow.addColorStop(0,j%2?'#29688659':'#a45b9445');glow.addColorStop(1,'#30467400');
+    dot(x,y,r,glow);
+  }
+  for(let i=0;i<680;i++){
+    const x=rng()*w,y=rng()*h;
+    if(i%37)dot(x,y,.25+rng()*1.1,'#d6ecff98');
+    else star(x,y,3+rng()*5,'#fff1c8');
+  }
+  for(let i=1;i<8;i++)ellipse(cx,cy,i*120,i*68,-.31,1,'#83bedc29');
+  for(let j=0;j<10;j++){
+    const a=j*TAU/10;
+    line(cx,cy,cx+w*Math.cos(a),cy+w*Math.sin(a),1,'#ace4ee19');
+  }
+  // Join each plotted system to its nearest predecessor.
+  const visited=[{x:cx,y:cy}];
+  for(const node of nodes){
+    const dist=p=>Math.hypot(p.x-node.x,p.y-node.y);
+    const prev=visited.reduce((a,b)=>dist(a)<dist(b)?a:b);
+    line(prev.x,prev.y,node.x,node.y,1.3,'#a8def396');
+    star((prev.x+node.x)/2,(prev.y+node.y)/2,6,'#a5eafe');
+    visited.push(node);
+  }
+  planet();
+}
+function drawNode(t){
+  const [fill,ink,accent]=t.colors;
+  c.save();c.translate(t.x,t.y);
+  c.save();c.shadowColor=accent+'75';c.shadowBlur=15;
+  c.fillStyle=fill;c.fill(t.path);c.restore();
+  c.strokeStyle=t===chosen?(el('status').textContent==='success'?'#53ffab':'#ff716c'):accent;
+  c.lineWidth=t===chosen||(!done&&pressed===t)?6:2;c.stroke(t.path);
+  dot(-91,0,3,accent);dot(91,0,3,accent);
+  text(t.word,0,0,t.size,ink,'center',t.face);c.restore();
+}
+function paint(){
+  c.setTransform(k,0,0,k,0,0);sky();nodes.forEach(drawNode);
+  c.fillStyle='#06132ae6';c.fillRect(0,0,w,71);c.fillRect(0,h-46,w,46);
+  line(0,70,w,70,1,'#648ab6');line(0,h-46,w,h-46,1,'#648ab6');
+  ellipse(47,36,22,10,-.62,2,'#adceff');dot(47,36,10,'#8de6da');star(62,23,5,'#fff2bc');
+  text('霜环观测站',83,35,30,'#f7edce','left',fonts[1]);
+  text('巡天图   /   第 '+(stage+1)+' 夜',cx,36,18,'#b3d9fc');
+  text('记录星体   '+score,w-35,36,19,'#ffdfaa','right');
+  const msg={ready:'按完整名称选择星标',selected:'已选中',success:'观测成功  +1',wrong:'星标不符',miss:'未命中'};
+  text(msg[el('status').textContent],cx,h-23,16,'#d1e4ff');
+  text('N  下一夜',w-34,h-23,15,'#b7d9ec','right');
+}
+function hit(event){
+  const x=event.clientX/k,y=event.clientY/k;
+  c.save();c.resetTransform();
+  const node=nodes.find(t=>c.isPointInPath(t.path,x-t.x,y-t.y));
+  c.restore();return node;
+}
+function finish(node){
+  chosen=node;held=null;done=true;
+  const ok=node&&node.word===goal;
+  if(ok)put('score',++score);
+  put('method','click');put('status',ok?'success':node?'wrong':'miss');paint();
+}
+board.addEventListener('pointerdown',e=>{
+  if(done||held!==null||e.button!==0||!e.isTrusted)return;
+  held=e.pointerId;board.setPointerCapture(held);pressed=hit(e);
+  put('status','selected');paint();
+});
+board.addEventListener('pointerup',e=>{
+  if(done||held!==e.pointerId||!e.isTrusted)return;
+  const node=hit(e);finish(node===pressed?node:null);
+});
+board.addEventListener('pointercancel',e=>{if(held===e.pointerId)finish(null)});
+addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='n'){stage++;build()}});
+addEventListener('resize',build);
+build();
+})();
+</script>
+</html>

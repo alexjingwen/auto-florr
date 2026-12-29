@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>青鸟邮局 · 分拣柜</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#164a49}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;cursor:pointer}
+</style>
+<canvas id="board" aria-label="邮局分拣柜"></canvas>
+<div hidden>
+<span id="goal"></span><span id="round"></span><span id="status"></span>
+<span id="method"></span><span id="score"></span>
+</div>
+<script>
+'use strict';
+(()=>{
+const el=id=>document.getElementById(id);
+const put=(key,value)=>{el(key).textContent=String(value)};
+const board=el('board'),c=board.getContext('2d',{alpha:false});
+const params=new URLSearchParams(location.search),seed=Number(params.get('seed'))>>>0;
+let stage=Math.max(0,Number(params.get('i'))|0),score=0;
+const fonts=['Baoli SC','Lantinghei SC'];
+const phrases={
+  '确定':['设定','确切','待确定','确定地址'],
+  '确认':['认定','认证','未确认','确认寄件'],
+  '取消':['取件','消除','取消后','取消派送'],
+  '继续':['连续','续寄','继续中','继续分拣'],
+  '开始':['开箱','起始','未开始','开始寄送'],
+  '返回':['返还','回执','已返回','返回柜台'],
+  '重试':['重订','调试','待重试','重试打印'],
+  '重连':['重选','连线','重连中','重连站点'],
+  '连接':['联接','接收','连接中','连接终端'],
+  '关闭':['关门','封闭','已关闭','关闭柜门'],
+  '退出':['退件','寄出','退出前','退出队列'],
+  '暂停':['暂存','停运','暂停中','暂停投递'],
+  '恢复':['回复','修复','恢复后','恢复营业'],
+  '进入':['进站','录入','进入后','进入仓库'],
+  '加入':['加印','放入','已加入','加入清单'],
+  '准备':['准许','备货','准备中','准备发车'],
+  '保存':['保留','存放','已保存','保存单号'],
+  '设置':['设立','重置','设置项','邮费设置']
+};
+const words=Object.keys(phrases);
+const colors=[
+  ['#fff8df','#281e15'],['#183a40','#fff3c9'],['#ffe2ca','#41261f'],['#452d30','#fff5df'],
+  ['#def6f0','#0f2d37'],['#213858','#e8fafa'],['#ffefac','#34232c'],['#235044','#fffbe1']
+];
+function stream(state){
+  return ()=>{
+    state=(state+0x9e3779b9)|0;
+    let n=Math.imul(state^(state>>>16),0x7feb352d);
+    n=Math.imul(n^(n>>>15),0x846ca68b);
+    return ((n^(n>>>16))>>>0)/4294967296;
+  };
+}
+function mix(array,rng){
+  const copy=array.slice();
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(rng()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+let w,h,k,goal,boxes,pressed,held,chosen,done;
+function build(){
+  board.width=innerWidth;board.height=innerHeight;
+  k=Math.min(1,board.width/1080,board.height/710);
+  w=board.width/k;h=board.height/k;
+  const cycle=Math.floor(stage/22),slot=stage%22,pair=Math.floor(cycle/2);
+  const salt=seed^Math.imul(stage+1,0x52dce729),rng=stream(salt);
+  const order=mix(words,stream(seed^Math.imul(cycle+1,0x7d12bc43)));
+  const missing=mix(words,stream(seed^Math.imul(pair+1,0x365aed23)));
+  goal=slot<18?order[slot]:missing[slot-18];
+  const rest=mix(words.filter(s=>s!==goal&&!phrases[goal].includes(s)),rng);
+  const labels=[...phrases[goal],rest[0],rest[1],phrases[rest[1]][rng()<.5?2:3]];
+  // A complementary assignment covers each positive word in both fonts per pair.
+  const fontOrder=mix(words,stream(seed^Math.imul(pair+1,0x133b93f5)));
+  const face=Number(fontOrder.indexOf(goal)<9)^(cycle%2);
+  const others=mix([face,face,face,1-face,1-face,1-face,1-face],rng);
+  const deck=labels.map((word,i)=>({word,font:fonts[others[i]]}));
+  deck.push({word:slot<18?goal:rest[2],font:fonts[face]});
+  const shuffled=mix(deck,rng),palette=mix(colors,rng);
+  const rows=mix([3,3,2],rng);
+  const levels=(h-142)/3;
+  boxes=[];
+  rows.forEach((count,row)=>{
+    const step=Math.min((w-100)/count,430),drift=(rng()-.5)*(step-282);
+    for(let i=0;i<count;i++){
+      const n=boxes.length;
+      const x=Math.round(w/2+(i-(count-1)/2)*step+drift+(rng()-.5)*24);
+      const y=Math.round(84+(row+.5)*levels+(rng()-.5)*26);
+      const path=new Path2D();path.roundRect(-103,-36,206,72,8);
+      boxes.push({...shuffled[n],x,y,path,colors:palette[n],size:14+Math.floor(rng()*17),stretch:.9+.2*rng()});
+    }
+  });
+  held=pressed=chosen=null;done=false;
+  put('goal',goal);put('round',stage);put('score',score);put('status','ready');put('method','');
+  paint();
+}
+function text(str,x,y,size,color,align='center',face=fonts[0]){
+  c.font=size+'px "'+face+'","'+(face===fonts[0]?fonts[1]:fonts[0])+'"';
+  c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function box(x,y,a,b,r,color){
+  c.fillStyle=color;c.beginPath();c.roundRect(x,y,a,b,r);c.fill();
+}
+function line(x,y,u,v,width,color){
+  c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+}
+function drawer(t){
+  c.save();c.translate(t.x,t.y);
+  box(-128,-73,256,150,12,'#082b30');box(-125,-71,250,143,10,'#b17f4b');
+  box(-121,-67,242,134,8,'#deae73');box(-116,-62,232,125,6,'#a56543');
+  box(-111,-59,222,115,5,'#be8151');
+  box(-56,-52,112,12,6,'#492d27');box(-40,44,80,10,5,'#664133');
+  box(-38,42,76,8,4,'#f3c585');
+  c.fillStyle=t.colors[0];c.fill(t.path);
+  c.strokeStyle=t===chosen?(el('status').textContent==='success'?'#6cffa2':'#ff6251'):'#f5d69f';
+  c.lineWidth=t===chosen||(!done&&pressed===t)?6:2;c.stroke(t.path);
+  c.scale(t.stretch,1);text(t.word,0,0,t.size,t.colors[1],'center',t.font);
+  c.restore();
+}
+function paint(){
+  c.setTransform(k,0,0,k,0,0);
+  box(0,0,w,h,0,'#1b5853');
+  for(let x=14;x<w;x+=27)line(x,0,x,h,2,'#174e4b');
+  for(let i=0;i<4;i++){
+    const y=84+i*(h-142)/3;
+    box(28,y-5,w-56,11,4,'#123b3c');box(28,y-5,w-56,4,2,'#579081');
+  }
+  boxes.forEach(drawer);
+  box(0,0,w,71,0,'#f6dfb1');box(0,h-46,w,46,0,'#102e33');
+  for(let x=0;x<w+20;x+=26)line(x,0,x-8,8,7,x%52?'#bb5242':'#335e75');
+  box(34,24,44,29,3,'#c45b42');
+  line(35,25,56,41,2,'#fff2c6');line(56,41,77,25,2,'#fff2c6');
+  text('青鸟邮局',91,39,30,'#203c40','left');
+  text('分拣柜   /   第 '+(stage+1)+' 封',w/2,39,19,'#305450','center',fonts[1]);
+  text('已投递   '+score,w-36,39,20,'#7f372e','right');
+  const msg={ready:'按完整词名选择柜门标签',selected:'已选中',success:'投递成功  +1',wrong:'标签不符',miss:'未命中'};
+  text(msg[el('status').textContent],w/2,h-23,17,'#fff2ce','center',fonts[1]);
+  text('N  下一封',w-34,h-23,16,'#e5e9d9','right');
+}
+function hit(event){
+  const x=event.clientX/k,y=event.clientY/k;
+  c.save();c.resetTransform();
+  const t=boxes.find(b=>c.isPointInPath(b.path,x-b.x,y-b.y));
+  c.restore();return t;
+}
+function finish(t){
+  chosen=t;held=null;done=true;
+  const ok=t&&t.word===goal;
+  if(ok)put('score',++score);
+  put('method','click');put('status',ok?'success':t?'wrong':'miss');paint();
+}
+board.addEventListener('pointerdown',e=>{
+  if(done||held!==null||e.button!==0||!e.isTrusted)return;
+  held=e.pointerId;board.setPointerCapture(held);pressed=hit(e);
+  put('status','selected');paint();
+});
+board.addEventListener('pointerup',e=>{
+  if(done||held!==e.pointerId||!e.isTrusted)return;
+  const t=hit(e);finish(t===pressed?t:null);
+});
+board.addEventListener('pointercancel',e=>{if(held===e.pointerId)finish(null)});
+addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='n'){stage++;build()}});
+addEventListener('resize',build);
+build();
+})();
+</script>
+</html>

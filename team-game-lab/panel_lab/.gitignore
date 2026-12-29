@@ -1,0 +1,11 @@
+# Keep recordings, local calibration and trained weights off the remote.
+*/
+*.png
+*.npz
+*.safetensors
+*.sha256
+*.log
+*.json
+*.jsonl
+*.csv
+STOP

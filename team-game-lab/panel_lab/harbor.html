@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮港邮航 · 海岛货运牌</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#112940}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;cursor:pointer}
+</style>
+<canvas id="board" aria-label="潮港邮航货运牌桌"></canvas>
+<div hidden>
+  <span id="round"></span><span id="goal"></span><span id="status"></span>
+  <span id="score"></span><span id="method"></span>
+</div>
+<script>
+'use strict';
+(()=>{
+const el=id=>document.getElementById(id);
+const put=(key,value)=>{el(key).textContent=String(value)};
+const board=el('board'), c=board.getContext('2d',{alpha:false});
+const params=new URLSearchParams(location.search);
+const seed=Number(params.get('seed'))>>>0;
+let stage=Math.max(0,Number(params.get('i'))|0), score=0;
+const TAU=Math.PI*2;
+const fonts=['Hiragino Sans GB','STFangsong'];
+// Each row holds short confusables, then a three- and a four-character phrase.
+const families={
+  '确定':['确认','设定','确实','已确定','确定航线'],
+  '确认':['确定','辨认','确实','已确认','确认收货'],
+  '取消':['取回','消除','取货','已取消','取消订单'],
+  '继续':['连续','继承','续期','继续中','继续航行'],
+  '开始':['开启','开航','初始','已开始','开始装船'],
+  '返回':['返航','回返','退回','已返回','返回港口'],
+  '重试':['重订','尝试','重启','重试中','再次重试'],
+  '重连':['连接','重选','连线','重连中','自动重连'],
+  '连接':['连续','接连','连结','连接中','连接码头'],
+  '关闭':['关门','开闭','封闭','已关闭','关闭船舱'],
+  '退出':['退回','进出','驶出','已退出','退出船队'],
+  '暂停':['暂存','停泊','暂留','已暂停','暂停作业'],
+  '恢复':['回复','修复','复原','恢复中','恢复通航'],
+  '进入':['进出','驶入','进港','已进入','进入船舱'],
+  '加入':['加人','载入','加速','已加入','加入船队'],
+  '准备':['装备','准许','预备','准备中','准备启航'],
+  '保存':['保留','暂存','保管','已保存','保存进度'],
+  '设置':['设定','安置','布置','设置中','航线设置']
+};
+const words=Object.keys(families);
+const colors=[
+  ['#fff8df','#172d47','#ee855b'],['#cdf5ea','#093545','#37be9a'],
+  ['#172f4a','#fff6cf','#62d5d5'],['#fbe4cb','#4b1f26','#e36a4e'],
+  ['#15424b','#fff7dd','#83c9a1'],['#ffefad','#292c49','#f8b347'],
+  ['#e1efff','#122c4b','#69b5e8'],['#522f4b','#fff8dc','#f69f86'],
+  ['#20395e','#f5faff','#7ebbea']
+];
+function stream(state){
+  return ()=>{
+    state=(state+0x9e3779b9)|0;
+    let x=Math.imul(state^(state>>>16),0x21f0aaad);
+    x=Math.imul(x^(x>>>15),0x735a2d97);
+    return ((x^(x>>>15))>>>0)/4294967296;
+  };
+}
+function shuffle(values,rng){
+  const copy=values.slice();
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(rng()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+function target(){
+  const cycle=Math.floor(stage/22), index=stage%22;
+  if(index<18)return shuffle(words,stream(seed^Math.imul(cycle+1,0x4599e0db)))[index];
+  // Every 18 absent trials also cover the vocabulary once.
+  const n=cycle*4+index-18;
+  return shuffle(words,stream(seed^0x3eace49d^Math.imul(1+Math.floor(n/18),0x83157db9)))[n%18];
+}
+function deck(rng){
+  const near=shuffle(families[goal].slice(0,3),rng);
+  const candidates=shuffle(words.filter(s=>s!==goal&&!near.includes(s)),rng);
+  const labels=[near[0],near[1],...families[goal].slice(3),...candidates.slice(0,3),
+                families[candidates[0]][3+Math.floor(rng()*2)],
+                stage%22<18?goal:candidates[3]];
+  return shuffle(labels,rng);
+}
+let w,h,k,salt,cards,goal,held,pressed,chosen,done;
+function build(){
+  board.width=innerWidth;board.height=innerHeight;
+  k=Math.min(1,board.width/1060,board.height/730);
+  w=board.width/k;h=board.height/k;
+  salt=seed^Math.imul(stage+1,0x5e9314ad);
+  goal=target();
+  const labels=deck(stream(salt^0x6acd2287));
+  // Arrange all nine cargo cards independently of their contents.
+  const rng=stream(salt^0x79d423f1);
+  const sizes=shuffle([14,16,18,20,22,24,26,28,30],rng);
+  const faces=shuffle([...fonts,...fonts,...fonts,...fonts,fonts[+(rng()<.5)]],rng);
+  const palette=shuffle(colors,rng), motifs=shuffle([0,1,2,3,4,5,6,7,8],rng);
+  const gap=Math.min(w*.287,394),dy=(h-122)/3;
+  const drift=[0,1,2].map(()=>gap*(rng()-.5)*.24);
+  cards=labels.map((word,i)=>{
+    const row=Math.floor(i/3),col=i%3;
+    const x=Math.round(w*.5+(col-1)*gap+drift[row]+(rng()-.5)*34);
+    const y=Math.round(74+(row+.5)*dy+(rng()-.5)*32);
+    const path=new Path2D();
+    path.roundRect(-107,-73,214,146,[20,20,12,12]);
+    return {word,x,y,path,face:faces[i],size:sizes[i],palette:palette[i],
+            motif:motifs[i],scale:[.96,1,1.04][Math.floor(rng()*3)]};
+  });
+  held=pressed=chosen=null;done=false;
+  put('goal',goal);put('round',stage);put('score',score);put('status','ready');put('method','');
+  paint();
+}
+function text(str,x,y,size,color,align='center',face=fonts[0]){
+  c.font=size+'px "'+face+'","'+(face===fonts[0]?fonts[1]:fonts[0])+'"';
+  c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function box(x,y,a,b,color,r=0){
+  c.fillStyle=color;c.beginPath();c.roundRect(x,y,a,b,r);c.fill();
+}
+function dot(x,y,r,color){
+  c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+}
+function poly(points,color){
+  c.fillStyle=color;c.beginPath();
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  c.closePath();c.fill();
+}
+function line(x,y,u,v,color,width=1){
+  c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+}
+function lighthouse(){
+  c.save();c.translate(55,h*.53);
+  poly([[-70,10],[-18,-20],[23,-16],[65,11]],'#1b4556');
+  poly([[-19,-11],[-10,-115],[10,-115],[19,-11]],'#fff4dc');
+  for(let j=0;j<3;j++){
+    const y=-32-j*29,b=17-j*2.5;
+    poly([[-b,y],[b,y],[b-1.6,y-16],[-b+1.6,y-16]],'#dd644b');
+  }
+  box(-17,-121,34,8,'#173548');box(-12,-141,24,21,'#173548');
+  box(-8,-137,16,13,'#ffe690');poly([[-17,-141],[0,-155],[17,-141]],'#be4f3e');
+  poly([[7,-136],[w*.32,-165],[w*.32,-78],[7,-126]],'#ffefb038');
+  c.restore();
+}
+function harbor(){
+  const noise=stream(salt^0x47e1649d);
+  const sky=c.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,'#89d2df');sky.addColorStop(.4,'#ffd9a8');
+  sky.addColorStop(.48,'#ffb38b');sky.addColorStop(.481,'#41989d');
+  sky.addColorStop(1,'#0d3853');c.fillStyle=sky;c.fillRect(0,0,w,h);
+  dot(w*.88,h*.32,73,'#fff2be');
+  for(let i=0;i<15;i++){
+    const x=noise()*w,y=80+noise()*h*.28;
+    box(x,y,30+noise()*93,noise()*5+2,'#fffae980',4);
+  }
+  for(let i=0;i<2;i++){
+    const y=h*(.455+i*.025);
+    for(let x=-100;x<w;x+=105){
+      poly([[x,y],[x+42,y-20-noise()*55],[x+134,y]],i?'#48828a':'#809995');
+    }
+    box(0,y-1,w,11,'#48828a');
+  }
+  for(let i=0;i<300;i++){
+    const x=noise()*w,y=h*(.49+noise()*.51);
+    box(x,y,noise()*55+8,noise()*2+1,Math.abs(x-w*.88)<65?'#ffe9a37a':'#ade6dc45',2);
+  }
+  lighthouse();
+  c.save();c.translate(w-50,h*.54);
+  const steel='#1f4355';
+  line(0,0,0,-184,steel,9);line(-85,-124,38,-124,steel,7);
+  line(-85,-124,0,-184,steel,3);line(0,-184,39,-124,steel,3);
+  line(-72,-124,-72,-66,steel,2);box(-96,-66,48,29,'#c86540',3);
+  for(let i=0;i<5;i++)box(-91+8*i,-62,3,20,'#9b4936');
+  box(-31,-126,30,31,steel,3);box(-27,-119,18,10,'#b3d6c6');
+  box(-64,-14,135,21,steel);c.restore();
+  c.save();c.setLineDash([6,10]);c.lineWidth=2;c.strokeStyle='#fffae1a8';
+  c.beginPath();[0,1,2,5,4,3,6,7,8].forEach((i,j)=>{
+    const {x,y}=cards[i];if(j)c.lineTo(x,y);else c.moveTo(x,y);
+  });c.stroke();c.restore();
+  box(0,0,w,65,'#102e44');box(0,65,w,3,'#ecb264');
+  dot(42,33,20,'#ffd382');dot(42,33,16,'#174958');
+  poly([[29,36],[55,36],[50,42],[34,42]],'#fff4da');
+  poly([[40,20],[40,33],[31,33]],'#f38c67');poly([[43,19],[53,33],[43,33]],'#fff4da');
+  text('潮港邮航',75,33,27,'#fff5dc','left',fonts[1]);
+  text('海岛货运牌   /   第 '+(stage+1)+' 航次',w/2,33,18,'#bfe4df');
+  text('已装船   '+score,w-36,33,19,'#ffdc97','right');
+}
+function illustration(id,tint){
+  const navy='#14374d',ivory='#fff4d8';
+  // A separate illustration strip keeps the lettering clear of decorative strokes.
+  box(-107,-73,214,68,tint);
+  dot(id%2?70:-70,-50,13,'#fff5cfad');
+  for(let i=0;i<3;i++)box(-85+i*63,-24+i%2*4,43,2,'#ffffed80',1);
+  c.save();c.translate(0,-36);
+  switch(id%3){
+    case 0:
+      line(0,-30,0,8,navy,3);
+      poly([[-4,-27],[-4,3],[-30,3]],ivory);
+      poly([[4,-21],[27,3],[4,3]],navy);
+      poly([[2,-31],[19,-26],[2,-22]],'#c74633');break;
+    case 1:
+      box(-30,-15,18,21,ivory,2);box(-25,-22,5,8,navy);
+      box(-25,-10,8,4,navy);
+      for(let j=0;j<2;j++)box(-9+20*j,-8,18,14,j?navy:'#be4935',1);
+      box(-5,-21,18,12,ivory,1);break;
+    case 2:
+      line(-10,6,-10,-22,navy,3);line(-10,-22,24,-14,navy,3);
+      line(23,-14,23,2,navy,1.5);dot(23,2,3,ivory);
+      box(-30,-9,30,15,ivory,3);box(-27,-6,9,6,navy);
+  }
+  poly([[-41,6],[41,6],[30,18],[-28,18]],navy);
+  for(let j=0;j<1+Math.floor(id/3);j++)dot(22-j*9,11,2,ivory);
+  box(-37,19,76,2,ivory,1);c.restore();
+}
+function paintCard(card){
+  const [fill,ink,tint]=card.palette;
+  c.save();c.translate(card.x,card.y);
+  c.save();c.shadowColor='#12283566';c.shadowBlur=10;c.shadowOffsetY=6;
+  c.fillStyle=fill;c.fill(card.path);c.restore();
+  c.save();c.clip(card.path);illustration(card.motif,tint);c.restore();
+  const selected=card===chosen;
+  c.strokeStyle=selected?(el('status').textContent==='success'?'#86ffac':'#ff6553'):'#fff5da';
+  c.lineWidth=selected||(!done&&pressed===card)?6:2;c.stroke(card.path);
+  c.translate(0,34);c.scale(card.scale,1);text(card.word,0,0,card.size,ink,'center',card.face);
+  c.restore();
+}
+function paint(){
+  c.setTransform(k,0,0,k,0,0);harbor();cards.forEach(paintCard);
+  box(0,h-46,w,46,'#102e44');text('港务局  /  航运调度',30,h-23,15,'#a8d7dc','left');
+  const msg={ready:'按完整词名选择货运牌',selected:'已选中',success:'装船成功  +1',wrong:'货运牌不符',miss:'未命中'};
+  text(msg[el('status').textContent],w/2,h-23,17,'#ffe6b4');
+  text('N  下一航次',w-30,h-23,15,'#bfe4df','right');
+}
+function hit(event){
+  const x=event.clientX/k,y=event.clientY/k;
+  c.save();c.resetTransform();
+  const card=cards.find(t=>c.isPointInPath(t.path,x-t.x,y-t.y));
+  c.restore();return card;
+}
+function finish(card){
+  chosen=card;held=null;done=true;
+  const ok=card&&card.word===goal;
+  if(ok)put('score',++score);
+  put('method','click');put('status',ok?'success':card?'wrong':'miss');paint();
+}
+board.addEventListener('pointerdown',e=>{
+  if(done||held!==null||e.button!==0||!e.isTrusted)return;
+  held=e.pointerId;board.setPointerCapture(held);pressed=hit(e);
+  put('status','selected');paint();
+});
+board.addEventListener('pointerup',e=>{
+  if(done||held!==e.pointerId||!e.isTrusted)return;
+  const card=hit(e);finish(card===pressed?card:null);
+});
+board.addEventListener('pointercancel',e=>{if(held===e.pointerId)finish(null)});
+addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='n'){stage++;build()}});
+addEventListener('resize',build);
+build();
+})();
+</script>
+</html>
