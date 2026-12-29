@@ -7,6 +7,7 @@
 """
 import json
 import os
+import re
 from pathlib import Path
 
 USER_GUIDES_DIR = Path.home() / ".dsh/team-game/app/guides"
@@ -144,8 +145,32 @@ TOPICS = {
 }
 
 
+# Text labels are evidence of an edition or release. A bare number can be a
+# duration, a coordinate or a publication date, and URL paths are not prose.
+_RELEASE = r'[0-9]{1,3}(?:\.[0-9]{1,3}){1,2}(?!\d|\.\d)'
+_VERSION_LABEL = re.compile(
+    r'(?:(?<![a-z])(?:minecraft|java(?:\s+edition|版)?|version|v|only (?:in|for)|added in)'
+    r'|我的世界|版本)\s*[:：]?\s*(' + _RELEASE + r')(?!\s*(?:秒|格|米|s(?:ec(?:ond)?s?)?\b))'
+    r'|(?<![\d.])(' + _RELEASE + r')(?=\s*版)', re.I)
+_OTHER_EDITION = re.compile(
+    r'\bbedrock\s+(?:edition|only|guide|version|\d+\.\d+)\b'
+    r'|\b(?:minecraft|for|on|in)\s+bedrock\b(?!\s+(?:layer|blocks?)\b)'
+    r'|\b(?:minecraft|java(?: edition)?|\d+\.\d+(?:\.\d+)?)\s+(?:snapshot|preview|beta)\b'
+    r'|\b(?:preview|snapshot|beta)\s+(?:build|version|\d+)\b'
+    r'|\b(?:pre[ -]?release|release candidate|(?:rc|pre)\s*\d+|\d{2}w\d{2}[a-z])\b'
+    r'|基岩版|快照版|预览版|预发布版|候选版', re.I)
+
+
+def _compatible_guide(text, version):
+    if not isinstance(text, str):
+        return False
+    prose = re.sub(r'https?://\S+', ' ', text, flags=re.I)
+    if _OTHER_EDITION.search(prose):
+        return False
+    return all((prefix or suffix) == version for prefix, suffix in _VERSION_LABEL.findall(prose))
+
+
 def relevant_hit(text, topic):
-    import re
     if not isinstance(text,str) or '<|' in text:
         return False
     low=text.lower()
@@ -166,13 +191,15 @@ def survival_guide(state, *, cache_dir=None):
     timber=any(o.get('kind')=='gather' and o.get('name','').endswith(('_log','_stem'))
                for o in state.get('options',[]))
     useful=sorted({o['name'] for o in state.get('options',[]) if o.get('uses')})
-    facts=dict(revision=4,station=state.get('workstation'),ingredients=useful,hasWood=bool(materials),treesNearby=bool(state.get('trees')) or timber,
+    facts=dict(revision=5,station=state.get('workstation'),ingredients=useful,hasWood=bool(materials),treesNearby=bool(state.get('trees')) or timber,
                mode=state.get('gameMode'),version=state.get('gameVersion'))
     fallback='tools' if facts['station'] else 'craft' if materials else 'wood' if facts['treesNearby'] else 'surface'
     path=(cache_dir or USER_GUIDES_DIR)/('survival-'+fallback+'.json')
     try:
         old=json.loads(path.read_text())
-        if old.get('facts')==facts and time.time()-old['time']<(1800 if old.get('hits') else 180):
+        if (old.get('facts')==facts and isinstance(old.get('hits'),list)
+                and time.time()-old['time']<(1800 if old['hits'] else 180)
+                and all(_compatible_guide(hit,facts['version']) for hit in old['hits'])):
             return old
     except (OSError,ValueError,KeyError,TypeError,AttributeError):
         pass
@@ -198,7 +225,8 @@ def survival_guide(state, *, cache_dir=None):
         '我的世界 生存 开局 原木 木板 工作台 合成 教程']))
     try:
         raw=qwen.search_many(queries)
-        hits=[hit[:360] for hit in raw if any(relevant_hit(hit,key) for key in {topic,fallback,'craft'})][:4]
+        hits=[hit[:360] for hit in raw if _compatible_guide(hit,facts['version'])
+              and any(relevant_hit(hit,key) for key in {topic,fallback,'craft'})][:4]
         outcome='matched' if hits else 'no_relevant_results'
     except (OSError,ValueError):
         hits=[]
@@ -225,8 +253,20 @@ def live_guide(state):
     else:
         url='https://www.digminecraft.com/basic_recipes/make_crafting_table.php'
     body=guide_lookup.fetch(url,timeout=5) or ''
-    lines=[' '.join(line.split())[:350] for line in body.splitlines()
-           if 'planks' in line.lower() and ('crafting' in line.lower() or 'pickaxe' in line.lower()) and '<|' not in line]
+    lines=[]
+    section_ok=True
+    for line in body.splitlines():
+        low=line.lower()
+        recipe='planks' in low and ('crafting' in low or 'pickaxe' in low)
+        if not _compatible_guide(line,state.get('gameVersion')):
+            # fetch() strips HTML. A separate edition heading can scope the recipe below.
+            if not recipe:
+                section_ok=False
+            continue
+        if re.search(r'\bjava(?:\b|版)',low):
+            section_ok=True
+        if section_ok and recipe and '<|' not in line:
+            lines.append(' '.join(line.split())[:350])
     if lines:
         return dict(guide,hits=[url+' '+max(lines,key=len)],outcome='direct_recipe')
     return guide
