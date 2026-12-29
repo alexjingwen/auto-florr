@@ -74,6 +74,7 @@ if ! curl -fsS --noproxy '*' "$URL" >/dev/null 2>&1; then
   # 清掉沙箱注入，避免子进程读文件/HTTP 失败（沿用历史修复）。
   unset PYTHONPATH PYTHONSTARTUP
   # 后台启动本地服务，日志落盘便于排障。
+  mkdir -p "$HOME/.dsh/team-game/app"
   "$PY" -S "$APPRES/webui_server.py" >"$HOME/.dsh/team-game/app/webui.log" 2>&1 &
   SRV=$!
   # 等服务就绪（最多 ~10s）。
@@ -147,7 +148,7 @@ sips -s format icns "$APP/Contents/Resources/AppIcon.png" --out "$APP/Contents/R
   || { echo "WARN: icns 生成失败，使用 PNG 作为图标"; cp "$APP/Contents/Resources/AppIcon.png" "$APP/Contents/Resources/AppIcon.icns"; }
 rm -f "$APP/Contents/Resources/AppIcon.png"
 
-if [ "${AUTOPLAY_INSTALL:-1}" = 0 ]; then
+if [ "${AUTOPLAY_INSTALL:-1}" = 0 ] || [ "${1:-}" = "--build-only" ]; then
   echo "BUILT: $APP"
   exit 0
 fi

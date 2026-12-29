@@ -103,7 +103,7 @@ python3 autoplay.py auto --adaptive --steps 3
 
 当前 Minecraft 版本由 Qwen 规划目标，Lumine2 决定每步操作，Mineflayer 转发输入。原来的自动采集辅助已在服务器版本中移除。Lumine2 默认启用 Qwen，会把游戏画面发给 `~/.dsh/profiles/desktop/cordis.patch.yml` 中的 describe-image 服务，并可能使用 Bing 检索攻略。设置 `AUTOPLAY_QWEN=0` 可关闭规划器。单窗口录制见 [VanillaCapture](vanilla-capture/README.md)。
 
-- 在 macOS 上用 `AUTOPLAY_INSTALL=0 bash build_app.sh` 从当前源码构建，输出到 `~/.dsh/team-game/app/AutoPlay.app`。省略该变量会同时安装到 /Applications。启动器默认从 PATH 查找 Python，可通过 `AUTOPLAY_PYTHON` 指定解释器。
+- 在 macOS 上用 `bash build_app.sh --build-only` 或 `AUTOPLAY_INSTALL=0 bash build_app.sh` 单独构建，输出到 `~/.dsh/team-game/app/AutoPlay.app`。直接运行 `bash build_app.sh` 会同时安装到 `/Applications`。启动器默认从 PATH 查找 Python，可通过 `AUTOPLAY_PYTHON` 指定解释器。
 
 
 > 接手入口：先看 [HANDOFF.md](HANDOFF.md)（当前状态、三层目录、操作速查、MC 效果复盘、已知问题与待办）。
