@@ -1,0 +1,10 @@
+*/
+*.json
+*.jsonl
+*.zip
+*.csv
+*.log
+*.png
+*.npz
+*.safetensors
+STOP
