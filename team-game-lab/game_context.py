@@ -15,7 +15,7 @@ class GameContext:
             raise ValueError('不能混入其他游戏的上下文')
         fields = ('strategy','roles','inputs','score','scoreLabel','attacks','moves','reason','calls','terrainChange','guideChoice')
         if self.game == "minecraft":
-            fields += ("attempted", "start", "end", "heading")
+            fields += ("attempted", "start", "end", "heading", "noGain")
         self.rounds.append({key:result[key] for key in fields if key in result})
         self.rounds = self.rounds[-3:]
 
