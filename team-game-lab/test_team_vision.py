@@ -6,7 +6,7 @@ import florr_actor
 
 class VisionTests(unittest.TestCase):
     def test_actions_are_not_invented(self):
-        self.assertIsNone(v.packet(dict(keys_33ms=[['Tab']])))
+        self.assertIsNone(v.packet(dict(keys_33ms=[['Ctrl','w']])))
         self.assertEqual(v.packet(dict(mouse=dict(dx=22,dy=-71))),dict(dx=22,dy=-71,keys=[]))
         self.assertEqual(v.packet(dict(keys_33ms=[['LB'],[]]))['keys'],[['LB'],[]])
 

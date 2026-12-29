@@ -159,8 +159,8 @@ await Promise.allSettled(pages.map(async ([k,page])=>{
   if(w!==data.sizes[k][0] || h!==data.sizes[k][1]) return;
   const x=Math.max(0,Math.min(w-1,cmd.cursor[0]+cmd.dx));
   const y=Math.max(0,Math.min(h-1,cmd.cursor[1]+cmd.dy));
-  await gameInput(page,cmd,cmd.cursor,[x,y]);
-  received[k]={sent:true,cursor:[x,y]};
+  const applied=await gameInput(page,cmd,cmd.cursor,[x,y]);
+  received[k]={sent:applied.length>0,cursor:[x,y]};
 }));
 console.log('PAIR_OK '+JSON.stringify(received));
 """

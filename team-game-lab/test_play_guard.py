@@ -38,6 +38,7 @@ class GuardTests(unittest.TestCase):
         row=dict(roles={'A':'play'},score={'A':15},inputs={'A':{'dx':12}},terrainChange={'A':.01})
         self.assertEqual(team_plan.stalled_roles('A',[row]*3),['A'])
 
+    @patch('game_knowledge.context',new=lambda *a,**k:{})
     @patch('qwen_planner.send_plan')
     def test_no_guide_requests_deliberation(self,send):
         send.return_value=dict(roles={'A':dict(task='play',text='explore',intent='travel')},

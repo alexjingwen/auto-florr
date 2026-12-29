@@ -79,8 +79,10 @@ def main():
     if args.owner:
         import threading
         threading.Thread(target=watch_parent,args=(args.owner,),daemon=True).start()
+    import lumine_protocol
     sys.path.insert(0,str(Path.home()/'.dsh/team-game/lumine2'))
     import act_server as server
+    lumine_protocol.install(server)
     import mlx.core as mx
     import mlx.nn as nn
 

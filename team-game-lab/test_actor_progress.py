@@ -171,7 +171,7 @@ class SharedActorTests(unittest.TestCase):
 
     @patch('team_runtime.infer')
     def test_malformed_or_blocked_actions_are_not_retried(self,infer):
-        for invalid in (None,dict(keys_33ms=[['Tab']]),dict(mouse=dict(wheel=1))):
+        for invalid in (None,dict(keys_33ms=[['Ctrl','w']]),dict(mouse=dict(wheel=1))):
             infer.reset_mock()
             infer.return_value=dict(action=invalid)
             vision.infer_step('C','page.png','go',retry_prompt='retry')

@@ -66,6 +66,7 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(team_live.experience_width(frame),45)
 
     @patch("florr_actor.menu_guard", new=lambda *args:True)
+    @patch("florr_actor.Path.is_file", new=lambda *args:False)
     @patch("florr_actor.log")
     @patch("florr_actor.named_control")
     @patch("florr_status.classify")
@@ -91,7 +92,7 @@ class ControlTests(unittest.TestCase):
             control.side_effect=[button,button]
             florr_actor.turn(live,{'A':'before'},plan,lambda:{'A':'after'},move)
             self.assertEqual(move.call_args.args[0]['A'],
-                dict(dx=-40,dy=-24,keys=[['LB'],[]],cursor=[735,490]))
+                dict(dx=-40,dy=-24,keys=[['LB'],[]],cursor=[735,490],clickOnly=True))
             self.assertEqual(infer.call_count,4)
 
     def test_steering_has_no_drift(self):

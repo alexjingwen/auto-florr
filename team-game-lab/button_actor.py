@@ -148,3 +148,38 @@ def propose(tower, frame, label):
         ),
         keys_33ms=[["LB"], [], [], [], [], []],
     )
+
+
+def propose_menu(tower, frame, label):
+    """Reuse the active tower. Never supply coordinates, game state, or a box."""
+    directory = Path.home() / ".dsh/team-game/training/visual_actions"
+    primary, info = None, {}
+    if label in ("开始", "继续", "确定"):
+        im = cv2.imread(str(frame))
+        if (directory / "enabled").is_file():
+            try:
+                from link_reader import predict
+                primary, info = predict(tower, im, label, directory)
+            except (ImportError, ValueError, OSError, RuntimeError, KeyError) as error:
+                info = {"reason": type(error).__name__}
+        if (directory / "glyph_enabled").is_file():
+            try:
+                from glyph_actor import action as word_action, load as word_model
+                _, _, cursor = weights(True)
+                cmd, word = word_action(word_model(directory / "glyph.safetensors"),
+                                        cursor, im, im, label, threshold=.995)
+                if cmd and cmd.get("act") and cmd.get("drag") is None:
+                    secondary = dict(mouse=dict(dx=cmd["dx"], dy=cmd["dy"], wheel=0),
+                                     keys_33ms=[["LB"], [], [], [], [], []])
+                    if primary is None:
+                        return secondary, dict(word, fallbackReason=info.get("reason"))
+                    # Both packets are predicted independently from the same
+                    # image. Execution may only validate them unchanged.
+                    info["alternate"] = dict(action=secondary, diagnostics=word)
+            except (ImportError, ValueError, OSError, RuntimeError, KeyError) as error:
+                info["alternateError"] = type(error).__name__
+        if primary is not None:
+            return primary, info
+    action = propose(tower, frame, label)
+    return action, dict(reader="head226", reason="proposed" if action else "abstained",
+                        fallbackReason=info.get("reason"))

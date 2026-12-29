@@ -43,14 +43,13 @@ def infer(game,slot,frame,role,height=0):
     prompt=role['text']
     if game=='florr':
         prompt+='你是画面中心的角色。观察附近生物和障碍，自行选择安全方向，移动鼠标让角色脱离危险。'
-        markers=role.get('observed',{}).get('bars',[])[:3]
-        if markers:
-            prompt+='附近标记相对中心的像素位置（右正下正，可能并非敌人）：'+str([(round(x*d*height),round(y*d*height)) for x,y,d in markers])
+        if role.get('observed',{}).get('bars'):
+            prompt+='留意附近生物的血条，结合画面自行识别位置和威胁。'
         # Keep the direction set symmetric. No moving trajectory shares
         # the initial zero horizontal token with the idle trajectory.
         angles=[(j+.5)*math.pi/8 for j in range(16)]
         moves=[[0,0]]+[[round(height*.24*math.cos(a)),round(height*.24*math.sin(a))] for a in angles]
-        opts=dict(moves=moves,retry=True)
+        opts=dict(moves=moves,retry=True,buttons=[None,'Shift','RB'])
     elif game=='minecraft':
         prompt+='这是 Minecraft 第一人称画面。结合可通行地形，自主选择 WASD 移动方向脱离危险。'
         if role.get('terrain'): prompt+='附近地形观测：'+str(role['terrain'])
@@ -75,6 +74,7 @@ def infer(game,slot,frame,role,height=0):
         return dict(result,actor_prompt=prompt,radial=False)
     if not cmd or cmd.get('wheel') or ('selected' in diag and not diag['selected']):
         return dict(result,action=None,actor_prompt=prompt)
-    if game=='florr' and (any(cmd['keys']) or abs(cmd['dx'])>height or abs(cmd['dy'])>height):
+    if game=='florr' and (any(k not in ('Shift','RB') for keys in cmd['keys'] for k in keys)
+                          or abs(cmd['dx'])>height or abs(cmd['dy'])>height):
         return dict(result,action=None,actor_prompt=prompt)
     return dict(result,actor_prompt=prompt,radial=game=='florr')

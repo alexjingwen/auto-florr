@@ -48,5 +48,5 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(sum(c['type']=='image_url' for c in content),3)
 
     def test_unrelated_keys_rejected(self):
-        self.assertIsNone(team_web.command('lights',dict(action=dict(keys_33ms=[['Tab']]))))
+        self.assertIsNone(team_web.command('lights',dict(action=dict(keys_33ms=[['Ctrl','w']]))))
         self.assertEqual(team_web.command('lights',dict(action=dict(mouse=dict(dx=50,dy=5)))),dict(dx=50,dy=5,keys=[]))

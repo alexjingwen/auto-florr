@@ -35,7 +35,7 @@ INTENT_PROMPT = (
     "规则：dx/dy 是鼠标相对移动像素，范围 -150..150；wheel 是滚轮格数，范围 -10..10；"
     "keys 是接下来 33 毫秒要按的键（字符串数组，不用键盘就给 []）。\n"
     "可用键：W A S D E Q F R 等单个字母、0-9、方向键 Left/Right/Up/Down、"
-    "Space Shift Ctrl Alt Esc Enter Tab Backspace，以及鼠标键 LB/RB/MB；其它键一律不要用。\n"
+    "Space Shift Esc Enter Tab Backspace Home End PageUp PageDown、标点及 LB/RB/MB。组合键和按住用 keys_33ms 数组，最多六段，每段同时按下，空段释放。\n"
     '示例：{"thought":"向右移动","mouse":{"dx":0,"dy":0,"wheel":0},"keys":["D"]}\n'
     "再次强调：回复必须恰好是一个能被直接解析的 JSON 对象。"
 )
@@ -44,7 +44,8 @@ INTENT_PROMPT = (
 DXDY_LIMIT = 150          # 鼠标相对位移上限（像素）
 WHEEL_LIMIT = 10          # 单次滚轮格数上限
 NAMED_KEYS = ("Left", "Right", "Up", "Down", "Space", "Shift", "Ctrl", "Alt",
-              "Cmd", "Esc", "Escape", "Enter", "Return", "Tab", "Backspace")
+              "Cmd", "Esc", "Escape", "Enter", "Return", "Tab", "Backspace",
+              "Home", "End", "PageUp", "PageDown")
 MOUSE_KEYS = ("LB", "RB", "MB")   # 鼠标按键，由执行层转成 cliclick 点击
 
 
@@ -196,6 +197,16 @@ def _canon_key(k):
         return None
     if s.upper() in MOUSE_KEYS:          # LB/RB/MB 大小写不敏感
         return s.upper()
+    if not s.isascii():
+        return None
+    if len(s)==1 and s in r";=,-./`[\]'":
+        return s
+    if s.lower() in ('lmb','rmb','mmb'):
+        return s[0].upper()+'B'
+    if s.lower() in ('lshift','rshift','shiftleft','shiftright'):
+        return 'Shift'
+    if s.lower() in ('arrowleft','arrowright','arrowup','arrowdown'):
+        return s[5:].title()
     if len(s) == 1 and (s.isalpha() or s.isdigit()):
         return s.lower()                 # 单个字母/数字统一小写
     for name in NAMED_KEYS:              # 具名键大小写不敏感
@@ -238,23 +249,28 @@ def _norm_intent_detailed(obj):
 
     raw_keys = obj.get("keys", obj.get("key"))
     if raw_keys is None and isinstance(obj.get("keys_33ms"), list):
-        # 兼容嵌套输入（含被二次归一化的场景）：摊平后重新校验
-        raw_keys = [k for chunk in obj["keys_33ms"] if isinstance(chunk, list) for k in chunk]
-    if isinstance(raw_keys, str):
-        raw_keys = re.split(r"[\s,+]+", raw_keys.strip())
-    if not isinstance(raw_keys, list):
-        if raw_keys is not None:
-            issues.append("keys 非数组，忽略")
-        raw_keys = []
-
-    canon = []
-    for k in raw_keys[:8]:
-        ck = _canon_key(k)
-        if ck is None:
-            issues.append(f"过滤非法按键 {str(k)[:16]!r}")
-            continue
-        canon.append(ck)
-    slices = [[k] for k in canon[:6]] if canon else []   # 空序列不臆造按键
+        # A chord is simultaneous. Repeated slices represent a hold.
+        parts = obj["keys_33ms"]
+        if len(parts)>6 or any(not isinstance(row,list) or len(row)>8 for row in parts):
+            return None, ["无效分段按键"]
+        slices = [[_canon_key(k) for k in row] for row in parts]
+        if any(None in row for row in slices):
+            return None, ["分段按键包含未知键"]
+    else:
+        if isinstance(raw_keys, str):
+            raw_keys = re.split(r"[\s,+]+", raw_keys.strip())
+        if not isinstance(raw_keys, list):
+            if raw_keys is not None:
+                issues.append("keys 非数组，忽略")
+            raw_keys = []
+        canon = []
+        for k in raw_keys[:8]:
+            ck = _canon_key(k)
+            if ck is None:
+                issues.append(f"过滤非法按键 {str(k)[:16]!r}")
+                continue
+            canon.append(ck)
+        slices = [[k] for k in canon[:6]]
 
     thought = re.sub(r"\s+", " ", str(obj.get("thought", "") or ""))[:200]
     return {
@@ -367,6 +383,14 @@ def decide_mlx(frames, instruction, history=None, max_tokens=96, mode="Adaptive 
     d = http_json(endpoint or ACT, payload, timeout=timeout)
     # 轻量补齐：不改原生 action 语义，仅保证执行层读取的字段一定存在
     action = d.get("action")
+    if action is None and d.get("parseError") and isinstance(d.get("raw"),str):
+        from lumine_protocol import parse_action
+        try:
+            action = parse_action(d["raw"])
+        except ValueError:
+            pass
+        else:
+            d.update(action=action,parseError=None)
     if isinstance(action, dict):
         mouse = action.get("mouse")
         if not isinstance(mouse, dict):

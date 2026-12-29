@@ -1,0 +1,12 @@
+__pycache__/
+*.log
+*.jsonl
+*.csv
+*.png
+*.safetensors
+*.zip
+/*.json
+/STOP
+/started
+/restart_time
+/backup/

@@ -111,31 +111,75 @@ def log(event):
         pass
 
 
+# Keep the same vocabulary and chord rules in ego/adaptive.mjs.
+_GAME_KEYS={key:key for key in "abcdefghijklmnopqrstuvwxyz0123456789;=,-./`[\\]'"}
+_GAME_KEYS.update({key.lower():key for key in (
+    'LB','RB','MB','Space','Escape','Enter','Shift','Backspace','Tab',
+    'ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown')})
+_GAME_KEYS.update({side:'Arrow'+side.title() for side in ('up','down','left','right')})
+_GAME_KEYS.update({'key'+k:k for k in 'abcdefghijklmnopqrstuvwxyz'})
+_GAME_KEYS.update({'digit'+k:k for k in '0123456789'})
+_GAME_KEYS.update({word:str(i) for i,word in enumerate(
+    'zero one two three four five six seven eight nine'.split())})
+_GAME_KEYS.update({
+    ' ':'Space','spacebar':'Space','esc':'Escape','return':'Enter','bksp':'Backspace',
+    'pgup':'PageUp','pgdn':'PageDown','lshift':'Shift','rshift':'Shift',
+    'shiftleft':'Shift','shiftright':'Shift','leftshift':'Shift','rightshift':'Shift',
+    'lmb':'LB','rmb':'RB','mmb':'MB','mouseleft':'LB','mouseright':'RB','mousemiddle':'MB',
+    'semicolon':';','equal':'=','equals':'=','comma':',','minus':'-','period':'.',
+    'slash':'/','backquote':'`','grave':'`','bracketleft':'[','backslash':'\\',
+    'bracketright':']','quote':"'",'apostrophe':"'",
+})
+_SHIFT_GAME_KEYS=set('abcdefghijklmnopqrstuvwxyz0123456789') | {
+    'Shift','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','LB','RB','MB'}
+
+
 def packet(action):
     if not isinstance(action,dict):
         return None
-    mouse = action.get('mouse') or {}
-    if not isinstance(mouse,dict):return None
-    dx,dy = mouse.get('dx',0),mouse.get('dy',0)
-    parts = action.get('keys_33ms') or []
-    if type(mouse.get('wheel',0))!=int or type(dx)!=int or type(dy)!=int or not isinstance(parts,list) or len(parts)>6:
+    mouse=action.get('mouse',{})
+    parts=action.get('keys_33ms',[])
+    if not isinstance(mouse,dict) or not isinstance(parts,list) or len(parts)>6:
         return None
-    allowed={key:key for key in 'abcdefghijklmnopqrstuvwxyz0123456789'}
-    for key in ('LB','RB','MB','Space','Escape','Enter','Shift','Backspace',
-                'ArrowUp','ArrowDown','ArrowLeft','ArrowRight'):
-        allowed[key.lower()]=key
-    for name in ('Up','Down','Left','Right'):
-        allowed[name.lower()]='Arrow'+name
-    allowed.update(esc='Escape',lshift='Shift',rshift='Shift',**{'return':'Enter'})
-    allowed.update({word:str(i) for i,word in enumerate('zero one two three four five six seven eight nine'.split())})
+    dx,dy,wheel=mouse.get('dx',0),mouse.get('dy',0),mouse.get('wheel',0)
+    if any(type(n)!=int or abs(n)>limit for n,limit in ((dx,10000),(dy,10000),(wheel,120))):
+        return None
     keys=[]
     for part in parts:
-        if not isinstance(part,list) or any(str(k).lower() not in allowed for k in part):
+        if not isinstance(part,list):
             return None
-        keys.append([allowed[str(k).lower()] for k in part])
+        row=[]
+        for token in part:
+            if not isinstance(token,str) or not token.isascii():
+                return None
+            key=_GAME_KEYS.get(token.lower())
+            # Reject the entire packet: stripping Ctrl from Ctrl+W would send W.
+            if not key:
+                return None
+            if key not in row:
+                row.append(key)
+        if 'Shift' in row:
+            if not set(row)<=_SHIFT_GAME_KEYS:
+                return None
+            row.remove('Shift')
+            row.insert(0,'Shift')
+        keys.append(row)
+    # Tab may change focus. Never follow it with an unreviewed click or key.
+    all_keys={k for row in keys for k in row}
+    if 'Tab' in all_keys and (all_keys!={'Tab'} or wheel):
+        return None
     result=dict(dx=dx,dy=dy,keys=keys)
-    if mouse.get('wheel'): result['wheel']=mouse['wheel']
+    if wheel:
+        result['wheel']=wheel
     return result
+
+
+def button_reader(response):
+    """Identify a structured button prediction, including older workers."""
+    diagnostics=response.get('diagnostics')
+    if isinstance(diagnostics,dict) and diagnostics.get('buttonHead')==226:
+        reader=diagnostics.get('reader')
+        return reader[:48] if isinstance(reader,str) and reader else 'head226'
 
 
 def review_sample(game,slot,role,response,before,after,receipt,*,root=None,evidence=None):
@@ -144,13 +188,31 @@ def review_sample(game,slot,role,response,before,after,receipt,*,root=None,evide
     import os
     import shutil
     import tempfile
-    if not response or not response.get('raw') or not response.get('actor_prompt'):
+    if not response or not response.get('actor_prompt'):
         return
     try:
-        raw=response['raw']
+        raw=response.get('raw') or ''
+        reader=button_reader(response)
+        if not raw and not reader:
+            return
         action=packet(response.get('action'))
         if action is None:
             return
+        reconnect=(game=='florr' and role.get('task')=='ack'
+                   and (evidence or {}).get('kind')=='transition')
+        if reconnect:
+            feedback=evidence.get('feedback') or {}
+            if (evidence.get('state') not in ('lobby','playing') or
+                    not feedback.get('insideAfter') or not feedback.get('clicked')):
+                return
+        if reader or reconnect:
+            # A button head emits structured mouse/keys, never a token transcript.
+            # Retain only dispatched menu clicks matching the worker's own packet.
+            if (game!='florr' or role.get('task') not in ('enter','recover','ack')
+                    or not isinstance(receipt,dict) or receipt.get('sent',True) is not True
+                    or not any('LB' in part for part in action['keys'])
+                    or any(receipt.get(k)!=action[k] for k in ('dx','dy','keys'))):
+                return
         active=action['dx'] or action['dy'] or action.get('wheel') or any(action['keys'])
         if evidence and active and receipt and game in ('florr','minecraft'):
             reason='observed_progress'
@@ -160,7 +222,10 @@ def review_sample(game,slot,role,response,before,after,receipt,*,root=None,evide
             reason='check_click_outcome'
         else:
             return
-        if reason=='observed_progress':
+        if reconnect:
+            # Separate audit queue, never a source of demonstrations by default.
+            root=root or Path.home()/'.dsh/team-game/training/actor-reconnect'
+        elif reason=='observed_progress':
             root=root or Path.home()/'.dsh/team-game/training/actor-progress'/game
         else:
             root=root or Path.home()/'.dsh/team-game/training/actor-review'
@@ -174,23 +239,39 @@ def review_sample(game,slot,role,response,before,after,receipt,*,root=None,evide
             return
         if not first or not last or len(first)+len(last)>3*2**20:
             return
-        uid=digest(first+game.encode()+slot.encode()+raw.encode())
+        identity=json.dumps([reader,response['actor_prompt'],action],sort_keys=True) if reader else raw
+        uid=digest(first+game.encode()+slot.encode()+identity.encode())
         dest=root/uid
         if dest.exists():
-            return
-        entries=list(root.glob('*/*.png'))
-        if len(entries)>=512 or sum(p.stat().st_size for p in entries)+len(first)+len(last)>96*2**20:
             return
         meta=dict(time=time.time(),game=game,role=slot,objective=role,actor='Lumine2',
                   prompt=response['actor_prompt'],raw=raw,action=action,receipt=receipt,
                   before=digest(first),after=digest(last),reason=reason,
                   evidence=evidence,status='needs_review',eligible_for_imitation=False)
-        with tempfile.TemporaryDirectory(dir=root) as tmp:
-            folder=Path(tmp)
-            (folder/'actor.png').write_bytes(first)
-            (folder/'after.png').write_bytes(last)
-            (folder/'sample.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2))
-            os.rename(folder,dest)
+        if reader:
+            meta.update(actor='Button226',reader=reader,buttonHead=226,rawAvailable=bool(raw))
+        payload=json.dumps(meta,ensure_ascii=False,indent=2).encode()
+        def persist():
+            with tempfile.TemporaryDirectory(dir=root) as tmp:
+                folder=Path(tmp)
+                (folder/'actor.png').write_bytes(first)
+                (folder/'after.png').write_bytes(last)
+                (folder/'sample.json').write_bytes(payload)
+                os.rename(folder,dest)
+        if reconnect:
+            import fcntl
+            with (root/'.lock').open('a') as lock:
+                fcntl.flock(lock,fcntl.LOCK_EX)
+                if dest.exists() or sum(p.is_dir() for p in root.iterdir())>=12:
+                    return
+                size=sum(p.stat().st_size for p in root.glob('*/*') if p.is_file())
+                if size+len(first)+len(last)+len(payload)<=8*2**20:
+                    persist()
+        else:
+            entries=list(root.glob('*/*.png'))
+            if len(entries)>=512 or sum(p.stat().st_size for p in entries)+len(first)+len(last)>96*2**20:
+                return
+            persist()
     except (OSError,ValueError,TypeError) as exc:
         log(dict(game=game,role=slot,review_error=type(exc).__name__))
 

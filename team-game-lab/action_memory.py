@@ -317,7 +317,7 @@ class Feedback:
         if not action:
             return
         mouse = action.get("mouse") or {}
-        if not (mouse.get("dx") or mouse.get("dy") or any(action.get("keys_33ms", []))):
+        if not (mouse.get("dx") or mouse.get("dy") or mouse.get("wheel") or any(action.get("keys_33ms", []))):
             self.idle = True
         else:
             self.failed.add(raw.strip())
@@ -348,12 +348,14 @@ def steering_paths(request):
     for dx,dy in moves:
         if any(type(n)!=int or abs(n)>1024 for n in (dx,dy)):
             raise ValueError('invalid offset')
-        key=request.get('held')
-        if key not in (None,'Space'):
+        choices=request.get('buttons',[request.get('held')])
+        if (not isinstance(choices,list) or not 1<=len(choices)<=4 or
+                any(k not in (None,'Space','Shift','LB','RB') for k in choices)):
             raise ValueError('invalid held key')
-        for duration in ([6,3] if key else [0]):
-            keys=[key]*duration+['']*(6-duration)
-            paths.append('<|action_start|>'+SEP.join([f'{dx} {dy} 0',*keys])+'<|action_end|>')
+        for key in dict.fromkeys(choices):
+            for duration in ([6,3] if key else [0]):
+                keys=[key]*duration+['']*(6-duration)
+                paths.append('<|action_start|>'+SEP.join([f'{dx} {dy} 0',*keys])+'<|action_end|>')
     return paths
 
 
@@ -370,9 +372,9 @@ def install(server, root):
     def infer(frames, instruction, history, max_tokens, mode, temperature):
         check_memory()
         if mode=='Button226':
-            from button_actor import propose
-            return dict(action=propose(server.MODEL.vision_tower,frames[-1],instruction),
-                        diagnostics={'buttonHead':226})
+            from button_actor import propose_menu
+            action,details=propose_menu(server.MODEL.vision_tower,frames[-1],instruction)
+            return dict(action=action,diagnostics=dict(details,buttonHead=226))
         steering=mode=="Steering"
         if not steering and (mode != "VisualMemory" or not bank):
             feedback.last = None

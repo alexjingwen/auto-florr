@@ -66,9 +66,9 @@ for (const [k,name] of Object.entries(data.spaces)){
   let sent = false;
   if(cmd && (!state.msg || data.recover?.[k])){
     const nx=Math.max(0,Math.min(w-1,x+cmd.dx)),ny=Math.max(0,Math.min(h-1,y+cmd.dy));
-    await gameInput(p,cmd,[x,y],[nx,ny]);
+    const applied=await gameInput(p,cmd,[x,y],[nx,ny]);
     x=nx;y=ny;
-    sent=true;
+    sent=applied.length>0;
     state = await p.evaluate(observe,data.game);
   }
   if(data.start) await p.mouse.move(x,y,{label:'Center pointer'});
@@ -135,12 +135,15 @@ def run(game, count, steps):
                         first.write_bytes(Path(frames[k]).read_bytes())
                         candidates[k]=(r,first)
                         return command(game,r)
+                    except team_runtime.ResourceBusy:
+                        raise
                     except Exception as exc:
                         team_vision.log(dict(game=game,role=k,error=type(exc).__name__))
                         return None
                 data.update(start=False,cursors={k:v['cursor'] for k,v in state.items()},
                             recover={k:roles[k]['task']=='recover' for k in active},
                             commands=team_runtime.parallel(active,predict))
+                team_runtime.check_memory()
                 prior = state
                 state = turn(data)
                 for k in slots:

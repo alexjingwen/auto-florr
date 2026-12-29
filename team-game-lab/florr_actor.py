@@ -170,12 +170,14 @@ def field_prediction(slot,view,image,role,stats,change):
     stats['_stance']=intent
     request=dict(moves=moves,retry=True)
     if intent=='fight':
-        request['held']='Space'
+        request['buttons']=['Space','LB','Shift','RB']
+    elif intent=='escape':
+        request['buttons']=[None,'Shift','RB']
     response=team_runtime.infer(slot,str(view),objective(role),steering=request)
     cmd=packet(response.get('action'))
     if (not cmd or not response.get('diagnostics',{}).get('selected')
             or [cmd['dx'],cmd['dy']] not in moves or cmd.get('wheel')
-            or any(key!='Space' or intent!='fight' for part in cmd['keys'] for key in part)):
+            or any(key not in request.get('buttons',[]) for part in cmd['keys'] for key in part)):
         return dict(response,action=None,actor_prompt=objective(role))
     return dict(response,radial=True,actor_prompt=objective(role))
 
@@ -202,15 +204,49 @@ def menu_step(slot,path,control,pointer,size,retry,feedback):
     if (Path.home()/'.dsh/team-game/training/buttons226/enabled').is_file():
         try:
             proposal=team_runtime.infer(slot,str(path),label,button=True)
+            diagnostics=proposal.get('diagnostics') or {}
+            reader=team_vision.button_reader(proposal)
+            if reader:
+                feedback['reader']=reader
+            for metric in ('probability','score','cursorConfidence'):
+                value=diagnostics.get(metric)
+                if type(value) in (float,int):
+                    feedback[metric]=round(value,5)
+            for key in ('reason','fallbackReason','rejectReason'):
+                if isinstance(diagnostics.get(key),str):
+                    feedback['readerReason']=diagnostics[key][:96]
+                    break
             a=packet(proposal.get('action'))
-            if (proposal.get('diagnostics',{}).get('buttonHead')==226 and a
+            if (diagnostics.get('buttonHead')==226 and a
                     and any(a['keys']) and team_vision.verified_pointer_action(
                         control,control,pointer,a,size)):
                 feedback['head226']='proposed'
                 return dict(proposal,actor_prompt=label)
+            alt=diagnostics.get('alternate') or {}
+            extra=alt.get('diagnostics') or {}
+            candidate=packet(alt.get('action'))
+            if (diagnostics.get('buttonHead')==226 and reader=='link29'
+                    and extra.get('reader')=='glyph30' and candidate and any(candidate['keys'])
+                    and team_vision.verified_pointer_action(control,control,pointer,candidate,size)):
+                feedback.update(reader='glyph30',readerReason='proposed',
+                                head226='proposed',fallbackReason='link29_rejected')
+                return dict(alt,actor_prompt=label,diagnostics=dict(extra,buttonHead=226))
             feedback['head226']='rejected' if a else 'abstained'
+            if not reader:
+                feedback['fallbackReason']='head_unavailable'
+            elif proposal.get('action') is None:
+                feedback['fallbackReason']='abstained'
+            elif not a:
+                feedback['fallbackReason']='invalid_packet'
+            elif not any(a['keys']):
+                feedback['fallbackReason']='no_click'
+            else:
+                feedback['fallbackReason']='pointer_rejected'
         except (ValueError,RuntimeError,OSError,KeyError,TypeError) as error:
             feedback['head226']=type(error).__name__
+            feedback['fallbackReason']=type(error).__name__
+    else:
+        feedback['fallbackReason']='head_disabled'
     return team_vision.predict_button(slot,path,label,retry=retry)
 
 
@@ -234,10 +270,16 @@ def draw_cursor(image,point):
         cv2.line(image,(x+4,y+4),(x+15,y+15),color,width)
 
 
-def menu_evidence(task, feedback, state):
+def menu_evidence(task, feedback, state, receipt=None):
     if not feedback or not feedback.get('insideAfter'):
         return
     if feedback.get('clicked'):
+        # A dispatched packet alone does not establish that the dialog closed.
+        if task=='ack' and state in ('lobby','playing') and isinstance(receipt,dict):
+            keys=receipt.get('keys')
+            if (receipt.get('sent',True) is True and isinstance(keys,list)
+                    and any(isinstance(part,list) and 'LB' in part for part in keys)):
+                return dict(kind='transition',state=state,feedback=feedback)
         if (task,state) in {('enter','playing'),('recover','lobby'),('recover','playing')}:
             return dict(kind='transition',state=state,feedback=feedback)
     elif feedback.get('insideBefore') is False and state in ('lobby','unknown','offline'):
@@ -250,7 +292,7 @@ def turn(live,frames,plan,capture,move):
         role,response,receipt,view,feedback=live.pending.pop(k)
         state=florr_status.classify(frames[k])
         if state!='afk':
-            evidence=menu_evidence(role['task'],feedback,state)
+            evidence=menu_evidence(role['task'],feedback,state,receipt)
             review_sample('florr',k,role,response,view,frames[k],receipt,evidence=evidence)
     roles={k:dict(r) for k,r in plan['roles'].items()}
     tasks={k:r['task'] for k,r in roles.items()}
@@ -396,7 +438,7 @@ def turn(live,frames,plan,capture,move):
             elif not approaches_button(current,live.pointers[k],a):
                 results[k]='指针动作未通过复核'
             else:
-                actions[k]=dict(a,cursor=live.pointers[k])
+                actions[k]=dict(a,cursor=live.pointers[k],clickOnly=True)
             continue
         if not a:
             results[k]='格式或输入未获允许'
@@ -432,7 +474,8 @@ def turn(live,frames,plan,capture,move):
     for k,(response,view) in observed.items():
         if k not in actions and results[k]=='模型未输出输入' and latest[k]==states[k]:
             review_sample('florr',k,roles[k],response,view,fresh[k],False)
-        elif isinstance(results[k],dict) and response.get('raw') and (
+        elif isinstance(results[k],dict) and (response.get('raw') or (
+                k in menu_feedback and team_vision.button_reader(response))) and (
                 k in menu_feedback or any('LB' in part for part in actions[k]['keys'])):
             # The next capture can reuse the same filename. Preserve the actual model view.
             try:

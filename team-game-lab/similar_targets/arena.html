@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微光航线</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:#0b1221}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none;cursor:crosshair}
+</style>
+<canvas id="board" aria-label="微光航线互动区域"></canvas>
+<!-- Public task and receipts only. Keep the playing field entirely in pixels. -->
+<div hidden>
+  <span id="goal"></span><span id="status"></span><span id="score"></span>
+  <span id="round"></span><span id="method"></span>
+</div>
+<script>
+'use strict';
+(()=>{
+const el=id=>document.getElementById(id);
+const canvas=el('board'), c=canvas.getContext('2d',{alpha:false});
+const params=new URLSearchParams(location.search);
+const modes={
+  clear:['碎星收集','点击目标晶球，击碎收集','#0b1830','#14355a','#65cdf6','#24609b'],
+  dock:['追光船坞','拖动飞船，停在目标信标','#061f26','#113c40','#5ce4c2','#166461'],
+  gate:['月影之门','点击目标门，进入下一层','#201433','#332252','#d6a5ff','#5d3d8e'],
+  echo:['末班车票','点击目标车票，完成检票','#211924','#462a35','#ffb484','#924230']
+};
+const game=Object.hasOwn(modes,params.get('game'))?params.get('game'):'clear';
+const [title,hint,back,panel,accent,fill]=modes[game];
+document.title=title+' · 微光航线';
+const seed=Number(params.get('seed'))>>>0;
+let stage=Math.max(0,Number(params.get('i'))|0),score=0;
+const words=['确定','确认','取消','继续','开始','返回'];
+let W,H,k,items,goal,ship,selected,aimed,trail,drag,held,done,rand;
+const put=(key,value)=>{el(key).textContent=String(value)};
+function randomStream(a){
+  return ()=>{a=(a+0x6d2b79f5)|0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};
+}
+function shuffle(a){
+  for(let i=a.length-1;i>0;--i){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+}
+function build(){
+  W=canvas.width=innerWidth;H=canvas.height=innerHeight;
+  k=Math.min(1,W/1000,H/690);
+  const w=W/k,h=H/k;
+  rand=randomStream(seed^Math.imul(stage+1,0x85ebca6b)^Math.imul(game.charCodeAt(0),0xc2b2ae35));
+  const absent=params.has('absent')?params.get('absent')==='1':stage%6===5;
+  goal=words[Math.floor(rand()*words.length)];
+  let others=shuffle(words.filter(s=>s!==goal));
+  const twin=goal==='确认'?'确定':goal==='确定'?'确认':null;
+  if(twin)others=[twin,...others.filter(s=>s!==twin)];
+  const count=4+Math.floor(rand()*2);
+  const labels=shuffle(absent?others.slice(0,count):[goal,...others.slice(0,count-1)]);
+  if(game==='dock')labels.splice(Math.floor(rand()*(labels.length+1)),0,'飞船');
+  const [tileW,tileH]={clear:[136,136],dock:[173,90],gate:[154,164],echo:[202,102]}[game];
+  // Every role draws from the same shuffled pool of locations.
+  const cells=shuffle(Array.from({length:6},(_,i)=>i));
+  items=labels.map((word,i)=>{
+    const col=cells[i]%3,row=Math.floor(cells[i]/3);
+    const cw=(w-76)/3,ch=(h-162)/2;
+    const x=38+cw*(col+.5)+(rand()-.5)*(cw-tileW-30);
+    const y=95+ch*(row+.5)+(rand()-.5)*(ch-tileH-24);
+    return {word,x,y,w:tileW,h:tileH};
+  });
+  ship=items.find(a=>a.word==='飞船');
+  selected=aimed=drag=held=null;trail=[];done=false;
+  put('goal',goal);put('round',stage);put('score',score);put('status','ready');put('method','');
+  paint();
+}
+function text(str,x,y,size,color,align='center',weight=500){
+  c.font=weight+' '+size+'px "Heiti SC","PingFang SC",sans-serif';
+  c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function box(x,y,w,h,r,color,outline){
+  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();
+  if(outline){c.strokeStyle=outline;c.lineWidth=2;c.stroke()}
+}
+function orb(x,y,r,color,outline){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
+  if(outline){c.strokeStyle=outline;c.lineWidth=2;c.stroke()}
+}
+function tile(a){
+  const success=done&&el('status').textContent==='success';
+  const chosen=done&&a===aimed;
+  const x=a.x,y=a.y,w=a.w,h=a.h;
+  let stroke=chosen?(success?'#60f299':'#ff7169'):accent;
+  c.save();c.translate(x,y);
+  if(game==='clear'){
+    if(chosen&&success){
+      for(let j=0;j<12;j++){c.rotate(Math.PI/6);orb(56+(j%3)*8,0,3+j%3,accent)}
+      text('+1',0,0,30,accent);c.restore();return;
+    }
+    orb(0,0,w/2,panel,stroke);orb(0,0,w/2-9,fill,accent+'88');
+    orb(-17,-34,6,accent+'88');orb(-30,-27,3,accent+'88');
+  }else if(game==='dock'){
+    if(a.word==='飞船'){
+      c.beginPath();c.moveTo(-78,-37);c.lineTo(41,-37);c.lineTo(86,0);
+      c.lineTo(41,37);c.lineTo(-78,37);c.lineTo(-62,0);c.closePath();
+      c.fillStyle='#775022';c.fill();c.strokeStyle='#ffbe66';c.lineWidth=3;c.stroke();
+    }else{
+      c.setLineDash([6,6]);box(-w/2,-h/2,w,h,h/2,panel,stroke);c.setLineDash([]);
+      box(-w/2+9,-h/2+9,w-18,h-18,h/2-9,fill);
+    }
+  }else if(game==='gate'){
+    box(-w/2,-h/2,w,h,[68,68,6,6],panel,stroke);
+    box(-w/2+10,-h/2+10,w-20,h-20,[58,58,4,4],chosen&&success?'#0c182b':fill);
+    box(-w/2-6,h/2-2,w+12,9,3,stroke);
+    orb(0,43,5,accent);text('◇',0,-43,25,accent);
+  }else{
+    box(-w/2,-h/2,w,h,7,fill,stroke);
+    for(const sign of [-1,1]){orb(sign*w/2,0,13,back);for(let i=-3;i<=3;i++)orb(sign*66,i*12,2,accent);}
+  }
+  const variant=seed>=4000;
+  const sizes=[17,20,24,28,32,36];
+  const size=variant?sizes[(seed+Math.floor(stage/2))%sizes.length]:36;
+  if(variant){
+    const fonts=['"PingFang SC"','"Heiti SC"','"Arial Unicode MS"'];
+    c.font=((stage+seed)%2?'600 ':'400 ')+size+'px '+fonts[(stage+seed)%3]+',sans-serif';
+    c.textAlign='center';c.textBaseline='middle';
+    if(stage%3===0){c.lineWidth=2;c.strokeStyle='#202326';c.strokeText(a.word,0,0)}
+    c.fillStyle='#fff';c.fillText(a.word,0,0);
+  }else text(a.word,0,0,36,'#ffffff');
+  c.restore();
+}
+function paint(){
+  c.setTransform(k,0,0,k,0,0);
+  const w=W/k,h=H/k;
+  c.fillStyle=back;c.fillRect(0,0,w,h);
+  const stars=randomStream(seed+31*stage);
+  for(let i=0;i<130;i++)orb(stars()*w,stars()*h,stars()*1.7+.3,accent+'40');
+  box(24,18,w-48,62,18,panel);
+  text(title,47,50,24,accent,'left');text(hint,w/2,50,18,'#b3c2d0');
+  text('得分  '+score,w-50,50,20,accent,'right');
+  items.filter(a=>a!==ship).forEach(tile);
+  if(ship){
+    if(trail.length>0){
+      c.strokeStyle=accent+'88';c.lineWidth=3;c.beginPath();c.moveTo(ship.x,ship.y);
+      for(const p of trail)c.lineTo(p.x,p.y);c.stroke();
+    }
+    tile(drag?{...ship,...drag}:ship);
+  }
+  text('第 '+(stage+1)+' 关',45,h-36,17,accent,'left');
+  const notice={ready:'',selected:'已选中',success:'完成  +1',wrong:'目标不符',miss:'未命中'}[el('status').textContent];
+  text(notice,w/2,h-36,22,accent);
+  text('N  下一关',w-45,h-36,17,'#b3c2d0','right');
+}
+function point(e){return {x:e.clientX/k,y:e.clientY/k}}
+function hit(p){
+  return items.find(a=>game==='clear'?Math.hypot(a.x-p.x,a.y-p.y)<=a.w/2:
+    Math.abs(a.x-p.x)<=a.w/2&&Math.abs(a.y-p.y)<=a.h/2);
+}
+function finish(a,method){
+  aimed=a;done=true;held=null;
+  const ok=a&&a.word===goal;
+  if(ok)put('score',++score);
+  put('status',ok?'success':a?'wrong':'miss');put('method',method);
+  paint();
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(done||held!==null||e.button!==0||!e.isTrusted)return;
+  held=e.pointerId;canvas.setPointerCapture(held);selected=hit(point(e));
+  put('status','selected');
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!ship||selected!==ship||held!==e.pointerId||done||!e.isTrusted)return;
+  drag=point(e);trail.push(drag);paint();
+});
+canvas.addEventListener('pointerup',e=>{
+  if(done||held!==e.pointerId||!e.isTrusted)return;
+  const p=point(e),a=hit(p);
+  if(ship){
+    const moved=selected===ship&&trail.length>0&&Math.hypot(p.x-ship.x,p.y-ship.y)>ship.h/2;
+    drag=moved?p:null;
+    finish(moved?a:null,'drag');
+  }else finish(a===selected?a:null,'click');
+});
+canvas.addEventListener('pointercancel',e=>{if(held===e.pointerId)finish(null,ship?'drag':'click')});
+addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='n'){stage++;build()}});
+addEventListener('resize',build);
+build();
+})();
+</script>
+</html>

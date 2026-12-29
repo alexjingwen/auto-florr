@@ -179,7 +179,7 @@ async function renderHeadless(outPath) {
 
 // The only source of input is the current model packet.
 const mapping = {w:'forward',s:'back',a:'left',d:'right',space:'jump',
-  shift:'sneak',lshift:'sneak',rshift:'sneak',ctrl:'sprint',lctrl:'sprint',rctrl:'sprint'};
+  shift:'sneak',lshift:'sneak',rshift:'sneak',ctrl:'sprint',lctrl:'sprint',rctrl:'sprint',control:'sprint',shiftleft:'sneak',shiftright:'sneak',ctrlright:'sprint'};
 const delay = ms => new Promise(resolve=>setTimeout(resolve,ms));
 // Sample-and-hold only on the continuous protocol. Never re-issue an edge.
 let left=false, right=false, digging=false, held=[], watchdog=null, expired=[], generation=0;
@@ -196,6 +196,12 @@ function releaseAll(){
   if(right) bot.deactivateItem();
   left=right=false;
   held=[];
+}
+function mcKey(token) {
+  const k=String(token).toLowerCase();
+  if (/^(?:digit)?[1-9]$/.test(k)) return 'one two three four five six seven eight nine'.split(' ')[Number(k.at(-1))-1];
+  if (/^key[wasd]$/.test(k)) return k.slice(3);
+  return k==='lmb'?'lb':k==='rmb'?'rb':k==='mmb'?'mb':k;
 }
 async function execute(a) {
   const before=held.slice(), timedOut=expired;
@@ -215,7 +221,7 @@ async function execute(a) {
   const slices=Array.isArray(a.keys_33ms)?a.keys_33ms.slice(0,6):[];
   try {
     // Drop omitted buttons before applying a camera delta.
-    const first=new Set([].concat(slices[0]||[]).map(k=>String(k).toLowerCase()));
+    const first=new Set([].concat(slices[0]||[]).map(mcKey));
     if(left && !first.has('lb')) {releaseLeft();left=false;}
     if(right && !first.has('rb')) {bot.deactivateItem();right=false;}
     if(dx||dy) {
@@ -228,13 +234,22 @@ async function execute(a) {
       applied.push({wheel:mouse.wheel});
     }
     for(const [i,slice] of slices.entries()){
-      const keys=new Set((Array.isArray(slice)?slice:[slice]).map(k=>String(k).toLowerCase()));
+      const keys=new Set((Array.isArray(slice)?slice:[slice]).map(mcKey));
       const states=new Set();
       for(const k of keys){
         if(Object.hasOwn(mapping,k)) states.add(mapping[k]);
         else if(/^(one|two|three|four|five|six|seven|eight|nine)$/.test(k)){
           bot.setQuickBarSlot('one two three four five six seven eight nine'.split(' ').indexOf(k));
           applied.push({i,slot:k});
+        } else if (k==='mb') {
+          // Survival pick-block only selects an existing hotbar item.
+          if ((i===0?before:slices[i-1].map(mcKey)).includes('mb')) continue;
+          const name=bot.blockAtCursor(4.5)?.name;
+          const slots=bot.inventory?.slots;
+          const start=bot.QUICK_BAR_START;
+          const match=name&&Number.isInteger(start)&&slots ? slots.slice(start,start+9).findIndex(item=>item?.name===name) : -1;
+          if(match<0) ignored.add(k);
+          else {bot.setQuickBarSlot(match);applied.push({i,mb:'pick',slot:match});}
         } else if(k!=='lb' && k!=='rb') ignored.add(k);
       }
       for(const name of new Set(Object.values(mapping))) bot.setControlState(name,states.has(name));
