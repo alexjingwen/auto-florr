@@ -91,14 +91,44 @@ def displacement(start, end):
     return round(math.hypot(end['x']-start['x'], end['z']-start['z']), 3)
 
 
-def last_direction(previous, slot):
+# Route evidence adapted from PR #4 (9d08394, 921330e).
+def route_attempted(route, receipts):
+    """Only accepted movement on the requested axis tests a route."""
+    controls = {'前':('forward','back'), '后':('back','forward'),
+                '左':('left','right'), '右':('right','left')}
+    pair = controls.get((route or {}).get('direction'))
+    if not pair:
+        return False  # Free play and inventory interactions have no movement goal.
+    control, opposite = pair
+    for reply in receipts or ():
+        if not isinstance(reply,dict) or reply.get('idle') or reply.get('ok') is False:
+            continue
+        for item in reply.get('applied') or ():
+            held = item.get('held') if isinstance(item,dict) else None
+            if isinstance(held, list) and control in held and opposite not in held:
+                return True
+    return False
+
+
+def _attempted(row, slot):
+    # Older standalone route traces lacked both fields. An input count alone
+    # cannot distinguish movement from a camera adjustment.
+    if 'attempted' not in row:
+        return 'inputs' not in row
+    return row['attempted'].get(slot) is True
+
+
+def last_direction(previous, slot, yaw=None):
     for step in reversed(previous):
+        heading = step.get('heading', {}).get(slot)
+        if yaw is not None and heading is not None and abs(heading-yaw) > .1:
+            break
         role = (step.get('roles') or {}).get(slot)
-        if not isinstance(role,dict) or role.get('task')!='play':
+        if not isinstance(role,dict) or role.get('task')!='play' or not _attempted(step,slot):
             continue
         if 'start' in step:
-            moved = displacement(step['start'].get(slot),step['end'].get(slot))
-            if not moved or moved < .02:
+            moved = displacement(step['start'].get(slot),step.get('end',{}).get(slot))
+            if not moved or moved < .05:
                 continue
         return role.get('route',{}).get('direction')
     return None
@@ -120,14 +150,16 @@ def blocked_directions(previous, slot, state):
             break
         role = row.get('roles',{}).get(slot,{})
         direction = role.get('route',{}).get('direction')
-        if direction and role.get('task')=='play':
+        if direction and role.get('task')=='play' and _attempted(row,slot):
             attempts[direction] = attempts.get(direction,0)+1
     return {direction for direction,n in attempts.items() if n >= 2}
 
 
-def continue_walk(role, receipt, start, state):
+def continue_walk(role, receipt, start, state, heading=None):
     route = role.get('route',{})
     if receipt != 1 or role['task'] != 'play' or route.get('climb') is not False:
+        return False
+    if heading is not None and (state.get('yaw') is None or abs(heading-state['yaw']) > .1):
         return False
     movement = displacement(start, state.get('pos'))
     if not movement or movement < .05 or (state.get('health') or 0) < 12:
@@ -259,7 +291,7 @@ def plan(views,previous=None,trail=(),guide=None):
         facts[k]['附近树木']=tree_hints(state)
         blocked = blocked_directions(previous,k,state)
         facts[k]['无进展方向'] = sorted(blocked)
-        routes[k] = routes_for(state,last_direction(previous,k),blocked)
+        routes[k] = routes_for(state,last_direction(previous,k,state.get('yaw')),blocked)
         routes[k] = explore_routes(state,k,trail,blocked,routes[k])
         offers=interactions(state)
         uses={o['name']:o['uses'][:5] for o in state.get('options',[]) if o.get('uses')}
@@ -282,7 +314,7 @@ def plan(views,previous=None,trail=(),guide=None):
         facts[next(iter(facts))]['共用攻略']={key:guide[key] for key in ('query','hits','reference','summary','outcome')}
     history=[]
     for row in previous[-3:]:
-        summary={key:row[key] for key in ('inputs','score','results') if key in row}
+        summary={key:row[key] for key in ('inputs','score','results','attempted','heading') if key in row}
         summary['goals']={k:r.get('text') for k,r in (row.get('roles') or {}).items() if isinstance(r,dict)}
         summary['travel']={k:displacement(pos,row.get('end',{}).get(k)) for k,pos in row.get('start',{}).items()}
         history.append(summary)
@@ -293,7 +325,8 @@ def plan(views,previous=None,trail=(),guide=None):
             '根据背包增减确认收获。优先解锁新配方或工具，不要反复拿已有且当前用不到的材料。如果连续没有输入或实际状态无变化，拆分目标或重新规划。'
             '目标受阻时再考虑采集障碍开路，失败时换一个可行目标。'
             '正常游戏中只要存在可行动作就选 play，按方向逐格判断，某一方向受阻不影响其他方向。'
-            '需要更好的观察位置时可以移动探索，避免折返。移动无输入或位置不变时改选其他安全路线。'
+            '需要更好的观察位置时可以移动探索，避免折返。历史 heading 为当时朝向，travel 为水平净位移。'
+            '只有 attempted 为真才尝试过该方向，未尝试可重选。地点和朝向未变且尝试后位移不足0.05格时，优先换安全路线。'
             '没有看到树不等于无路，只有所有操作都不可行或遇到必须暂停的界面才等待。',destinations=choices)
     for k, role in roles.items():
         if role['task']=='play':
@@ -337,13 +370,9 @@ def run(count,steps,port):
             first.write_bytes(Path(views[k]['path']).read_bytes())
             candidates[k]=(prediction,first)
             sent=bots[k].apply(action)
+            attempted[k]=route_attempted(roles[k].get('route'),sent)
             inputs[k]+=len(sent)
             return len(sent)
-        def safe_act(k):
-            try:
-                return act(k)
-            except Exception as exc:
-                return type(exc).__name__
         views=team_runtime.parallel(slots,capture)
         reader=qwen.BackgroundGuide(mc_guide.live_guide)
         guide=None
@@ -355,6 +384,7 @@ def run(count,steps,port):
             team_runtime.check_memory()
             candidates={}
             results={}
+            attempted=dict.fromkeys(slots,False)
             if not reuse or step % 2 == 0:
                 started=time.monotonic()
                 current=mc_guide.guide_snapshot(reader,views[slots[0]]['state'])
@@ -367,21 +397,22 @@ def run(count,steps,port):
             else:
                 planning=None
             before={k:views[k]['state'].get('inventory') for k in slots}
-            receipts=team_runtime.parallel(slots,safe_act)
+            # 只有明确的空回执才算无输入。超时后动作是否已执行未知，交由后台重新观测。
+            receipts=team_runtime.parallel(slots,act)
             starts = {k:views[k]['state'].get('pos') for k in slots}
             headings = {k:views[k]['state'].get('yaw') for k in slots}
             views=team_runtime.parallel(slots,capture)
             ends = {k:views[k]['state'].get('pos') for k in slots}
             # Continue a short walk only while movement and the path are confirmed.
             # Every slice still comes from fresh Lumine2 inference on a new capture.
-            reuse = all(continue_walk(roles[k],receipts[k],starts[k],views[k]['state'])
+            reuse = all(attempted[k] and continue_walk(roles[k],receipts[k],starts[k],views[k]['state'],headings[k])
                         for k in slots)
             trail=(trail+[ends])[-80:]
             inventory={k:views[k]['state'].get('inventory') for k in slots}
             for k in slots:
                 if inventory[k] != before[k]:
                     results[k]=dict(status=results.get(k),delta=inventory_delta(before[k],inventory[k]))
-            event = dict(roles=roles,inputs=receipts,start=starts,end=ends,heading=headings,
+            event = dict(roles=roles,inputs=receipts,attempted=attempted,start=starts,end=ends,heading=headings,
                          results=results,inventory=inventory)
             previous = (previous + [event])[-3:]
             team_vision.log(dict(game='minecraft',scope=scope,plannerSeconds=planning,**event,
@@ -398,6 +429,7 @@ def run(count,steps,port):
         net = {k:displacement(origin[k], ends[k]) for k in slots}
         score = ' / '.join('未知' if net[k] is None else str(net[k]) for k in slots)
         return dict(game='minecraft',precision='4bit' if compact else 'default',workers=workers,roles=roles,inputs=sum(inputs.values()),
+                    attempted=attempted,start=starts,end=ends,heading=headings,
                     perRole=inputs,scoreLabel='净位移',score=score,travel=dict(zip(slots,travel)),net=net)
 
 
@@ -412,6 +444,9 @@ if __name__=='__main__':
     signal.signal(signal.SIGTERM,stop)
     try:
         print('WEB_RESULT '+json.dumps(run(args.roles,args.steps,args.port)))
+    except TimeoutError as exc:
+        print('[error] TimeoutError:', str(exc)[:120] or 'timed out')
+        raise SystemExit(1)
     except Exception as exc:
         print('[error]',str(exc)[:150])
         raise SystemExit(1)

@@ -3,6 +3,7 @@ import json
 import os
 import signal
 import subprocess
+import tempfile
 import threading
 import time
 import uuid
@@ -18,20 +19,107 @@ GAMES = {g["id"]: g for g in BUILTIN if g["id"] in ego_driver.LOCAL}
 GAMES = {'minecraft':dict(name='Minecraft',steps=3), **GAMES}
 LIMIT = 3
 TERMINAL = {"failed", "stopped"}
+MC_RETRY_DELAYS = (10, 30, 60)
 
 
 class BackgroundGames:
-    def __init__(self, python, script, cwd, env, delay=4):
+    def __init__(self, python, script, cwd, env, delay=4, *, checkpoint=None):
         self.command = [str(python), str(script), "play"]
         self.cwd, self.env, self.delay = cwd, env, delay
         self.lock = threading.Condition()
         self.jobs = {}
         self.mc_port = 25565
+        self._pending_mc = None
         self.closed = False
         self.watcher = self.latest = self.watch_thread = None
         self.watch_error = ''
         self.stopping = False
         self.watch_roles = 2
+        self.checkpoint = Path(checkpoint) if checkpoint else None
+        self._restore_mc()
+
+    def _restore_mc(self):
+        """Only restore counters. Starting any process requires a fresh user action."""
+        if not self.checkpoint:
+            return
+        try:
+            saved = json.loads(self.checkpoint.read_bytes())
+            limits = dict(roles=(1, 6), steps=(1, 100), port=(1, 65535),
+                          rounds=(0, 2**63-1), inputs=(0, 2**63-1))
+            if not isinstance(saved, dict) or saved.get("version") != 1:
+                return
+            if any(type(saved.get(k)) is not int or not lo <= saved[k] <= hi
+                   for k, (lo, hi) in limits.items()):
+                return
+            self.jobs["minecraft"] = dict(
+                game="minecraft", name="Minecraft", id=uuid.uuid4().hex,
+                state="stopped", started=None, result=None, _port=saved["port"],
+                error="已保存上次计数，续跑将重新观测现场", _proc=None, _thread=None,
+                **{k: saved[k] for k in ("roles", "steps", "rounds", "inputs")})
+        except (OSError, ValueError):
+            return
+
+    def _save_mc(self, job):
+        if not self.checkpoint or job["game"] != "minecraft":
+            return
+        tmp = None
+        try:
+            data = {k: job[k] for k in ("roles", "steps", "rounds", "inputs")}
+            data.update(version=1, port=job["_port"])
+            with tempfile.NamedTemporaryFile(dir=self.checkpoint.parent, delete=False) as out:
+                tmp = Path(out.name)
+                out.write(json.dumps(data).encode())
+            tmp.replace(self.checkpoint)
+            job.pop("saveError", None)
+        except OSError:
+            job["saveError"] = "无法保存任务进度，本次计数仅保留在内存中"
+            if tmp:
+                try:
+                    tmp.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
+    def _start_error(self, data, port):
+        """Validate under the job lock, including both sides of MC server startup."""
+        key = data["game"]
+        job = self.jobs.get(key)
+        retry = data["action"] == "retry"
+        if self.closed:
+            return "正在退出"
+        if key == "minecraft":
+            # 首次启动没有 ID；清零或续跑必须基于用户实际看到的记录。
+            if (job["id"] if job else None) != data.get("id") or (retry and not job):
+                return "任务已变更，请刷新"
+            if retry and port != job["_port"]:
+                return "本地端口已更换，请切回原端口或新开任务"
+        if job and job["state"] not in TERMINAL:
+            return "该游戏已在队列中"
+        if sum(j["state"] not in TERMINAL for j in self.jobs.values()) >= LIMIT:
+            return f"最多同时挂 {LIMIT} 款，请先停止一款"
+        if not retry:
+            roles = data.get("roles", 1)
+            if type(roles) is not int or not 1 <= roles <= 6:
+                return "角色数应为 1–6"
+            steps = data.get("steps", GAMES[key]["steps"])
+            if type(steps) is not int or not 1 <= steps <= 100:
+                return "步数需为 1–100 的整数"
+        return ""
+
+    def prepare_mc_start(self, data, port):
+        """Reserve a single launch without holding the job lock while starting Java."""
+        with self.lock:
+            if self._pending_mc is not None:
+                return None, "正在启动并行 Minecraft"
+            error = self._start_error(data, port)
+            if error:
+                return None, error
+            self._pending_mc = dict(port=port)
+            return self._pending_mc, ""
+
+    def release_mc_start(self, ticket):
+        with self.lock:
+            if self._pending_mc is ticket:
+                self._pending_mc = None
 
     def _monitor(self):
         worker = self.watcher
@@ -111,10 +199,10 @@ class BackgroundGames:
         with self.lock:
             jobs = [{k: v for k, v in j.items() if not k.startswith("_")}
                     for j in self.jobs.values()]
-            return dict(limit=LIMIT, jobs=jobs, florr=self._florr(), games=[
+            return dict(limit=LIMIT, jobs=jobs, florr=self._florr(), mcStarting=self._pending_mc is not None, games=[
                 dict(id=k, name=g["name"], steps=g["steps"]) for k, g in GAMES.items()])
 
-    def control(self, data):
+    def control(self, data, *, mc_ticket=None):
         if not isinstance(data, dict):
             return dict(ok=False, error="请求格式无效")
         action, key = data.get("action"), data.get("game")
@@ -149,32 +237,38 @@ class BackgroundGames:
                 if action == 'unwatchFlorr':
                     return dict(ok=True)
             if action == "stopAll":
+                self._pending_mc = None
                 for j in self.jobs.values():
                     self._stop(j)
                 return dict(ok=True)
             if not isinstance(key, str) or key not in GAMES:
                 return dict(ok=False, error="未支持的并行游戏")
             j = self.jobs.get(key)
-            if action == "start":
-                if j and j["state"] not in TERMINAL:
-                    return dict(ok=False, error="该游戏已在队列中")
-                if sum(x["state"] not in TERMINAL for x in self.jobs.values()) >= LIMIT:
-                    return dict(ok=False, error=f"最多同时挂 {LIMIT} 款，请先停止一款")
+            retry = action == "retry" and key == "minecraft"
+            if action == "start" or retry:
+                if key == "minecraft" and self._pending_mc is not mc_ticket:
+                    return dict(ok=False, error="启动已取消或任务已变更，请刷新")
+                port = mc_ticket["port"] if mc_ticket else self.mc_port
+                reason = self._start_error(data, port)
+                if reason:
+                    return dict(ok=False, error=reason)
                 if key!="minecraft" and not ego_driver.available():
                     return dict(ok=False, error="找不到 Ego Lite")
-                roles = data.get("roles", 1)
-                if type(roles) is not int or not 1 <= roles <= 6:
-                    return dict(ok=False, error="角色数应为 1–6")
-                steps = data.get("steps", GAMES[key]["steps"] if roles == 1 or key=="minecraft" else 5)
-                if type(steps) is not int or not 1 <= steps <= 100:
-                    return dict(ok=False, error="步数需为 1–100 的整数")
+                if key == "minecraft":
+                    self.mc_port = port
+                roles = j["roles"] if retry else data.get("roles", 1)
+                default_steps = GAMES[key]["steps"] if roles == 1 or key == "minecraft" else 5
+                steps = j["steps"] if retry else data.get("steps", default_steps)
+                # Manual continuation invalidates old UI commands and plans.
+                rounds, inputs = (j["rounds"], j["inputs"]) if retry else (0, 0)
                 j = dict(game=key, roles=roles, id=uuid.uuid4().hex, name=GAMES[key]["name"],
-                         state="waiting", rounds=0, steps=steps, inputs=0, result=None,
+                         state="waiting", rounds=rounds, steps=steps, inputs=inputs, result=None,
                          started=time.time(), error="", _proc=None, _pause=False)
                 j["_context"] = game_context.GameContext(key)
                 j["_port"] = self.mc_port
                 j["_thread"] = threading.Thread(target=self._loop, args=(j,), daemon=True)
                 self.jobs[key] = j
+                self._save_mc(j)
                 j["_thread"].start()
                 return dict(ok=True, id=j["id"])
             if not j or j["id"] != data.get("id"):
@@ -182,6 +276,11 @@ class BackgroundGames:
             if action == "stop":
                 self._stop(j)
             elif action == "dismiss" and j["state"] in TERMINAL:
+                if self.checkpoint and key == "minecraft":
+                    try:
+                        self.checkpoint.unlink(missing_ok=True)
+                    except OSError:
+                        return dict(ok=False, error="无法移除本地进度记录")
                 del self.jobs[key]
             elif action in ("pause", "resume") and j["state"] not in TERMINAL | {"stopping"}:
                 j["_pause"] = action == "pause"
@@ -196,7 +295,8 @@ class BackgroundGames:
 
     def minecraft_active(self):
         with self.lock:
-            return self.jobs.get('minecraft',{}).get('state','stopped') not in TERMINAL
+            state = self.jobs.get("minecraft", {}).get("state", "stopped")
+            return self._pending_mc is not None or state not in TERMINAL
 
     def _stop(self, job):
         if job["state"] in TERMINAL | {"stopping"}:
@@ -224,6 +324,7 @@ class BackgroundGames:
         self.lock.wait_for(lambda: j['_pause'] or j['state']=='stopping',10)
 
     def _loop(self, j):
+        timeouts = 0
         cmd = self.command + [j["game"], "--steps", str(j["steps"])]
         if j['game']=='minecraft':
             cmd = [self.command[0],str(Path(self.command[1]).with_name('team_mc.py')),
@@ -258,16 +359,33 @@ class BackgroundGames:
                         if blocked:
                             self._resource_wait(j,blocked[8:][:120])
                             continue
-                        j["error"] = next((s[:140] for s in output.splitlines()
-                                           if s.startswith("[error]")), "未收到本局结果")
+                        errors = [s for s in output.splitlines() if s.startswith("[error]")]
+                        j["error"] = errors[-1][:140] if errors else "未收到本局结果"
+                        # Start a new observation, never replay a timed-out input.
+                        # Accept the previous worker's exact timeout message too.
+                        if (j["game"] == "minecraft" and proc.returncode == 1 and not result
+                                and len(errors) == 1 and (errors[0] == "[error] timed out"
+                                    or errors[0].startswith("[error] TimeoutError: "))
+                                and timeouts < len(MC_RETRY_DELAYS)):
+                            delay = MC_RETRY_DELAYS[timeouts]
+                            timeouts += 1
+                            j.update(state="paused" if j["_pause"] else "waiting",
+                                     error=f"本轮超时 · {delay} 秒后重新观测 ({timeouts}/{len(MC_RETRY_DELAYS)})")
+                            self.lock.wait_for(lambda: j["_pause"] or j["state"] == "stopping", delay)
+                            continue
                         break
                     score = json.loads(result)
                     if not isinstance(score, dict) or score.get("game") != j["game"]:
                         raise ValueError("回合结果不匹配")
+                    count = score.get("inputs", 0)
+                    if type(count) is not int or count < 0:
+                        raise ValueError("回合输入计数无效")
+                    timeouts = 0
                     j["_context"].remember(score)
-                    j["inputs"] += int(score.get("inputs", 0))
+                    j["inputs"] += count
                     j.update(rounds=j["rounds"] + 1, result=score,
                              state="paused" if j["_pause"] else "waiting")
+                    self._save_mc(j)
                     self.lock.wait_for(lambda: j["_pause"] or j["state"] == "stopping", self.delay)
         except (OSError, ValueError, TypeError, subprocess.SubprocessError) as exc:
             j["error"] = str(exc)[:140]
@@ -279,11 +397,13 @@ class BackgroundGames:
     def shutdown(self):
         with self.lock:
             self.closed = True
+            self._pending_mc = None
             self._stop_watch()
             threads = [self.watch_thread] if self.watch_thread else []
             for j in self.jobs.values():
                 self._stop(j)
-                threads.append(j["_thread"])
+                if j["_thread"]:
+                    threads.append(j["_thread"])
         deadline = time.monotonic() + 18
         for thread in threads:
             thread.join(max(0, deadline - time.monotonic()))

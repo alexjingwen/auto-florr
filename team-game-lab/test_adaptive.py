@@ -81,5 +81,5 @@ class AdaptiveTests(unittest.TestCase):
         step.side_effect = observe
         with patch("models.decide",return_value=dict(action={})) as actor:
             play(GAME, "https://example.org", 1, "", "test", {}, self.folder)
-        actor.assert_called_once()
+        actor.assert_not_called()
         self.assertEqual(step.call_args.args[1]["action"],{})

@@ -62,6 +62,17 @@ def listener(port):
     return pid
 
 
+def stop_owned(proc):
+    """Release only a worker created by this session, even if it ignores TERM."""
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=5)
+
+
 @contextmanager
 def session(slots, *, compact=False, memory=None):
     if memory is not None:
@@ -99,8 +110,7 @@ def session(slots, *, compact=False, memory=None):
                                              *(['--owner',str(os.getpid())] if compact else []),
                                              *(['--memory',str(memory)] if memory else [])], cwd=root,
                                             stdout=log, stderr=subprocess.STDOUT)
-                    stack.callback(proc.wait)
-                    stack.callback(proc.terminate)
+                    stack.callback(stop_owned, proc)
                     deadline = time.monotonic()+60
                     while proc.poll() is None and time.monotonic() < deadline:
                         if listener(port) == proc.pid:

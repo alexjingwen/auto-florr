@@ -68,7 +68,8 @@ class Backend:
         self.models = []
         self.model = None
         self.local_items = []
-        self.background = BackgroundGames(core.PY, core.AUTOPLAY, core.APP_DIR, core.ENV)
+        self.background = BackgroundGames(core.PY, core.AUTOPLAY, core.APP_DIR, core.ENV,
+                                          checkpoint=core.APP_DIR / ".mc-background.json")
         self.web_options = []
         self.web_items = []
         self.selected_local = None
@@ -213,15 +214,16 @@ class Backend:
     def set_controller(self, value, host=None, port=None, allow=None):
         if value not in ("input", "mineflayer"):
             return {"ok": False, "error": "无效运行方式"}
-        self.controller = value
-        if host is not None:
-            self.mc_host = str(host)
-        if port is not None:
-            self.mc_port = str(port)
-        if allow is not None:
-            self.allow_control = bool(allow)
-        if value == "mineflayer" and self.allow_control:
-            self.allow_control = False
+        with self.proc_lock:
+            self.controller = value
+            if host is not None:
+                self.mc_host = str(host)
+            if port is not None:
+                self.mc_port = str(port)
+            if allow is not None:
+                self.allow_control = bool(allow)
+            if value == "mineflayer" and self.allow_control:
+                self.allow_control = False
         if value == "mineflayer" and not (self.mc_probe or {}).get("offscreenReady"):
             self.log("[视觉] 当前视觉：状态示意图（不是真实画面）", "warn")
         return {"ok": True}
@@ -611,6 +613,8 @@ class Backend:
             if (generation != getattr(self, "_generation", 0) or self._pending_play is not None
                     or self.proc is not None):
                 return {"ok": False, "error": "任务已取消或已有任务在运行"}
+            if mode == "mc" and self.background.minecraft_active():
+                return dict(ok=False, error="请先停止并行列表中的 Minecraft")
             self.web_options = ["--adaptive", "--goal=" + goal] if adaptive else []
             self.mode = "local" if mode == "mc" else mode
             # 只有显式后台自动玩 / MC 后台玩才开启续跑；手动点任何一次都关闭，避免误续跑。
@@ -814,16 +818,33 @@ class Backend:
         return {"ok": False, "error": "当前没有运行中的任务"}
 
     def background_control(self, data):
-        if isinstance(data,dict) and data.get('game')=='minecraft' and data.get('action')=='start':
-            if self.mc_loop or self._loop_kind=='mc':
-                return dict(ok=False,error='主任务正在运行 Minecraft')
-            if self.mc_host not in ('127.0.0.1','localhost','::1'):
-                return dict(ok=False,error='并行 Minecraft 使用内置本地服，请先切回本地地址')
-            result=self.mc_server_action('start',self.mc_port)
-            if not result.get('ok'):
+        if (not isinstance(data, dict) or data.get("game") != "minecraft"
+                or data.get("action") not in ("start", "retry")):
+            return self.background.control(data)
+        with self.proc_lock:
+            if self.mc_loop or self._loop_kind == "mc":
+                return dict(ok=False, error="主任务正在运行 Minecraft")
+            host = self.mc_host
+            if host not in ("127.0.0.1", "localhost", "::1"):
+                return dict(ok=False, error="并行 Minecraft 使用内置本地服，请先切回本地地址")
+            port = parse_int_strict(self.mc_port, allow_str=True)
+            if port is None or not 1 <= port <= 65535:
+                return dict(ok=False, error="MC 端口需填 1-65535 的整数")
+            ticket, reason = self.background.prepare_mc_start(data, port)
+            if reason:
+                return dict(ok=False, error=reason)
+        try:
+            result = self.mc_server_action("start", str(port))
+            if not result.get("ok"):
                 return result
-            self.background.mc_port=int(self.mc_port)
-        return self.background.control(data)
+            with self.proc_lock:
+                if self.mc_loop or self._loop_kind == "mc":
+                    return dict(ok=False, error="主任务正在运行 Minecraft")
+                if self.mc_host != host or parse_int_strict(self.mc_port, allow_str=True) != port:
+                    return dict(ok=False, error="本地服地址或端口已更换，请刷新")
+                return self.background.control(data, mc_ticket=ticket)
+        finally:
+            self.background.release_mc_start(ticket)
 
     def mc_server_action(self, action, port=None):
         """手动启停内置本地 MC 服务端；MC 后台玩进行中不允许直接关服。"""

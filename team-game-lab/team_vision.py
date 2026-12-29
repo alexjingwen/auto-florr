@@ -57,7 +57,12 @@ def verified_pointer_action(before, current, pointer, action, size):
     """Validate the model packet unchanged. Never synthesize a click or snap to center."""
     if not action or not same_button(before, current) or action.get('wheel'):
         return None
-    if any(key != 'LB' for part in action['keys'] for key in part):
+    slices = action['keys']
+    if any(part not in ([], ['LB']) for part in slices):
+        return None
+    # One verified target authorizes at most one press. A second press after
+    # release might hit a different control on the next screen.
+    if sum(1 for i, part in enumerate(slices) if part and (not i or not slices[i-1])) > 1:
         return None
     x, y = pointer[0]+action['dx'], pointer[1]+action['dy']
     if not (0 <= x < size[0] and 0 <= y < size[1]):

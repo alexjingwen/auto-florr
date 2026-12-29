@@ -90,7 +90,7 @@ class ControlTests(unittest.TestCase):
             control.side_effect=[button,button]
             florr_actor.turn(live,{'A':'before'},plan,lambda:{'A':'after'},move)
             self.assertEqual(move.call_args.args[0]['A'],
-                dict(dx=-40,dy=-24,keys=[['LB'],[]],cursor=[735,490]))
+                dict(dx=-40,dy=-24,keys=[['LB'],[]],cursor=[735,490],clickOnly=True))
             self.assertEqual(infer.call_count,4)
 
     def test_steering_has_no_drift(self):

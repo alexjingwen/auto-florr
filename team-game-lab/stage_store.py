@@ -112,12 +112,16 @@ class Stages:
                 result['stage']='start'
             elif (last.get('frame')==prior['frame'] and last.get('prior',{}).get('observed')==measured):
                 result['stage']='continue'
-                result['control']='native'
+                # An unmet milestone cannot authorize input on a web page.
+                if self.view.startswith('adaptive:web:') and result.get('control') != 'native':
+                    result['control']='wait'
+                else:
+                    result['control']='native'
                 prior['rejected']='画面和可测状态均未变化'
             else:
                 prior['review']='Qwen 根据当前画面与状态判断，非独立验收'
         if result.get('control')=='done' and (state.get('acceptance') or {}).get('complete') is False:
-            result['control']='native'
+            result['control']='wait' if self.view.startswith('adaptive:web:') else 'native'
             result['stage']='continue' if prior['task'] else 'start'
             prior['rejected']='实测验收条件尚未满足'
 

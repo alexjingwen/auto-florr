@@ -204,6 +204,9 @@ def stalled_roles(frames, recent):
         if any((r.get('roles') or {}).get(k)!='play' for r in samples):
             continue
         bars=[(r.get('score') or {}).get(k) for r in samples]
+        # A stationary fight can still earn XP. A bar reset can also be a level-up.
+        if len({v for v in bars if type(v) in (int, float)}) > 1:
+            continue
         receipts=[(r.get('inputs') or {}).get(k) for r in samples]
         changes=[(r.get('terrainChange') or {}).get(k) for r in samples]
         if all(isinstance(v,(int,float)) and v<.055 for v in changes):

@@ -212,7 +212,7 @@ def turn(live,frames,plan,capture,move):
             elif not team_vision.verified_pointer_action(controls[k],current,live.pointers[k],a,sizes[k]):
                 results[k]='模型未输出输入' if a and not (a['dx'] or a['dy'] or any(a['keys']) or a.get('wheel')) else '指针动作未通过复核'
             else:
-                actions[k]=dict(a,cursor=live.pointers[k])
+                actions[k]=dict(a,cursor=live.pointers[k],clickOnly=True)
             continue
         if not a:
             results[k]='格式或输入未获允许'
