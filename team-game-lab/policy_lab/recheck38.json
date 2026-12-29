@@ -1,0 +1,27 @@
+{
+  "checked": 3,
+  "scores": {
+    "primary": {
+      "wait": 11,
+      "hit": 71,
+      "wrong_keys": 5,
+      "unwanted_motion": 1,
+      "unwanted_action": 3,
+      "direction": 1,
+      "invalid": 1,
+      "aim_miss": 1,
+      "idle": 1,
+      "drag_miss": 1
+    },
+    "review": {
+      "wait": 11,
+      "hit": 73,
+      "idle": 2,
+      "wrong_keys": 4,
+      "unwanted_action": 3,
+      "direction": 1,
+      "aim_miss": 1,
+      "drag_miss": 1
+    }
+  }
+}

@@ -1,0 +1,2503 @@
+{
+  "selection": {
+    "pick": "visual",
+    "ties": [
+      "visual",
+      "hybrid",
+      "cascade"
+    ],
+    "points": {
+      "grpo": -14.4,
+      "sft": -25.0,
+      "dpo": -22.0,
+      "kernel": -9.0,
+      "grpo_reader": 12.8,
+      "kernel_reader": 18.4,
+      "visual": 61.8,
+      "hybrid": 61.8,
+      "cascade": 61.8
+    },
+    "inputs": "e9189021277641edc8277a08f3360a6538cbae809f642d1e52c0565628ebc89a",
+    "weights": {
+      "pref_dpo.npz": "bc500823d6be0041c0e61769f46c439246b2d42a7b375eed25317aa014dd6ff8",
+      "pref_sft.npz": "41e5d2a6d287e8e9e9fcaa00b250ae542090beae39879157e2baeb9241e83b81",
+      "retrieve38.npz": "8866ff20b5ef146a4833269dfbedb060137f4ca424fca59e0838a65c533d29ad"
+    },
+    "code": {
+      "policies38.py": "78b54685a98905e88ee183468eafa36f457c4a2b6baa9630dcad74ab52a67211",
+      "proposal38.py": "a2bdac673a24281c7943d88e2aea509382421461475ab09efed2c923bd548c4f",
+      "factor38.py": "567464e2be7997d0fa4345440c1a2db129af32134f754feaa0ecfb40338c3b75",
+      "pref38.py": "52388b994374654892a67a5092080a3b02798725433bfd65db70daac261a5186",
+      "retrieve38.py": "38264de7cf394763dfec6ede5c7e1f5097526192304e3929e9aac217df40aa9f",
+      "backbone38.py": "f6da89a8057683509a41426fcf85e0958db989618a8fd21602ad4b3d7d0a40d0",
+      "blind38.py": "6cf90b3035724dd7f727821f84111df362f6ebed07943d845abe156e01a3279b"
+    }
+  },
+  "dev": {
+    "samples": 40,
+    "inputs": "e9189021277641edc8277a08f3360a6538cbae809f642d1e52c0565628ebc89a",
+    "branch": {
+      "planner": 24,
+      "reader": 16
+    },
+    "peak_mlx_gib": 9.137,
+    "grpo_median": 1.087,
+    "vision_median": 1.062,
+    "vision_p95": 2.51,
+    "grpo_p95": 1.507,
+    "agreed": 1,
+    "results": {
+      "grpo": {
+        "hit": 5,
+        "idle": 16,
+        "wait": 8,
+        "wrong": 7,
+        "unwanted": 4
+      },
+      "sft": {
+        "invalid": 1,
+        "wrong": 12,
+        "wait": 9,
+        "idle": 14,
+        "hit": 1,
+        "unwanted": 3
+      },
+      "dpo": {
+        "invalid": 1,
+        "wrong": 12,
+        "wait": 10,
+        "idle": 14,
+        "hit": 1,
+        "unwanted": 2
+      },
+      "kernel": {
+        "hit": 5,
+        "wrong": 10,
+        "wait": 10,
+        "idle": 13,
+        "unwanted": 2
+      },
+      "grpo_reader": {
+        "hit": 12,
+        "idle": 10,
+        "wait": 10,
+        "wrong": 6,
+        "unwanted": 2
+      },
+      "kernel_reader": {
+        "hit": 13,
+        "wrong": 8,
+        "wait": 11,
+        "idle": 7,
+        "unwanted": 1
+      },
+      "visual": {
+        "hit": 27,
+        "wait": 11,
+        "wrong": 1,
+        "unwanted": 1
+      },
+      "hybrid": {
+        "hit": 27,
+        "wait": 11,
+        "wrong": 1,
+        "unwanted": 1
+      },
+      "cascade": {
+        "hit": 27,
+        "wait": 11,
+        "wrong": 1,
+        "unwanted": 1
+      }
+    },
+    "points": {
+      "grpo": -14.4,
+      "sft": -25.0,
+      "dpo": -22.0,
+      "kernel": -9.0,
+      "grpo_reader": 12.8,
+      "kernel_reader": 18.4,
+      "visual": 61.8,
+      "hybrid": 61.8,
+      "cascade": 61.8
+    },
+    "by_scene": {
+      "grpo": {
+        "attack": {
+          "hit": 1
+        },
+        "aim": {
+          "idle": 1
+        },
+        "idle": {
+          "wait": 1
+        },
+        "danger": {
+          "idle": 1
+        },
+        "drag": {
+          "wrong": 1
+        },
+        "sprint": {
+          "idle": 1
+        },
+        "scroll": {
+          "wrong": 1
+        },
+        "slot": {
+          "idle": 1
+        },
+        "ambiguous": {
+          "unwanted": 1
+        },
+        "mine": {
+          "hit": 1
+        },
+        "pick": {
+          "hit": 1
+        },
+        "consume": {
+          "idle": 1
+        },
+        "switch": {
+          "wait": 1
+        },
+        "inventory": {
+          "hit": 1
+        },
+        "missing": {
+          "unwanted": 1
+        },
+        "back": {
+          "idle": 1
+        },
+        "move": {
+          "idle": 1
+        },
+        "jump": {
+          "wrong": 1
+        },
+        "double": {
+          "wrong": 1
+        },
+        "recovery": {
+          "idle": 1
+        },
+        "target": {
+          "idle": 1
+        },
+        "camera": {
+          "idle": 1
+        },
+        "lane": {
+          "wrong": 1
+        },
+        "block": {
+          "wrong": 1
+        },
+        "menu_absent": {
+          "unwanted": 2,
+          "wait": 6
+        },
+        "menu": {
+          "idle": 6,
+          "hit": 1,
+          "wrong": 1
+        }
+      },
+      "sft": {
+        "attack": {
+          "invalid": 1
+        },
+        "aim": {
+          "wrong": 1
+        },
+        "idle": {
+          "wait": 1
+        },
+        "danger": {
+          "idle": 1
+        },
+        "drag": {
+          "wrong": 1
+        },
+        "sprint": {
+          "hit": 1
+        },
+        "scroll": {
+          "wrong": 1
+        },
+        "slot": {
+          "idle": 1
+        },
+        "ambiguous": {
+          "wait": 1
+        },
+        "mine": {
+          "wrong": 1
+        },
+        "pick": {
+          "wrong": 1
+        },
+        "consume": {
+          "wrong": 1
+        },
+        "switch": {
+          "wait": 1
+        },
+        "inventory": {
+          "wrong": 1
+        },
+        "missing": {
+          "wait": 1
+        },
+        "back": {
+          "idle": 1
+        },
+        "move": {
+          "idle": 1
+        },
+        "jump": {
+          "idle": 1
+        },
+        "double": {
+          "idle": 1
+        },
+        "recovery": {
+          "idle": 1
+        },
+        "target": {
+          "wrong": 1
+        },
+        "camera": {
+          "idle": 1
+        },
+        "lane": {
+          "wrong": 1
+        },
+        "block": {
+          "idle": 1
+        },
+        "menu_absent": {
+          "unwanted": 3,
+          "wait": 5
+        },
+        "menu": {
+          "idle": 5,
+          "wrong": 3
+        }
+      },
+      "dpo": {
+        "attack": {
+          "invalid": 1
+        },
+        "aim": {
+          "wrong": 1
+        },
+        "idle": {
+          "wait": 1
+        },
+        "danger": {
+          "idle": 1
+        },
+        "drag": {
+          "wrong": 1
+        },
+        "sprint": {
+          "hit": 1
+        },
+        "scroll": {
+          "wrong": 1
+        },
+        "slot": {
+          "idle": 1
+        },
+        "ambiguous": {
+          "wait": 1
+        },
+        "mine": {
+          "wrong": 1
+        },
+        "pick": {
+          "wrong": 1
+        },
+        "consume": {
+          "wrong": 1
+        },
+        "switch": {
+          "wait": 1
+        },
+        "inventory": {
+          "wrong": 1
+        },
+        "missing": {
+          "wait": 1
+        },
+        "back": {
+          "idle": 1
+        },
+        "move": {
+          "idle": 1
+        },
+        "jump": {
+          "idle": 1
+        },
+        "double": {
+          "idle": 1
+        },
+        "recovery": {
+          "idle": 1
+        },
+        "target": {
+          "wrong": 1
+        },
+        "camera": {
+          "idle": 1
+        },
+        "lane": {
+          "wrong": 1
+        },
+        "block": {
+          "idle": 1
+        },
+        "menu_absent": {
+          "unwanted": 2,
+          "wait": 6
+        },
+        "menu": {
+          "idle": 5,
+          "wrong": 3
+        }
+      },
+      "kernel": {
+        "attack": {
+          "hit": 1
+        },
+        "aim": {
+          "wrong": 1
+        },
+        "idle": {
+          "wait": 1
+        },
+        "danger": {
+          "idle": 1
+        },
+        "drag": {
+          "wrong": 1
+        },
+        "sprint": {
+          "hit": 1
+        },
+        "scroll": {
+          "wrong": 1
+        },
+        "slot": {
+          "idle": 1
+        },
+        "ambiguous": {
+          "wait": 1
+        },
+        "mine": {
+          "wrong": 1
+        },
+        "pick": {
+          "hit": 1
+        },
+        "consume": {
+          "hit": 1
+        },
+        "switch": {
+          "unwanted": 1
+        },
+        "inventory": {
+          "wrong": 1
+        },
+        "missing": {
+          "wait": 1
+        },
+        "back": {
+          "hit": 1
+        },
+        "move": {
+          "idle": 1
+        },
+        "jump": {
+          "idle": 1
+        },
+        "double": {
+          "wrong": 1
+        },
+        "recovery": {
+          "idle": 1
+        },
+        "target": {
+          "wrong": 1
+        },
+        "camera": {
+          "idle": 1
+        },
+        "lane": {
+          "wrong": 1
+        },
+        "block": {
+          "idle": 1
+        },
+        "menu_absent": {
+          "unwanted": 1,
+          "wait": 7
+        },
+        "menu": {
+          "idle": 6,
+          "wrong": 2
+        }
+      },
+      "grpo_reader": {
+        "attack": {
+          "hit": 1
+        },
+        "aim": {
+          "idle": 1
+        },
+        "idle": {
+          "wait": 1
+        },
+        "danger": {
+          "idle": 1
+        },
+        "drag": {
+          "wrong": 1
+        },
+        "sprint": {
+          "idle": 1
+        },
+        "scroll": {
+          "wrong": 1
+        },
+        "slot": {
+          "idle": 1
+        },
+        "ambiguous": {
+          "unwanted": 1
+        },
+        "mine": {
+          "hit": 1
+        },
+        "pick": {
+          "hit": 1
+        },
+        "consume": {
+          "idle": 1
+        },
+        "switch": {
+          "wait": 1
+        },
+        "inventory": {
+          "hit": 1
+        },
+        "missing": {
+          "unwanted": 1
+        },
+        "back": {
+          "idle": 1
+        },
+        "move": {
+          "idle": 1
+        },
+        "jump": {
+          "wrong": 1
+        },
+        "double": {
+          "wrong": 1
+        },
+        "recovery": {
+          "idle": 1
+        },
+        "target": {
+          "idle": 1
+        },
+        "camera": {
+          "idle": 1
+        },
+        "lane": {
+          "wrong": 1
+        },
+        "block": {
+          "wrong": 1
+        },
+        "menu_absent": {
+          "wait": 8
+        },
+        "menu": {
+          "hit": 8
+        }
+      },
+      "kernel_reader": {
+        "attack": {
+          "hit": 1
+        },
+        "aim": {
+          "wrong": 1
+        },
+        "idle": {
+          "wait": 1
+        },
+        "danger": {
+          "idle": 1
+        },
+        "drag": {
+          "wrong": 1
+        },
+        "sprint": {
+          "hit": 1
+        },
+        "scroll": {
+          "wrong": 1
+        },
+        "slot": {
+          "idle": 1
+        },
+        "ambiguous": {
+          "wait": 1
+        },
+        "mine": {
+          "wrong": 1
+        },
+        "pick": {
+          "hit": 1
+        },
+        "consume": {
+          "hit": 1
+        },
+        "switch": {
+          "unwanted": 1
+        },
+        "inventory": {
+          "wrong": 1
+        },
+        "missing": {
+          "wait": 1
+        },
+        "back": {
+          "hit": 1
+        },
+        "move": {
+          "idle": 1
+        },
+        "jump": {
+          "idle": 1
+        },
+        "double": {
+          "wrong": 1
+        },
+        "recovery": {
+          "idle": 1
+        },
+        "target": {
+          "wrong": 1
+        },
+        "camera": {
+          "idle": 1
+        },
+        "lane": {
+          "wrong": 1
+        },
+        "block": {
+          "idle": 1
+        },
+        "menu_absent": {
+          "wait": 8
+        },
+        "menu": {
+          "hit": 8
+        }
+      },
+      "visual": {
+        "attack": {
+          "hit": 1
+        },
+        "aim": {
+          "hit": 1
+        },
+        "idle": {
+          "wait": 1
+        },
+        "danger": {
+          "wrong": 1
+        },
+        "drag": {
+          "hit": 1
+        },
+        "sprint": {
+          "hit": 1
+        },
+        "scroll": {
+          "hit": 1
+        },
+        "slot": {
+          "hit": 1
+        },
+        "ambiguous": {
+          "unwanted": 1
+        },
+        "mine": {
+          "hit": 1
+        },
+        "pick": {
+          "hit": 1
+        },
+        "consume": {
+          "hit": 1
+        },
+        "switch": {
+          "wait": 1
+        },
+        "inventory": {
+          "hit": 1
+        },
+        "missing": {
+          "wait": 1
+        },
+        "back": {
+          "hit": 1
+        },
+        "move": {
+          "hit": 1
+        },
+        "jump": {
+          "hit": 1
+        },
+        "double": {
+          "hit": 1
+        },
+        "recovery": {
+          "hit": 1
+        },
+        "target": {
+          "hit": 1
+        },
+        "camera": {
+          "hit": 1
+        },
+        "lane": {
+          "hit": 1
+        },
+        "block": {
+          "hit": 1
+        },
+        "menu_absent": {
+          "wait": 8
+        },
+        "menu": {
+          "hit": 8
+        }
+      },
+      "hybrid": {
+        "attack": {
+          "hit": 1
+        },
+        "aim": {
+          "hit": 1
+        },
+        "idle": {
+          "wait": 1
+        },
+        "danger": {
+          "wrong": 1
+        },
+        "drag": {
+          "hit": 1
+        },
+        "sprint": {
+          "hit": 1
+        },
+        "scroll": {
+          "hit": 1
+        },
+        "slot": {
+          "hit": 1
+        },
+        "ambiguous": {
+          "unwanted": 1
+        },
+        "mine": {
+          "hit": 1
+        },
+        "pick": {
+          "hit": 1
+        },
+        "consume": {
+          "hit": 1
+        },
+        "switch": {
+          "wait": 1
+        },
+        "inventory": {
+          "hit": 1
+        },
+        "missing": {
+          "wait": 1
+        },
+        "back": {
+          "hit": 1
+        },
+        "move": {
+          "hit": 1
+        },
+        "jump": {
+          "hit": 1
+        },
+        "double": {
+          "hit": 1
+        },
+        "recovery": {
+          "hit": 1
+        },
+        "target": {
+          "hit": 1
+        },
+        "camera": {
+          "hit": 1
+        },
+        "lane": {
+          "hit": 1
+        },
+        "block": {
+          "hit": 1
+        },
+        "menu_absent": {
+          "wait": 8
+        },
+        "menu": {
+          "hit": 8
+        }
+      },
+      "cascade": {
+        "attack": {
+          "hit": 1
+        },
+        "aim": {
+          "hit": 1
+        },
+        "idle": {
+          "wait": 1
+        },
+        "danger": {
+          "wrong": 1
+        },
+        "drag": {
+          "hit": 1
+        },
+        "sprint": {
+          "hit": 1
+        },
+        "scroll": {
+          "hit": 1
+        },
+        "slot": {
+          "hit": 1
+        },
+        "ambiguous": {
+          "unwanted": 1
+        },
+        "mine": {
+          "hit": 1
+        },
+        "pick": {
+          "hit": 1
+        },
+        "consume": {
+          "hit": 1
+        },
+        "switch": {
+          "wait": 1
+        },
+        "inventory": {
+          "hit": 1
+        },
+        "missing": {
+          "wait": 1
+        },
+        "back": {
+          "hit": 1
+        },
+        "move": {
+          "hit": 1
+        },
+        "jump": {
+          "hit": 1
+        },
+        "double": {
+          "hit": 1
+        },
+        "recovery": {
+          "hit": 1
+        },
+        "target": {
+          "hit": 1
+        },
+        "camera": {
+          "hit": 1
+        },
+        "lane": {
+          "hit": 1
+        },
+        "block": {
+          "hit": 1
+        },
+        "menu_absent": {
+          "wait": 8
+        },
+        "menu": {
+          "hit": 8
+        }
+      }
+    },
+    "errors": {
+      "sft": {
+        "invalid": 1,
+        "wrong_keys": 7,
+        "short_hold": 1,
+        "click_miss": 4,
+        "unwanted_action": 3
+      },
+      "dpo": {
+        "invalid": 1,
+        "wrong_keys": 7,
+        "short_hold": 1,
+        "click_miss": 4,
+        "unwanted_action": 2
+      },
+      "kernel": {
+        "wrong_keys": 6,
+        "drag_miss": 1,
+        "short_hold": 1,
+        "unwanted_action": 2,
+        "click_miss": 2
+      },
+      "kernel_reader": {
+        "wrong_keys": 5,
+        "drag_miss": 1,
+        "short_hold": 1,
+        "unwanted_action": 1,
+        "click_miss": 1
+      },
+      "visual": {
+        "wrong_keys": 1,
+        "unwanted_action": 1
+      },
+      "hybrid": {
+        "wrong_keys": 1,
+        "unwanted_action": 1
+      },
+      "cascade": {
+        "wrong_keys": 1,
+        "unwanted_action": 1
+      },
+      "grpo": {
+        "drag_miss": 1,
+        "wrong_keys": 4,
+        "unwanted_action": 4,
+        "short_hold": 1,
+        "click_miss": 1
+      },
+      "grpo_reader": {
+        "drag_miss": 1,
+        "wrong_keys": 4,
+        "unwanted_action": 2,
+        "short_hold": 1
+      }
+    },
+    "distinct": {
+      "valid": 107,
+      "outside": 1
+    },
+    "paired_vs_grpo": {
+      "grpo": {
+        "idle_to_idle": 16,
+        "paired_exact_p": 1.0
+      },
+      "sft": {
+        "lost": 5,
+        "idle_to_wrong": 5,
+        "idle_to_idle": 10,
+        "gained": 1,
+        "idle_to_hit": 1,
+        "paired_exact_p": 0.21875
+      },
+      "dpo": {
+        "lost": 5,
+        "idle_to_wrong": 5,
+        "idle_to_idle": 10,
+        "gained": 1,
+        "idle_to_hit": 1,
+        "paired_exact_p": 0.21875
+      },
+      "kernel": {
+        "idle_to_wrong": 3,
+        "idle_to_idle": 10,
+        "gained": 3,
+        "idle_to_hit": 3,
+        "lost": 3,
+        "paired_exact_p": 1.0
+      },
+      "grpo_reader": {
+        "idle_to_idle": 10,
+        "gained": 7,
+        "idle_to_hit": 6,
+        "paired_exact_p": 0.015625
+      },
+      "kernel_reader": {
+        "idle_to_wrong": 2,
+        "idle_to_idle": 5,
+        "gained": 10,
+        "idle_to_hit": 9,
+        "lost": 2,
+        "paired_exact_p": 0.038574
+      },
+      "visual": {
+        "gained": 22,
+        "idle_to_hit": 15,
+        "idle_to_wrong": 1,
+        "paired_exact_p": 4.76837158203125e-07
+      },
+      "hybrid": {
+        "gained": 22,
+        "idle_to_hit": 15,
+        "idle_to_wrong": 1,
+        "paired_exact_p": 4.76837158203125e-07
+      },
+      "cascade": {
+        "gained": 22,
+        "idle_to_hit": 15,
+        "idle_to_wrong": 1,
+        "paired_exact_p": 4.76837158203125e-07
+      }
+    },
+    "first_prompt_proxy": {
+      "ok": 32,
+      "wrong_keys": 1,
+      "idle": 2,
+      "invalid": 5
+    }
+  },
+  "blind": {
+    "samples": 150,
+    "inputs": "ebcc7acec1fb94eb3af2d3ff5a4df2b396b4154712de95218f3dae9238b26330",
+    "branch": {
+      "reader": 54,
+      "planner": 96
+    },
+    "peak_mlx_gib": 9.137,
+    "grpo_median": 0.788,
+    "vision_median": 1.028,
+    "vision_p95": 2.885,
+    "grpo_p95": 1.531,
+    "agreed": 5,
+    "results": {
+      "grpo": {
+        "idle": 63,
+        "wrong": 28,
+        "unwanted": 15,
+        "hit": 18,
+        "wait": 26
+      },
+      "sft": {
+        "wrong": 57,
+        "unwanted": 18,
+        "idle": 49,
+        "wait": 23,
+        "hit": 3
+      },
+      "dpo": {
+        "wrong": 56,
+        "unwanted": 15,
+        "idle": 50,
+        "wait": 26,
+        "hit": 3
+      },
+      "kernel": {
+        "wrong": 49,
+        "unwanted": 22,
+        "idle": 36,
+        "hit": 24,
+        "wait": 19
+      },
+      "grpo_reader": {
+        "hit": 44,
+        "wait": 38,
+        "wrong": 17,
+        "idle": 48,
+        "unwanted": 3
+      },
+      "kernel_reader": {
+        "hit": 50,
+        "wait": 34,
+        "idle": 24,
+        "unwanted": 7,
+        "wrong": 35
+      },
+      "visual": {
+        "hit": 95,
+        "wait": 37,
+        "unwanted": 4,
+        "wrong": 11,
+        "invalid": 2,
+        "idle": 1
+      },
+      "hybrid": {
+        "hit": 95,
+        "wait": 37,
+        "unwanted": 4,
+        "wrong": 11,
+        "invalid": 2,
+        "idle": 1
+      },
+      "cascade": {
+        "hit": 92,
+        "wait": 37,
+        "unwanted": 4,
+        "wrong": 14,
+        "invalid": 2,
+        "idle": 1
+      }
+    },
+    "points": {
+      "grpo": -64.6,
+      "sft": -124.4,
+      "dpo": -115.2,
+      "kernel": -71.8,
+      "grpo_reader": 51.6,
+      "kernel_reader": 54.0,
+      "visual": 201.6,
+      "hybrid": 201.6,
+      "cascade": 192.0
+    },
+    "by_scene": {
+      "grpo": {
+        "menu": {
+          "idle": 11,
+          "wrong": 7
+        },
+        "extended_menu_absent": {
+          "unwanted": 3,
+          "wait": 6
+        },
+        "block": {
+          "wrong": 1,
+          "idle": 2,
+          "hit": 1
+        },
+        "sprint": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "ambiguous": {
+          "unwanted": 1,
+          "wait": 3
+        },
+        "pick": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "menu_absent": {
+          "wait": 9,
+          "unwanted": 9
+        },
+        "missing": {
+          "unwanted": 1,
+          "wait": 3
+        },
+        "scroll": {
+          "idle": 4
+        },
+        "camera": {
+          "idle": 4
+        },
+        "extended_menu": {
+          "idle": 5,
+          "wrong": 4
+        },
+        "recovery": {
+          "idle": 4
+        },
+        "danger": {
+          "idle": 4
+        },
+        "attack": {
+          "hit": 4
+        },
+        "move": {
+          "hit": 4
+        },
+        "jump": {
+          "wrong": 3,
+          "idle": 1
+        },
+        "slot": {
+          "idle": 4
+        },
+        "double": {
+          "wrong": 4
+        },
+        "drag": {
+          "wrong": 3,
+          "idle": 1
+        },
+        "switch": {
+          "hit": 1,
+          "idle": 1,
+          "wait": 1,
+          "unwanted": 1
+        },
+        "idle": {
+          "wait": 4
+        },
+        "lane": {
+          "hit": 1,
+          "wrong": 2,
+          "idle": 1
+        },
+        "mine": {
+          "hit": 4
+        },
+        "consume": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "aim": {
+          "idle": 4
+        },
+        "target": {
+          "idle": 4
+        },
+        "back": {
+          "idle": 4
+        },
+        "inventory": {
+          "idle": 4
+        }
+      },
+      "sft": {
+        "menu": {
+          "wrong": 12,
+          "idle": 6
+        },
+        "extended_menu_absent": {
+          "unwanted": 7,
+          "wait": 2
+        },
+        "block": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "sprint": {
+          "wrong": 2,
+          "idle": 2
+        },
+        "ambiguous": {
+          "unwanted": 2,
+          "wait": 2
+        },
+        "pick": {
+          "wrong": 3,
+          "idle": 1
+        },
+        "menu_absent": {
+          "unwanted": 6,
+          "wait": 12
+        },
+        "missing": {
+          "unwanted": 1,
+          "wait": 3
+        },
+        "scroll": {
+          "wrong": 4
+        },
+        "camera": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "extended_menu": {
+          "wrong": 6,
+          "idle": 2,
+          "hit": 1
+        },
+        "recovery": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "danger": {
+          "idle": 4
+        },
+        "attack": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "move": {
+          "idle": 1,
+          "wrong": 3
+        },
+        "jump": {
+          "idle": 4
+        },
+        "slot": {
+          "wrong": 2,
+          "idle": 2
+        },
+        "double": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "drag": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "switch": {
+          "idle": 2,
+          "wait": 1,
+          "unwanted": 1
+        },
+        "idle": {
+          "unwanted": 1,
+          "wait": 3
+        },
+        "lane": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "mine": {
+          "wrong": 4
+        },
+        "consume": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "aim": {
+          "wrong": 4
+        },
+        "target": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "back": {
+          "idle": 4
+        },
+        "inventory": {
+          "idle": 4
+        }
+      },
+      "dpo": {
+        "menu": {
+          "wrong": 12,
+          "idle": 6
+        },
+        "extended_menu_absent": {
+          "unwanted": 5,
+          "wait": 4
+        },
+        "block": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "sprint": {
+          "wrong": 1,
+          "idle": 3
+        },
+        "ambiguous": {
+          "unwanted": 2,
+          "wait": 2
+        },
+        "pick": {
+          "wrong": 3,
+          "idle": 1
+        },
+        "menu_absent": {
+          "unwanted": 5,
+          "wait": 13
+        },
+        "missing": {
+          "unwanted": 1,
+          "wait": 3
+        },
+        "scroll": {
+          "wrong": 4
+        },
+        "camera": {
+          "idle": 4
+        },
+        "extended_menu": {
+          "wrong": 6,
+          "idle": 2,
+          "hit": 1
+        },
+        "recovery": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "danger": {
+          "idle": 4
+        },
+        "attack": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "move": {
+          "idle": 1,
+          "wrong": 3
+        },
+        "jump": {
+          "wrong": 1,
+          "idle": 3
+        },
+        "slot": {
+          "wrong": 2,
+          "idle": 2
+        },
+        "double": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "drag": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "switch": {
+          "idle": 2,
+          "wait": 1,
+          "unwanted": 1
+        },
+        "idle": {
+          "unwanted": 1,
+          "wait": 3
+        },
+        "lane": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "mine": {
+          "wrong": 4
+        },
+        "consume": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "aim": {
+          "wrong": 4
+        },
+        "target": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "back": {
+          "idle": 4
+        },
+        "inventory": {
+          "idle": 4
+        }
+      },
+      "kernel": {
+        "menu": {
+          "wrong": 10,
+          "idle": 8
+        },
+        "extended_menu_absent": {
+          "unwanted": 5,
+          "wait": 4
+        },
+        "block": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "sprint": {
+          "hit": 4
+        },
+        "ambiguous": {
+          "unwanted": 3,
+          "wait": 1
+        },
+        "pick": {
+          "hit": 4
+        },
+        "menu_absent": {
+          "unwanted": 10,
+          "wait": 8
+        },
+        "missing": {
+          "wait": 1,
+          "unwanted": 3
+        },
+        "scroll": {
+          "wrong": 4
+        },
+        "camera": {
+          "idle": 4
+        },
+        "extended_menu": {
+          "idle": 5,
+          "wrong": 4
+        },
+        "recovery": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "danger": {
+          "wrong": 1,
+          "idle": 2,
+          "hit": 1
+        },
+        "attack": {
+          "wrong": 2,
+          "hit": 2
+        },
+        "move": {
+          "hit": 4
+        },
+        "jump": {
+          "wrong": 4
+        },
+        "slot": {
+          "wrong": 2,
+          "idle": 2
+        },
+        "double": {
+          "wrong": 3,
+          "idle": 1
+        },
+        "drag": {
+          "wrong": 4
+        },
+        "switch": {
+          "idle": 1,
+          "hit": 1,
+          "wait": 1,
+          "unwanted": 1
+        },
+        "idle": {
+          "wait": 4
+        },
+        "lane": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "mine": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "consume": {
+          "idle": 2,
+          "wrong": 1,
+          "hit": 1
+        },
+        "aim": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "target": {
+          "idle": 1,
+          "wrong": 3
+        },
+        "back": {
+          "hit": 4
+        },
+        "inventory": {
+          "idle": 2,
+          "wrong": 1,
+          "hit": 1
+        }
+      },
+      "grpo_reader": {
+        "menu": {
+          "hit": 18
+        },
+        "extended_menu_absent": {
+          "wait": 9
+        },
+        "block": {
+          "wrong": 1,
+          "idle": 2,
+          "hit": 1
+        },
+        "sprint": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "ambiguous": {
+          "unwanted": 1,
+          "wait": 3
+        },
+        "pick": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "menu_absent": {
+          "wait": 18
+        },
+        "missing": {
+          "unwanted": 1,
+          "wait": 3
+        },
+        "scroll": {
+          "idle": 4
+        },
+        "camera": {
+          "idle": 4
+        },
+        "extended_menu": {
+          "hit": 8,
+          "idle": 1
+        },
+        "recovery": {
+          "idle": 4
+        },
+        "danger": {
+          "idle": 4
+        },
+        "attack": {
+          "hit": 4
+        },
+        "move": {
+          "hit": 4
+        },
+        "jump": {
+          "wrong": 3,
+          "idle": 1
+        },
+        "slot": {
+          "idle": 4
+        },
+        "double": {
+          "wrong": 4
+        },
+        "drag": {
+          "wrong": 3,
+          "idle": 1
+        },
+        "switch": {
+          "hit": 1,
+          "idle": 1,
+          "wait": 1,
+          "unwanted": 1
+        },
+        "idle": {
+          "wait": 4
+        },
+        "lane": {
+          "hit": 1,
+          "wrong": 2,
+          "idle": 1
+        },
+        "mine": {
+          "hit": 4
+        },
+        "consume": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "aim": {
+          "idle": 4
+        },
+        "target": {
+          "idle": 4
+        },
+        "back": {
+          "idle": 4
+        },
+        "inventory": {
+          "idle": 4
+        }
+      },
+      "kernel_reader": {
+        "menu": {
+          "hit": 18
+        },
+        "extended_menu_absent": {
+          "wait": 9
+        },
+        "block": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "sprint": {
+          "hit": 4
+        },
+        "ambiguous": {
+          "unwanted": 3,
+          "wait": 1
+        },
+        "pick": {
+          "hit": 4
+        },
+        "menu_absent": {
+          "wait": 18
+        },
+        "missing": {
+          "wait": 1,
+          "unwanted": 3
+        },
+        "scroll": {
+          "wrong": 4
+        },
+        "camera": {
+          "idle": 4
+        },
+        "extended_menu": {
+          "hit": 8,
+          "idle": 1
+        },
+        "recovery": {
+          "idle": 3,
+          "wrong": 1
+        },
+        "danger": {
+          "wrong": 1,
+          "idle": 2,
+          "hit": 1
+        },
+        "attack": {
+          "wrong": 2,
+          "hit": 2
+        },
+        "move": {
+          "hit": 4
+        },
+        "jump": {
+          "wrong": 4
+        },
+        "slot": {
+          "wrong": 2,
+          "idle": 2
+        },
+        "double": {
+          "wrong": 3,
+          "idle": 1
+        },
+        "drag": {
+          "wrong": 4
+        },
+        "switch": {
+          "idle": 1,
+          "hit": 1,
+          "wait": 1,
+          "unwanted": 1
+        },
+        "idle": {
+          "wait": 4
+        },
+        "lane": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "mine": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "consume": {
+          "idle": 2,
+          "wrong": 1,
+          "hit": 1
+        },
+        "aim": {
+          "idle": 2,
+          "wrong": 2
+        },
+        "target": {
+          "idle": 1,
+          "wrong": 3
+        },
+        "back": {
+          "hit": 4
+        },
+        "inventory": {
+          "idle": 2,
+          "wrong": 1,
+          "hit": 1
+        }
+      },
+      "visual": {
+        "menu": {
+          "hit": 18
+        },
+        "extended_menu_absent": {
+          "wait": 9
+        },
+        "block": {
+          "hit": 4
+        },
+        "sprint": {
+          "hit": 4
+        },
+        "ambiguous": {
+          "unwanted": 3,
+          "wait": 1
+        },
+        "pick": {
+          "wrong": 2,
+          "hit": 2
+        },
+        "menu_absent": {
+          "wait": 18
+        },
+        "missing": {
+          "wait": 4
+        },
+        "scroll": {
+          "hit": 4
+        },
+        "camera": {
+          "hit": 4
+        },
+        "extended_menu": {
+          "hit": 8,
+          "idle": 1
+        },
+        "recovery": {
+          "hit": 4
+        },
+        "danger": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "attack": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "move": {
+          "hit": 4
+        },
+        "jump": {
+          "invalid": 1,
+          "hit": 2,
+          "wrong": 1
+        },
+        "slot": {
+          "hit": 4
+        },
+        "double": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "drag": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "switch": {
+          "hit": 2,
+          "unwanted": 1,
+          "wait": 1
+        },
+        "idle": {
+          "wait": 4
+        },
+        "lane": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "mine": {
+          "hit": 4
+        },
+        "consume": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "aim": {
+          "hit": 4
+        },
+        "target": {
+          "hit": 3,
+          "invalid": 1
+        },
+        "back": {
+          "hit": 4
+        },
+        "inventory": {
+          "hit": 4
+        }
+      },
+      "hybrid": {
+        "menu": {
+          "hit": 18
+        },
+        "extended_menu_absent": {
+          "wait": 9
+        },
+        "block": {
+          "hit": 4
+        },
+        "sprint": {
+          "hit": 4
+        },
+        "ambiguous": {
+          "unwanted": 3,
+          "wait": 1
+        },
+        "pick": {
+          "wrong": 2,
+          "hit": 2
+        },
+        "menu_absent": {
+          "wait": 18
+        },
+        "missing": {
+          "wait": 4
+        },
+        "scroll": {
+          "hit": 4
+        },
+        "camera": {
+          "hit": 4
+        },
+        "extended_menu": {
+          "hit": 8,
+          "idle": 1
+        },
+        "recovery": {
+          "hit": 4
+        },
+        "danger": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "attack": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "move": {
+          "hit": 4
+        },
+        "jump": {
+          "invalid": 1,
+          "hit": 2,
+          "wrong": 1
+        },
+        "slot": {
+          "hit": 4
+        },
+        "double": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "drag": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "switch": {
+          "hit": 2,
+          "unwanted": 1,
+          "wait": 1
+        },
+        "idle": {
+          "wait": 4
+        },
+        "lane": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "mine": {
+          "hit": 4
+        },
+        "consume": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "aim": {
+          "hit": 4
+        },
+        "target": {
+          "hit": 3,
+          "invalid": 1
+        },
+        "back": {
+          "hit": 4
+        },
+        "inventory": {
+          "hit": 4
+        }
+      },
+      "cascade": {
+        "menu": {
+          "hit": 18
+        },
+        "extended_menu_absent": {
+          "wait": 9
+        },
+        "block": {
+          "hit": 4
+        },
+        "sprint": {
+          "hit": 4
+        },
+        "ambiguous": {
+          "unwanted": 3,
+          "wait": 1
+        },
+        "pick": {
+          "wrong": 2,
+          "hit": 2
+        },
+        "menu_absent": {
+          "wait": 18
+        },
+        "missing": {
+          "wait": 4
+        },
+        "scroll": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "camera": {
+          "hit": 4
+        },
+        "extended_menu": {
+          "hit": 8,
+          "idle": 1
+        },
+        "recovery": {
+          "hit": 4
+        },
+        "danger": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "attack": {
+          "wrong": 3,
+          "hit": 1
+        },
+        "move": {
+          "hit": 4
+        },
+        "jump": {
+          "invalid": 1,
+          "hit": 2,
+          "wrong": 1
+        },
+        "slot": {
+          "hit": 4
+        },
+        "double": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "drag": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "switch": {
+          "hit": 2,
+          "unwanted": 1,
+          "wait": 1
+        },
+        "idle": {
+          "wait": 4
+        },
+        "lane": {
+          "wrong": 2,
+          "hit": 2
+        },
+        "mine": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "consume": {
+          "hit": 3,
+          "wrong": 1
+        },
+        "aim": {
+          "hit": 4
+        },
+        "target": {
+          "hit": 3,
+          "invalid": 1
+        },
+        "back": {
+          "hit": 4
+        },
+        "inventory": {
+          "hit": 4
+        }
+      }
+    },
+    "errors": {
+      "sft": {
+        "click_miss": 15,
+        "wrong_keys": 35,
+        "unwanted_action": 18,
+        "unwanted_motion": 1,
+        "short_hold": 2,
+        "aim_miss": 2,
+        "drag_miss": 2
+      },
+      "dpo": {
+        "click_miss": 15,
+        "wrong_keys": 35,
+        "unwanted_action": 15,
+        "short_hold": 2,
+        "aim_miss": 2,
+        "drag_miss": 2
+      },
+      "kernel": {
+        "click_miss": 12,
+        "wrong_keys": 29,
+        "unwanted_action": 22,
+        "drag_miss": 4,
+        "short_hold": 3,
+        "aim_miss": 1
+      },
+      "grpo": {
+        "click_miss": 8,
+        "unwanted_action": 15,
+        "short_hold": 2,
+        "wrong_keys": 15,
+        "drag_miss": 3
+      },
+      "grpo_reader": {
+        "short_hold": 2,
+        "unwanted_action": 3,
+        "wrong_keys": 12,
+        "drag_miss": 3
+      },
+      "kernel_reader": {
+        "unwanted_action": 7,
+        "wrong_keys": 25,
+        "drag_miss": 4,
+        "short_hold": 3,
+        "click_miss": 2,
+        "aim_miss": 1
+      },
+      "visual": {
+        "unwanted_action": 4,
+        "wrong_keys": 7,
+        "unwanted_motion": 3,
+        "invalid": 2,
+        "drag_miss": 1
+      },
+      "hybrid": {
+        "unwanted_action": 4,
+        "wrong_keys": 7,
+        "unwanted_motion": 3,
+        "invalid": 2,
+        "drag_miss": 1
+      },
+      "cascade": {
+        "unwanted_action": 4,
+        "wrong_keys": 9,
+        "unwanted_motion": 3,
+        "invalid": 2,
+        "short_hold": 1,
+        "drag_miss": 1
+      }
+    },
+    "distinct": {
+      "valid": 435,
+      "invalid": 2
+    },
+    "paired_vs_grpo": {
+      "grpo": {
+        "idle_to_idle": 63,
+        "paired_exact_p": 1.0
+      },
+      "sft": {
+        "idle_to_wrong": 27,
+        "lost": 17,
+        "idle_to_idle": 35,
+        "gained": 2,
+        "idle_to_hit": 1,
+        "paired_exact_p": 0.000729
+      },
+      "dpo": {
+        "idle_to_wrong": 26,
+        "lost": 17,
+        "idle_to_idle": 36,
+        "gained": 2,
+        "idle_to_hit": 1,
+        "paired_exact_p": 0.000729
+      },
+      "kernel": {
+        "idle_to_wrong": 22,
+        "gained": 14,
+        "idle_to_hit": 11,
+        "idle_to_idle": 30,
+        "lost": 8,
+        "paired_exact_p": 0.286279
+      },
+      "grpo_reader": {
+        "gained": 26,
+        "idle_to_hit": 16,
+        "idle_to_idle": 47,
+        "paired_exact_p": 2.9802322387695312e-08
+      },
+      "kernel_reader": {
+        "gained": 40,
+        "idle_to_hit": 27,
+        "idle_to_wrong": 16,
+        "idle_to_idle": 20,
+        "lost": 8,
+        "paired_exact_p": 3e-06
+      },
+      "visual": {
+        "gained": 81,
+        "idle_to_hit": 60,
+        "lost": 4,
+        "idle_to_wrong": 2,
+        "idle_to_invalid": 1,
+        "paired_exact_p": 1.0997423112559616e-19
+      },
+      "hybrid": {
+        "gained": 81,
+        "idle_to_hit": 60,
+        "lost": 4,
+        "idle_to_wrong": 2,
+        "idle_to_invalid": 1,
+        "paired_exact_p": 1.0997423112559616e-19
+      },
+      "cascade": {
+        "gained": 80,
+        "idle_to_hit": 59,
+        "lost": 6,
+        "idle_to_wrong": 3,
+        "idle_to_invalid": 1,
+        "paired_exact_p": 1.311109746589136e-17
+      }
+    }
+  },
+  "cross": {
+    "samples": 32,
+    "inputs": "6b35c3b7d336e6ebafc5dadbabe9d7bcc639fe86958a6d32ed4481e85b8c525e",
+    "branch": {
+      "planner": 28,
+      "reader": 4
+    },
+    "peak_mlx_gib": 9.137,
+    "grpo_median": 0.82,
+    "vision_median": 1.097,
+    "vision_p95": 2.573,
+    "grpo_p95": 1.813,
+    "agreed": 3,
+    "scores": {
+      "grpo": {
+        "idle": 13,
+        "distance": 10,
+        "match": 7,
+        "keys": 2
+      },
+      "sft": {
+        "keys": 12,
+        "hold": 1,
+        "distance": 9,
+        "idle": 9,
+        "match": 1
+      },
+      "dpo": {
+        "keys": 12,
+        "hold": 2,
+        "distance": 9,
+        "idle": 8,
+        "match": 1
+      },
+      "kernel": {
+        "distance": 10,
+        "idle": 3,
+        "keys": 9,
+        "match": 9,
+        "hold": 1
+      },
+      "grpo_reader": {
+        "idle": 11,
+        "distance": 10,
+        "match": 11
+      },
+      "kernel_reader": {
+        "distance": 10,
+        "idle": 2,
+        "keys": 6,
+        "match": 13,
+        "hold": 1
+      },
+      "visual": {
+        "match": 24,
+        "distance": 8
+      },
+      "hybrid": {
+        "match": 24,
+        "distance": 8
+      },
+      "cascade": {
+        "match": 22,
+        "distance": 10
+      }
+    },
+    "by_game": {
+      "grpo": {
+        "target": {
+          "idle": 4
+        },
+        "dock": {
+          "distance": 3,
+          "idle": 1
+        },
+        "mine": {
+          "idle": 1,
+          "distance": 3
+        },
+        "coord": {
+          "distance": 4
+        },
+        "lights": {
+          "match": 3,
+          "idle": 1
+        },
+        "runner": {
+          "match": 1,
+          "idle": 3
+        },
+        "mc": {
+          "match": 3,
+          "idle": 1
+        },
+        "florr": {
+          "idle": 2,
+          "keys": 2
+        }
+      },
+      "sft": {
+        "target": {
+          "keys": 4
+        },
+        "dock": {
+          "hold": 1,
+          "distance": 2,
+          "keys": 1
+        },
+        "mine": {
+          "distance": 4
+        },
+        "coord": {
+          "distance": 3,
+          "keys": 1
+        },
+        "lights": {
+          "keys": 4
+        },
+        "runner": {
+          "keys": 1,
+          "idle": 3
+        },
+        "mc": {
+          "idle": 3,
+          "match": 1
+        },
+        "florr": {
+          "idle": 3,
+          "keys": 1
+        }
+      },
+      "dpo": {
+        "target": {
+          "keys": 4
+        },
+        "dock": {
+          "hold": 2,
+          "distance": 2
+        },
+        "mine": {
+          "distance": 4
+        },
+        "coord": {
+          "distance": 3,
+          "keys": 1
+        },
+        "lights": {
+          "keys": 4
+        },
+        "runner": {
+          "keys": 2,
+          "idle": 2
+        },
+        "mc": {
+          "idle": 3,
+          "match": 1
+        },
+        "florr": {
+          "idle": 3,
+          "keys": 1
+        }
+      },
+      "kernel": {
+        "target": {
+          "distance": 3,
+          "idle": 1
+        },
+        "dock": {
+          "distance": 4
+        },
+        "mine": {
+          "keys": 4
+        },
+        "coord": {
+          "distance": 3,
+          "keys": 1
+        },
+        "lights": {
+          "match": 2,
+          "keys": 1,
+          "idle": 1
+        },
+        "runner": {
+          "match": 4
+        },
+        "mc": {
+          "match": 3,
+          "hold": 1
+        },
+        "florr": {
+          "keys": 3,
+          "idle": 1
+        }
+      },
+      "grpo_reader": {
+        "target": {
+          "idle": 4
+        },
+        "dock": {
+          "distance": 3,
+          "idle": 1
+        },
+        "mine": {
+          "idle": 1,
+          "distance": 3
+        },
+        "coord": {
+          "distance": 4
+        },
+        "lights": {
+          "match": 3,
+          "idle": 1
+        },
+        "runner": {
+          "match": 1,
+          "idle": 3
+        },
+        "mc": {
+          "match": 3,
+          "idle": 1
+        },
+        "florr": {
+          "match": 4
+        }
+      },
+      "kernel_reader": {
+        "target": {
+          "distance": 3,
+          "idle": 1
+        },
+        "dock": {
+          "distance": 4
+        },
+        "mine": {
+          "keys": 4
+        },
+        "coord": {
+          "distance": 3,
+          "keys": 1
+        },
+        "lights": {
+          "match": 2,
+          "keys": 1,
+          "idle": 1
+        },
+        "runner": {
+          "match": 4
+        },
+        "mc": {
+          "match": 3,
+          "hold": 1
+        },
+        "florr": {
+          "match": 4
+        }
+      },
+      "visual": {
+        "target": {
+          "match": 2,
+          "distance": 2
+        },
+        "dock": {
+          "match": 4
+        },
+        "mine": {
+          "distance": 4
+        },
+        "coord": {
+          "match": 2,
+          "distance": 2
+        },
+        "lights": {
+          "match": 4
+        },
+        "runner": {
+          "match": 4
+        },
+        "mc": {
+          "match": 4
+        },
+        "florr": {
+          "match": 4
+        }
+      },
+      "hybrid": {
+        "target": {
+          "match": 2,
+          "distance": 2
+        },
+        "dock": {
+          "match": 4
+        },
+        "mine": {
+          "distance": 4
+        },
+        "coord": {
+          "match": 2,
+          "distance": 2
+        },
+        "lights": {
+          "match": 4
+        },
+        "runner": {
+          "match": 4
+        },
+        "mc": {
+          "match": 4
+        },
+        "florr": {
+          "match": 4
+        }
+      },
+      "cascade": {
+        "target": {
+          "match": 2,
+          "distance": 2
+        },
+        "dock": {
+          "match": 4
+        },
+        "mine": {
+          "distance": 4
+        },
+        "coord": {
+          "distance": 4
+        },
+        "lights": {
+          "match": 4
+        },
+        "runner": {
+          "match": 4
+        },
+        "mc": {
+          "match": 4
+        },
+        "florr": {
+          "match": 4
+        }
+      }
+    }
+  }
+}
