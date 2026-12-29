@@ -1,0 +1,8 @@
+*/
+*.jsonl
+*.safetensors
+*.sha256
+*.log
+*.png
+*.zip
+STOP

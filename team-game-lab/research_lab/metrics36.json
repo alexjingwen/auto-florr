@@ -1,0 +1,900 @@
+{
+  "count": 912,
+  "metrics": {
+    "base": {
+      "known_act": {
+        "idle": 17,
+        "wrong_keys": 1
+      },
+      "novel_wait": {
+        "ok": 13,
+        "unwanted_action": 5
+      },
+      "known_wait": {
+        "ok": 12,
+        "unwanted_action": 6
+      },
+      "novel_act": {
+        "idle": 12,
+        "wrong_keys": 6
+      },
+      "native_act": {
+        "idle": 62,
+        "wrong_keys": 13,
+        "drag_miss": 2,
+        "short_hold": 2,
+        "direction": 1,
+        "aim_miss": 2
+      },
+      "native_wait": {
+        "ok": 13,
+        "invalid": 1
+      }
+    },
+    "r35_x05": {
+      "known_act": {
+        "idle": 15,
+        "click_miss": 3
+      },
+      "novel_wait": {
+        "unwanted_action": 1,
+        "ok": 17
+      },
+      "known_wait": {
+        "ok": 15,
+        "unwanted_action": 3
+      },
+      "novel_act": {
+        "idle": 15,
+        "wrong_keys": 3
+      },
+      "native_act": {
+        "idle": 60,
+        "wrong_keys": 6,
+        "short_hold": 2,
+        "ok": 12,
+        "click_miss": 1,
+        "drag_miss": 1
+      },
+      "native_wait": {
+        "unwanted_action": 2,
+        "ok": 11,
+        "invalid": 1
+      }
+    },
+    "old": {
+      "known_act": {
+        "ok": 12,
+        "invalid": 1,
+        "click_miss": 5
+      },
+      "novel_wait": {
+        "ok": 18
+      },
+      "known_wait": {
+        "ok": 18
+      },
+      "novel_act": {
+        "idle": 18
+      }
+    },
+    "new": {
+      "known_act": {
+        "ok": 18
+      },
+      "novel_wait": {
+        "ok": 18
+      },
+      "known_wait": {
+        "ok": 18
+      },
+      "novel_act": {
+        "idle": 18
+      }
+    },
+    "gated": {
+      "known_act": {
+        "ok": 18
+      },
+      "novel_wait": {
+        "ok": 18
+      },
+      "known_wait": {
+        "ok": 18
+      },
+      "novel_act": {
+        "idle": 18
+      }
+    },
+    "guarded": {
+      "known_act": {
+        "ok": 15,
+        "idle": 3
+      },
+      "novel_wait": {
+        "ok": 18
+      },
+      "known_wait": {
+        "ok": 18
+      },
+      "novel_act": {
+        "idle": 18
+      }
+    },
+    "whole": {
+      "known_act": {
+        "ok": 18
+      },
+      "novel_wait": {
+        "unwanted_action": 2,
+        "ok": 16
+      },
+      "known_wait": {
+        "ok": 14,
+        "invalid": 1,
+        "unwanted_action": 3
+      },
+      "novel_act": {
+        "ok": 18
+      }
+    },
+    "hybrid": {
+      "known_act": {
+        "ok": 18
+      },
+      "novel_wait": {
+        "unwanted_action": 2,
+        "ok": 16
+      },
+      "known_wait": {
+        "ok": 14,
+        "invalid": 1,
+        "unwanted_action": 3
+      },
+      "novel_act": {
+        "ok": 18
+      }
+    },
+    "region": {
+      "known_act": {
+        "ok": 18
+      },
+      "novel_wait": {
+        "ok": 18
+      },
+      "known_wait": {
+        "ok": 18
+      },
+      "novel_act": {
+        "ok": 18
+      }
+    },
+    "small": {
+      "known_act": {
+        "ok": 18
+      },
+      "novel_wait": {
+        "ok": 18
+      },
+      "known_wait": {
+        "ok": 18
+      },
+      "novel_act": {
+        "ok": 18
+      }
+    }
+  },
+  "model_seconds": {
+    "whole": {
+      "mean": 2.4078,
+      "median": 2.348
+    },
+    "region": {
+      "mean": 1.0654,
+      "median": 1.055
+    },
+    "small": {
+      "mean": 1.8616,
+      "median": 1.7887
+    }
+  },
+  "panels": {
+    "before": {
+      "scores": {
+        "total": {
+          "hit": 232,
+          "wait": 52,
+          "idle": 12
+        },
+        "clear": {
+          "hit": 20,
+          "wait": 4
+        },
+        "gate": {
+          "hit": 20,
+          "wait": 4
+        },
+        "dock": {
+          "hit": 20,
+          "wait": 4
+        },
+        "echo": {
+          "hit": 20,
+          "wait": 4
+        },
+        "festival": {
+          "hit": 20,
+          "wait": 4
+        },
+        "forge": {
+          "hit": 18,
+          "wait": 4
+        },
+        "fleet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "raid": {
+          "hit": 18,
+          "wait": 4
+        },
+        "cabinet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "harbor": {
+          "hit": 17,
+          "idle": 1,
+          "wait": 4
+        },
+        "studio": {
+          "hit": 17,
+          "idle": 1,
+          "wait": 4
+        },
+        "orbit": {
+          "hit": 13,
+          "idle": 5,
+          "wait": 4
+        },
+        "post": {
+          "hit": 13,
+          "idle": 5,
+          "wait": 4
+        }
+      },
+      "reasons": {
+        "predicted": 232,
+        "low_word_confidence": 64
+      },
+      "diagnostics": {},
+      "mean_ms": 11.98,
+      "median_ms": 9.7
+    },
+    "after": {
+      "scores": {
+        "total": {
+          "hit": 219,
+          "wait": 52,
+          "bad": 13,
+          "idle": 12
+        },
+        "clear": {
+          "hit": 20,
+          "wait": 4
+        },
+        "gate": {
+          "hit": 20,
+          "wait": 4
+        },
+        "dock": {
+          "hit": 20,
+          "wait": 4
+        },
+        "echo": {
+          "hit": 10,
+          "bad": 10,
+          "wait": 4
+        },
+        "festival": {
+          "hit": 20,
+          "wait": 4
+        },
+        "forge": {
+          "hit": 18,
+          "wait": 4
+        },
+        "fleet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "raid": {
+          "hit": 17,
+          "bad": 1,
+          "wait": 4
+        },
+        "cabinet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "harbor": {
+          "hit": 16,
+          "bad": 1,
+          "idle": 1,
+          "wait": 4
+        },
+        "studio": {
+          "hit": 16,
+          "idle": 1,
+          "bad": 1,
+          "wait": 4
+        },
+        "orbit": {
+          "hit": 13,
+          "idle": 5,
+          "wait": 4
+        },
+        "post": {
+          "hit": 13,
+          "idle": 5,
+          "wait": 4
+        }
+      },
+      "reasons": {
+        "predicted": 232,
+        "low_word_confidence": 64
+      },
+      "diagnostics": {
+        "sent_wrong": 12,
+        "blocked": 1
+      },
+      "mean_ms": 10.99,
+      "median_ms": 8.9
+    },
+    "isolated": {
+      "scores": {
+        "total": {
+          "hit": 232,
+          "wait": 52,
+          "idle": 12
+        },
+        "clear": {
+          "hit": 20,
+          "wait": 4
+        },
+        "gate": {
+          "hit": 20,
+          "wait": 4
+        },
+        "dock": {
+          "hit": 20,
+          "wait": 4
+        },
+        "echo": {
+          "hit": 20,
+          "wait": 4
+        },
+        "festival": {
+          "hit": 20,
+          "wait": 4
+        },
+        "forge": {
+          "hit": 18,
+          "wait": 4
+        },
+        "fleet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "raid": {
+          "hit": 18,
+          "wait": 4
+        },
+        "cabinet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "harbor": {
+          "hit": 17,
+          "idle": 1,
+          "wait": 4
+        },
+        "studio": {
+          "hit": 17,
+          "idle": 1,
+          "wait": 4
+        },
+        "orbit": {
+          "hit": 13,
+          "idle": 5,
+          "wait": 4
+        },
+        "post": {
+          "hit": 13,
+          "idle": 5,
+          "wait": 4
+        }
+      },
+      "reasons": {
+        "predicted": 232,
+        "low_word_confidence": 64
+      },
+      "diagnostics": {},
+      "mean_ms": 17.39,
+      "median_ms": 13.25
+    },
+    "oldtest": {
+      "scores": {
+        "total": {
+          "hit": 232,
+          "wait": 52,
+          "idle": 12
+        },
+        "clear": {
+          "hit": 20,
+          "wait": 4
+        },
+        "gate": {
+          "hit": 20,
+          "wait": 4
+        },
+        "dock": {
+          "hit": 20,
+          "wait": 4
+        },
+        "echo": {
+          "hit": 20,
+          "wait": 4
+        },
+        "festival": {
+          "hit": 20,
+          "wait": 4
+        },
+        "forge": {
+          "hit": 18,
+          "wait": 4
+        },
+        "fleet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "raid": {
+          "hit": 18,
+          "wait": 4
+        },
+        "cabinet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "harbor": {
+          "hit": 16,
+          "idle": 2,
+          "wait": 4
+        },
+        "studio": {
+          "hit": 17,
+          "idle": 1,
+          "wait": 4
+        },
+        "orbit": {
+          "hit": 13,
+          "idle": 5,
+          "wait": 4
+        },
+        "post": {
+          "hit": 14,
+          "idle": 4,
+          "wait": 4
+        }
+      },
+      "reasons": {
+        "predicted": 232,
+        "low_word_confidence": 64
+      },
+      "diagnostics": {},
+      "mean_ms": 14.04,
+      "median_ms": 9.7
+    },
+    "test": {
+      "scores": {
+        "total": {
+          "hit": 232,
+          "wait": 52,
+          "idle": 12
+        },
+        "clear": {
+          "hit": 20,
+          "wait": 4
+        },
+        "gate": {
+          "hit": 20,
+          "wait": 4
+        },
+        "dock": {
+          "hit": 20,
+          "wait": 4
+        },
+        "echo": {
+          "hit": 20,
+          "wait": 4
+        },
+        "festival": {
+          "hit": 20,
+          "wait": 4
+        },
+        "forge": {
+          "hit": 18,
+          "wait": 4
+        },
+        "fleet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "raid": {
+          "hit": 18,
+          "wait": 4
+        },
+        "cabinet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "harbor": {
+          "hit": 16,
+          "idle": 2,
+          "wait": 4
+        },
+        "studio": {
+          "hit": 17,
+          "idle": 1,
+          "wait": 4
+        },
+        "orbit": {
+          "hit": 13,
+          "idle": 5,
+          "wait": 4
+        },
+        "post": {
+          "hit": 14,
+          "idle": 4,
+          "wait": 4
+        }
+      },
+      "reasons": {
+        "predicted": 232,
+        "low_word_confidence": 64
+      },
+      "diagnostics": {},
+      "mean_ms": 20.42,
+      "median_ms": 14.6
+    },
+    "verify": {
+      "scores": {
+        "total": {
+          "hit": 242,
+          "wait": 52,
+          "idle": 2
+        },
+        "clear": {
+          "hit": 20,
+          "wait": 4
+        },
+        "gate": {
+          "hit": 20,
+          "wait": 4
+        },
+        "dock": {
+          "hit": 20,
+          "wait": 4
+        },
+        "echo": {
+          "hit": 20,
+          "wait": 4
+        },
+        "festival": {
+          "hit": 20,
+          "wait": 4
+        },
+        "forge": {
+          "hit": 18,
+          "wait": 4
+        },
+        "fleet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "raid": {
+          "hit": 18,
+          "wait": 4
+        },
+        "cabinet": {
+          "hit": 18,
+          "wait": 4
+        },
+        "harbor": {
+          "hit": 16,
+          "idle": 2,
+          "wait": 4
+        },
+        "studio": {
+          "hit": 18,
+          "wait": 4
+        },
+        "orbit": {
+          "hit": 18,
+          "wait": 4
+        },
+        "post": {
+          "hit": 18,
+          "wait": 4
+        }
+      },
+      "reasons": {
+        "predicted": 232,
+        "no_unique_match": 42,
+        "no_boxes": 6,
+        "low_word_confidence": 4,
+        "invalid_transcript": 2,
+        "transcribed": 10
+      },
+      "diagnostics": {
+        "rejected_absent": 6,
+        "rejected_present": 2,
+        "verified_hit": 10
+      },
+      "mean_ms": 433.39,
+      "median_ms": 20.0
+    },
+    "sparse": {
+      "scores": {
+        "total": {
+          "idle": 4,
+          "hit": 32,
+          "wait": 8
+        },
+        "harbor": {
+          "idle": 4,
+          "hit": 32,
+          "wait": 8
+        }
+      },
+      "reasons": {
+        "no_boxes": 12,
+        "predicted": 32
+      },
+      "diagnostics": {
+        "rejected_present": 4,
+        "rejected_absent": 8
+      },
+      "mean_ms": 30.98,
+      "median_ms": 26.35
+    },
+    "dense": {
+      "scores": {
+        "total": {
+          "hit": 35,
+          "wait": 8,
+          "idle": 1
+        },
+        "harbor": {
+          "hit": 35,
+          "wait": 8,
+          "idle": 1
+        }
+      },
+      "reasons": {
+        "transcribed": 3,
+        "predicted": 32,
+        "no_unique_match": 9
+      },
+      "diagnostics": {
+        "verified_hit": 3
+      },
+      "mean_ms": 1117.32,
+      "median_ms": 23.5
+    }
+  },
+  "changes": {
+    "before_after": {
+      "same_png": 244,
+      "same_start": 177,
+      "missed_to_hit": 0,
+      "hit_to_missed": 13
+    },
+    "before_isolated": {
+      "same_png": 294,
+      "same_start": 184,
+      "missed_to_hit": 0,
+      "hit_to_missed": 0
+    },
+    "oldtest_test": {
+      "same_png": 295,
+      "same_start": 188,
+      "missed_to_hit": 0,
+      "hit_to_missed": 0
+    },
+    "test_verify": {
+      "same_png": 241,
+      "same_start": 282,
+      "missed_to_hit": 10,
+      "hit_to_missed": 0
+    },
+    "sparse_dense": {
+      "same_png": 1,
+      "same_start": 39,
+      "missed_to_hit": 3,
+      "hit_to_missed": 0
+    }
+  },
+  "florr": {
+    "observed": {
+      "old": {
+        "ok": 10,
+        "idle": 1
+      },
+      "new": {
+        "ok": 10,
+        "idle": 1
+      },
+      "guarded": {
+        "idle": 11
+      },
+      "stable": {
+        "ok": 10,
+        "idle": 1
+      }
+    },
+    "subset4": {
+      "old": {
+        "ok": 4
+      },
+      "new": {
+        "ok": 4
+      },
+      "guarded": {
+        "idle": 4
+      },
+      "stable": {
+        "ok": 4
+      }
+    },
+    "arrow": {
+      "old": {
+        "ok": 72,
+        "wrong": 2
+      },
+      "new": {
+        "ok": 72,
+        "wrong": 2
+      },
+      "guarded": {
+        "idle": 73,
+        "wrong": 1
+      },
+      "stable": {
+        "ok": 72,
+        "wrong": 2
+      },
+      "paired": {
+        "idle": 73,
+        "wrong": 1
+      },
+      "isolated": {
+        "ok": 72,
+        "idle": 2
+      }
+    },
+    "reticle": {
+      "old": {
+        "wrong": 71,
+        "ok": 3
+      },
+      "new": {
+        "ok": 73,
+        "wrong": 1
+      },
+      "guarded": {
+        "idle": 74
+      },
+      "stable": {
+        "ok": 73,
+        "wrong": 1
+      },
+      "paired": {
+        "idle": 74
+      },
+      "isolated": {
+        "ok": 74
+      }
+    },
+    "backgrounds": 37
+  },
+  "color": {
+    "history": {
+      "count": 11,
+      "gray": 1,
+      "color": 10
+    },
+    "unmarked": {
+      "count": 37,
+      "gray": 0,
+      "color": 37
+    },
+    "color_replay": {
+      "idle": 1,
+      "miss": 1,
+      "ok": 3,
+      "invalid": 6
+    }
+  },
+  "refined": {
+    "observed-确定": {
+      "ok": 9,
+      "miss": 1,
+      "idle": 1
+    },
+    "observed-确认": {
+      "wait": 11
+    },
+    "paired-确定": {
+      "ok": 36,
+      "invalid": 1
+    },
+    "paired-确认": {
+      "wait": 36,
+      "invalid": 1
+    }
+  },
+  "holdout": {
+    "localized": 357,
+    "skip": 35,
+    "blank_rejected": 56,
+    "duplicate_rejected": 55,
+    "duplicate_accepted": 1
+  },
+  "swap": {
+    "novel_menu_absent": {
+      "ok": 18
+    },
+    "novel_menu_duplicate": {
+      "ok": 18
+    },
+    "known_menu_absent": {
+      "ok": 18
+    },
+    "known_menu": {
+      "ok": 17,
+      "idle": 1
+    },
+    "novel_menu": {
+      "ok": 17,
+      "click_miss": 1
+    },
+    "known_menu_duplicate": {
+      "ok": 17,
+      "unwanted_action": 1
+    }
+  },
+  "fused_retest": {
+    "main": {
+      "menu": {
+        "ok": 36
+      },
+      "menu_absent": {
+        "ok": 36
+      }
+    },
+    "swap": {
+      "menu_absent": {
+        "ok": 36
+      },
+      "menu_duplicate": {
+        "ok": 36
+      },
+      "menu": {
+        "ok": 35,
+        "idle": 1
+      }
+    }
+  },
+  "cursor_sha256": "002fe7dc352981dfe2478e454e9d969f486de6f2ee2b0fcbc52c45e8c4cc744f"
+}
