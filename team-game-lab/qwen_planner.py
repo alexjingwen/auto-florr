@@ -19,6 +19,15 @@ MODEL = 'qwen3.8-flash-next'
 WEB_CONTROLS = ('native', 'wait', 'done')
 
 
+# Projection-specific planning and history isolation adapted from PR #4 (9d08394).
+def mc_view_note(view):
+    if view == '俯视状态示意图':
+        return '输入是俯视状态示意图，中心黄色为自己，上方为前进方向，右侧为自身右方。空白区域不代表可通行。'
+    if view == '第一人称区块渲染':
+        return '输入是第一人称区块渲染，没有客户端HUD、物品图标、裂纹动画、选中框或生物模型。'
+    return '视图类型未知，不推测方向。'
+
+
 STAGE_POLICY = (
     "【阶段规划】你负责决定下一项游戏世界中可验收的结果，Lumine2独立决定执行细节。"
     "task只写一句简短的结果目标，给出可辨认的对象或目的地和达成状态。"
@@ -310,6 +319,32 @@ class Planner:
         self.last_start = 0
         self.snapshot = (0, goal)
         self.control = "native"
+        self.mc_view = None
+        self._mc_view_pending = False
+
+    def prepare_mc_view(self, view):
+        if self.mc_view is not None and self.mc_view != view:
+            self._mc_view_pending = True
+        if self._mc_view_pending:
+            # The worker owns the old observation until it finishes. Its
+            # snapshot must not be used, even if the renderer changes back.
+            if self.worker and self.worker.is_alive():
+                return False
+            self.task = self.evidence = ""
+            self.progress, self.recent_tasks = [], []
+            self.snapshot = (0, self.goal)
+            self.current = self.goal
+            self.started, self.retry = False, 0
+            if self.profile:
+                for key in ("system", "route", "route_goal", "guide_refs", "guide_notes"):
+                    self.profile.pop(key, None)
+                self.changed = True
+            if self.stages:
+                self.stages.route = ""
+            self._mc_view_pending = False
+        self.mc_view = view
+        return True
+
     def update(self, frame, feedback="", sync=False):
         if not self.enabled or time.monotonic() < self.retry:
             return self.current
@@ -341,6 +376,8 @@ class Planner:
                     old = json.loads(self.file.read_text())
                     clean(old['system'], 600)
                 except (OSError, ValueError, KeyError, TypeError):
+                    old = {}
+                if self.mc_view and old.get("mcView") != self.mc_view:
                     old = {}
                 marker = CACHE / "refresh.request"
                 if marker.exists() and marker.stat().st_mtime > old.get("searched",0):
@@ -380,7 +417,7 @@ class Planner:
                 inventory = observation.get("inventory")
                 # Preserve full evidence on disk, send compact measurements to the planner.
                 recent = observation.get("recent",[])
-                concise = {k:v for k,v in observation.items() if k!="recent"}
+                concise = {k:v for k,v in observation.items() if k not in ("recent", "view")}
                 concise["recent"] = [dict(idle=x.get("idle"),keys=sorted(set(x.get("input",[]))),
                     position=x.get("position"),inputState=x.get("inputState"),taskVersion=x.get("task"),mouse=x.get("mouse"),cursor=x.get("cursor"),ignored=x.get("ignored"),effect=x.get("effect")) for x in recent]
                 feedback=json.dumps(concise,ensure_ascii=False,separators=(",",":"))
@@ -396,7 +433,7 @@ class Planner:
                     f"最近几次规划的实测对照 {self.progress}。评估上一任务。"
                     "assessment基于实测说明当前进度和主要障碍。mission保持长期意图。"
                     "区分可见与可达，评估距离、高差和遮挡。不能将画外事物视为已知。"
-                    "输入是第一人称方块渲染，没有客户端HUD、物品图标、裂纹动画、选中框或生物模型。"
+                    f"{mc_view_note(observation.get('view'))}"
                     "支持移动、视角、跳跃、快捷栏、左右键与连续按住，held为当前按住的键，timedOut为超时释放。没有菜单、合成接口。"
                     "cursor是当前可触及方块，null表示未指向可触及方块。库存净变化："+evidence+
                     "。库存总量不等于本轮收获。近期动作是输入记录，不代表成功。实测数据："+feedback)
@@ -445,6 +482,8 @@ class Planner:
                 if self.stages.route and not route:prompt+=" 上一次路线仅供复核："+self.stages.route[:360]
                 if self.stages.version:prompt+=" 实际版本："+self.stages.version
             result = ask(prompt,frame)
+            if self._mc_view_pending:
+                return
             if self.stages:
                 self.stages.review(result,frame,observation,prior)
                 if prior.get('rejected'):print('[验收] '+prior['rejected'],flush=True)
@@ -470,6 +509,8 @@ class Planner:
                     and self.task == render_task(result) and len(recent)>=2
                     and all(x.get("idle") for x in recent[-2:])):
                 result = ask(prompt + " 明确阶段决策和验收标准，避免重复空泛目标。",frame)
+                if self._mc_view_pending:
+                    return
             keep = (self.autonomous and self.task
                     and result.get("stage") == "continue")
             task = self.task if keep else render_task(result)
@@ -484,6 +525,8 @@ class Planner:
             if "system" not in p:
                 p["system"] = clean(result["system"],600)
             if not self.adaptive and (not self.version or getattr(self,"changed",False)):
+                if self.mc_view:
+                    p["mcView"] = self.mc_view
                 self._save(self.file,p)
                 self.changed=False
             instruction = f"游戏专属规则：{p['system']}\n总目标：{self.goal}\n当前任务：{task}"

@@ -17,7 +17,7 @@ class TestRoute(unittest.TestCase):
             frame = q.CACHE / "frame"
             frame.write_bytes(b"fixture")
             if p.stages: p.stages.bind(p, {})
-            ans=dict(route="取得目标后结算",sources="无",mission="得分",assessment="未知",task="靠近目标",evidence="距离变小")
+            ans=dict(control="native",route="取得目标后结算",sources="无",mission="得分",assessment="未知",task="靠近目标",evidence="距离变小")
             with patch.object(q,"ask",side_effect=[ans,dict(ans,task="转向目标")]) as ask:
                 p._refresh(frame,"{}")
                 p._refresh(frame,json.dumps(dict(recent=[dict(idle=True)])))

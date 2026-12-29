@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from qwen_planner import Planner
+from qwen_planner import Planner, mc_view_note
 
 
 @dataclass
@@ -27,7 +27,8 @@ class Decision:
         elif obs.get("sameFrame") and obs.get("recent"):
             feedback = "前次输入后画面未变。请自主判断是否继续按住、释放或改变操作。"
         task = self.instruction.rpartition("当前目标：")[2] if self.version else self.instruction
-        return (f"当前目标：{task}\n当前按住：{held}。{feedback}"
+        view = mc_view_note(obs.get("view")) if obs.get("surface") == "minecraft" else ""
+        return (f"{view}当前目标：{task}\n当前按住：{held}。{feedback}"
                 "根据当前画面直接操作，需要等待才保持静止。末片仍按下的键会持续到下次输入，"
                 "最长8秒。短按需在本包内松开，下一片省略即松开。")
 
@@ -44,11 +45,20 @@ class AdaptiveLoop:
         view = identity if surface == "minecraft" else f"adaptive:{surface}:{identity}"
         self.planner = Planner(game, model, goal, view)
         self.stalled = 0
+        self._view_start = 0
 
     def observe(self, frame, state, rows):
         frame = str(frame)
         frame_id = hashlib.sha256(Path(frame).read_bytes()).hexdigest()[:16]
-        recent = [r for r in rows[-4:] if r.get("frameId")]
+        ready = True
+        if self.surface == "minecraft":
+            view = state.get("view") or "未知视图"
+            if self.planner.mc_view != view:
+                # Skipped observations do not create rows. Remember the boundary
+                # even if the rendering mode switches back while Qwen is busy.
+                self._view_start = len(rows)
+            ready = self.planner.prepare_mc_view(view)
+        recent = [r for r in rows[max(self._view_start, len(rows)-4):] if r.get("frameId")]
         prev = recent[-1] if recent else None
         same = frame_id == prev["frameId"] if prev else None
         stalled = prev and (same or not prev.get("commands") or prev.get("ignored"))
@@ -63,6 +73,8 @@ class AdaptiveLoop:
                                 position=r["observation"].get("pos"),
                                 hud=r["observation"].get("hud"), task=r["taskVersion"])
                            for r in recent])
+        if not ready:
+            return Decision(0, self.planner.goal, [frame], [], frame_id, obs)
         self.planner.update(frame, json.dumps(obs, ensure_ascii=False))
         version, instruction = self.planner.snapshot
         frames, history = [frame], []
