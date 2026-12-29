@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumine2 · 奖励分配实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142831;background:#f4f6f7;font:15px/1.65 system-ui,"PingFang SC",sans-serif}main{max-width:1220px;margin:auto;padding:40px 30px 60px}h1{font-size:clamp(28px,4vw,42px);line-height:1.2;margin:.4em 0;letter-spacing:-.03em}p{margin:.5em 0;color:#475f67}h2{font-size:22px;margin-top:1.6em}small{color:#196f66;font-weight:700;letter-spacing:.1em}section{background:white;border:1px solid #dfe7ea;border-radius:16px;margin-top:26px;overflow:hidden}nav,aside{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 21px}nav{background:#e8eff1}button{background:white;color:#1a3e49;border:1px solid #ccd9dd;border-radius:10px;padding:10px 15px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#153942;color:white;border-color:#153942}input{width:160px;accent-color:#147d71;vertical-align:middle}output{font-weight:bold;display:inline-block;width:3em;font-variant-numeric:tabular-nums}aside span{display:inline-flex;align-items:center;gap:6px}i{display:inline-block;width:12px;height:12px;border-radius:2px}.wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:12px;text-align:right;border-bottom:1px solid #e8edef}th{background:#f7fafb;color:#536976;font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:22px}td:last-child,th:last-child{padding-right:22px}tr.chosen{background:#e8f7f1;font-weight:650}td b{color:#097468}.bar{height:13px;display:flex;min-width:145px;border-radius:3px;overflow:hidden;background:#d9e3e7}.bar i{height:100%;border-radius:0}.hit{background:#16836b}.idle{background:#b4c6cf}.err{background:#de7950}footer{padding:15px 22px;color:#516970;font-size:14px}#menus{margin-top:10px}#menus th,#menus td{text-align:center}#menus td:first-child{text-align:left}@media(max-width:720px){main{padding:24px 12px}nav,aside{padding:12px;gap:8px}td,th{padding:9px}button{font-size:13px;padding:8px}}
+</style>
+<main>
+<small>LUMINE2　/　实验 35</small>
+<h1>怎样减少无意义的空动作</h1>
+<p id="intro"></p>
+<section><nav><button data-set="browser">浏览器盲测</button><button data-set="history">八款游戏回放</button><button data-set="grid">开发集搜索</button></nav>
+<aside><label>漏操作扣分　<input id="cost" type="range" min="0" max="1" step="0.05" value="0.25"> <output id="value"></output></label><button id="reset">还原</button>
+<span><i class="hit"></i>正确操作</span><span><i class="idle"></i>漏操作</span><span><i class="err"></i>其他错误或无效</span></aside>
+<div class="wrap"><table><thead><tr><th>模型</th><th>训练成本</th><th>应操作题分布</th><th>正确操作</th><th>漏操作</th><th>其他失败</th><th>正确等待</th><th>总分</th></tr></thead><tbody id="results"></tbody></table></div>
+<footer><div id="scope"></div>总分按正确操作和正确等待各加 1 分，漏操作按滑块扣分，其他失败各扣 1 分。滑块只改变展示排名。训练成本依次列出漏操作、其他错误词元、等待误动三项的额外权重。</footer></section>
+<h2>菜单连续操作</h2><p>18 个词各测目标存在和缺失两种状态。每题最多 6 步，模型依据当前画面自行移动或点击。</p>
+<section class="wrap" id="menus"><table><thead><tr><th>模型</th><th>曾靠近</th><th>移入目标</th><th>点击命中</th><th>点错</th><th>目标缺失时停手</th></tr></thead><tbody id="steps"></tbody></table></section>
+<p>各菜单指标按题统计。补测组在看到首包结果后追加，仅供分析。靠近和移入不等于点击成功。所有模型均未收到目标坐标。</p>
+</main>
+<script>
+const data=/*DATA*/null;
+const q=s=>document.querySelector(s), names={base:"原版",balanced:"上轮平衡组",r35control:"本轮无额外惩罚",r35_18:"r35_18 · 补测"};
+const scope={browser:"100 道应操作题和 32 道等待题。成绩来自浏览器事件。",history:"每款 4 道题，统计与历史参考动作的匹配情况。样本量较小，无法推断游戏胜率。",grid:"88 道开发题中有 58 道应操作题，30 道等待题。包含 53 组训练配置及两个额外基线。"};
+let view='browser';
+function model(t){return (names[t]||t)+(t===data.chosen?' · 预选':'')}
+function grade(r,p){return +r.hit + +r.wait - p*r.idle - r.wrong - r.invalid - r.false}
+function draw(){
+ const p=+q('#cost').value;q('#value').textContent=p.toFixed(2);
+ for(const b of document.querySelectorAll('button[data-set]'))b.setAttribute('aria-pressed',String(b.dataset.set===view));
+ q('#scope').textContent=scope[view];
+ q('#results').innerHTML=[...data[view]].sort((a,b)=>grade(b,p)-grade(a,p)||b.hit-a.hit).map(r=>{
+  const miss=+r.wrong + +r.invalid, act=miss + +r.hit + +r.idle, w=+r.wait + +r.false;
+  const prices=r.idle_price===''?'—':[r.idle_price,r.wrong_price,r.false_price].map(Number).join(' / ');
+  const bar=[r.hit,r.idle,miss].map((v,i)=>'<i class="'+['hit','idle','err'][i]+'" style="width:'+100*v/act+'%"></i>').join('');
+  return '<tr class="'+(data.chosen===r.tag?'chosen':'')+'">'+[model(r.tag),prices,'<div class="bar">'+bar+'</div>',r.hit+' / '+act,r.idle,miss,w?r.wait+' / '+w:'—','<b>'+grade(r,p).toFixed(2)+'</b>'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ }).join('')
+}
+if(data){
+ q('#intro').textContent='52 组奖励配置与一组训练对照，共完成 69 次训练。浅绿色标出盲测前选定的 '+data.chosen+'。';
+ q('#steps').innerHTML=Object.entries(data.track).map(([tag,r])=>'<tr>'+[model(tag),r.closer,r.entered,r.hit,r.wrong_click,r.correct_wait].map(x=>'<td>'+x+' / 18</td>').join('').replace(' / 18','')+'</tr>').join('');
+ for(const b of document.querySelectorAll('button[data-set]'))b.onclick=()=>{view=b.dataset.set;draw()};
+ q('#cost').oninput=draw;q('#reset').onclick=()=>{q('#cost').value='0.25';draw()};draw();
+}
+</script>
+</html>

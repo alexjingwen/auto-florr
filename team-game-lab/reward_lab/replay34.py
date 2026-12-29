@@ -56,9 +56,10 @@ def read_batches(path):
             yield json.loads(l)
 
 
-def run(name, tags, check_only):
+def run(name, tags, check_only, cases=None):
     os.umask(0o077)
-    cases = get_cases()
+    if cases is None:
+        cases = get_cases()
     log = HERE / (name + "-events.jsonl")
     start = check(log, tags, cases)
     if start == len(cases) or check_only:
