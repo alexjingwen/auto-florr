@@ -34,8 +34,11 @@ def infer(model, image, start, spec, cfg):
     if source != dest and source in model.evidence.labels and cfg.get("neighbor"):
         from context50 import PanelMatcher
 
-        if not hasattr(model, "neighborhood"):
-            model.neighborhood = PanelMatcher(Path(cfg["dir"]))
+        pooled = bool(cfg.get("panelEvidence"))
+        cache = (cfg["dir"], pooled)
+        if getattr(model, "support_config", None) != cache:
+            model.neighborhood = PanelMatcher(Path(cfg["dir"]), pooled=pooled)
+            model.support_config = cache
         pts.update(
             model.neighborhood.locate(
                 image, boxes, feat[0][len(heat) :], feat[1][len(heat) :], [source]

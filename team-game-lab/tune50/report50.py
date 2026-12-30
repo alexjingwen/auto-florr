@@ -3,6 +3,8 @@
 import os
 import json
 import statistics
+import cv2
+from team_live import experience_width
 import collections
 from pathlib import Path
 from score49 import save
@@ -20,10 +22,19 @@ def read(p):
 
 def summarize():
     rows = list(read(X / "events.jsonl"))
-    applied = next(r["t"] for r in rows if r["op"] == "talentApplied")
+    applied = next((r["t"] for r in rows if r["op"] == "talentApplied"), float("inf"))
+    root = Path(os.environ["ROOT"]) / "logs"
+    local = X / "actor_local.jsonl"
+    sources = (
+        [local]
+        if local.is_file()
+        else [root / "actor-turns.previous", root / "actor-turns.jsonl"]
+    )
     logs = [
         r
-        for r in read(Path(os.environ["ROOT"]) / "logs/actor-turns.jsonl")
+        for source in sources
+        if source.exists()
+        for r in read(source)
         if r.get("game") == "florr" and rows[0]["t"] < r["time"] < rows[-1]["t"] + 10
     ]
     samples = collections.defaultdict(list)
@@ -33,6 +44,9 @@ def summarize():
         act = next((v for v in rows[i + 1 :] if v["op"] in ["acted", "battle"]), None)
         if not act or act["op"] != "acted":
             continue
+        path = X / "frames" / r["file"]
+        if path.is_file():
+            r["xp"] = experience_width(cv2.imread(str(path)))
         label = r["phase"]
         if label == "observe":
             label = (
@@ -46,8 +60,9 @@ def summarize():
             label = "equipment"
         log = min(logs, key=lambda v: abs(v["time"] - act["t"]))
         if abs(log["time"] - act["t"]) > 0.7:
-            print("unmatched", r["t"])
-            continue
+            raise ValueError(
+                "Unmatched actor receipt. Restore archived logs for the complete window."
+            )
         samples[label].append((r, log))
     for label, seq in samples.items():
         xp = [r["xp"] for r, l in seq if r.get("xp") is not None]

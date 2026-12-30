@@ -1,0 +1,3 @@
+window,seconds,turns,empty,missing,sent,moved,attack,fight,urgent,bars,minHP,firstXP,lastXP,maxXP,scene_change,compared,longest_static,median_actor_s
+evidence,160.1,31,10,0,21,21,0,13,4,24,0.85,25,27,27,30,30,0,1.77
+engage,165.0,31,4,0,22,20,12,14,2,17,0.93,27,27,27,30,30,0,1.79

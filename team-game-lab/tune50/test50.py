@@ -62,6 +62,55 @@ class TrialTests(unittest.TestCase):
         self.assertFalse(check(a, dict(d, same="否"), b))
         self.assertFalse(check(a, dict(d, connected="否"), b))
 
+    def test_stance_bonus_does_not_send_a_key(self):
+        import combat50
+
+        goal = dict(intent="fight", sighting=True, text="目标已出现")
+        scene = np.zeros((80, 120, 3), dtype=np.uint8)
+        idle = dict(mouse=dict(dx=0, dy=0, wheel=0), keys_33ms=[[] for _ in range(6)])
+        result = dict(action=idle, diagnostics={"selected": False})
+        with (
+            patch.object(combat50, "settings", return_value=dict(phase="engage")),
+            patch.object(combat50, "record"),
+            patch.object(combat50.team_runtime, "infer", return_value=result) as reader,
+        ):
+            for role in [
+                goal,
+                dict(goal, urgent=True),
+                dict(goal, sighting=False),
+                dict(goal, intent="travel"),
+            ]:
+                output = combat50.infer(
+                    "test", "unused", scene, [60, 40], role, {}, None
+                )
+                self.assertEqual(output["action"], idle)
+                choices = reader.call_args.kwargs["steering"]["buttons"]
+                self.assertEqual(None in choices, role != goal)
+
+    @unittest.skipUnless(
+        (X / "post/events.jsonl").exists(), "requires post-reconnect frames"
+    )
+    def test_telemetry_and_pooled_presence(self):
+        from team_live import experience_width
+
+        events = read(X / "post/events.jsonl")
+        spike = next(v for v in events if v["op"] == "battle" and v["xp"] > 100)
+        frame = cv2.imread(str(X / "post/frames" / spike["file"]))
+        self.assertEqual(experience_width(frame), 27)
+        model = PanelMatcher(X, pooled=True)
+        for group in ("battle", "unseenBag"):
+            probes = [v for v in events if v["op"] == group]
+            self.assertTrue(probes)
+            for e in probes:
+                im = cv2.imread(str(X / "post/frames" / e["file"]))
+                boxes = regions(im)
+                xy, rgb, _ = describe(im, np.empty((0, 3), "f"), boxes=boxes)
+                found = model.locate(im, boxes, xy, rgb, sorted(set(model.labels)))
+                self.assertEqual(
+                    sum(p is not None for p in found.values()),
+                    18 if group == "unseenBag" else 0,
+                )
+
     def test_motion(self):
         _, gate, meta = load_model(T / "v6", 4)
         gate.load_weights(str(X / "motion50.safetensors"))

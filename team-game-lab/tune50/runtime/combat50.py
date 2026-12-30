@@ -55,7 +55,7 @@ def infer(k, view, image, pointer, role, stats, change):
         retry=True,
         recheck=bool(repeat),
     )
-    if settings().get("phase") in ("explore", "evidence"):
+    if settings().get("phase") in ("explore", "evidence", "engage"):
         from explore50 import reward_moves
 
         request["moves"] = reward_moves(opts[1:], change, stats, role.get("urgent"))
@@ -63,6 +63,18 @@ def infer(k, view, image, pointer, role, stats, change):
         from evidence50 import prefer
 
         request["moves"] = prefer(request["moves"], role["course"])
+    if (
+        settings().get("phase") == "engage"
+        and role.get("intent") == "fight"
+        and role.get("sighting")
+        and not role.get("urgent")
+    ):
+        # Equal soft support for all four game stances. Do not select or inject a key.
+        # The decoder can retain the idle prefix and emit no input.
+        request["buttons"] = ["Space", "Shift", "LB", "RB"]
+        goal += (
+            "指挥官已描述目标。请核对实际距离和风险，自主决定使用攻击、防御或继续移动。"
+        )
     result = team_runtime.infer(k, str(view), goal, steering=request)
     response = dict(result, actor_prompt=goal)
     cmd = team_vision.packet(result.get("action"))
@@ -91,7 +103,7 @@ def turn(live, frames, states, capture, move, cfg):
         idle(live, cfg, "意外打开面板")
         return True
     im = cv2.imread(path)
-    if cfg["phase"] == "evidence":
+    if cfg["phase"] in ("evidence", "engage"):
         from evidence50 import plan_goal
 
         role = plan_goal(live, k, path, im)

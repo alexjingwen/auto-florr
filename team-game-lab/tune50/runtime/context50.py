@@ -58,8 +58,17 @@ def support(boxes, feat, base, coef):
     return neighbors(boxes, local) @ coef[:-1] + coef[-1]
 
 
+def panel_summary(values):
+    pooled = np.logaddexp(0, values)
+    v = np.pad(np.sort(pooled)[::-1], (0, 12))[:12]
+    return np.array(
+        [v.mean(), v.std(), v[0], v[2], v[5], v[10], np.log1p(pooled.sum())]
+    )
+
+
 class PanelMatcher:
-    def __init__(self, folder):
+    def __init__(self, folder, pooled=False):
+        self.panel = np.load(folder / "panel50.npy") if pooled else None
         from match50 import Matcher
 
         self.visual = Matcher(folder / "support-3.npz")
@@ -74,6 +83,11 @@ class PanelMatcher:
             return result
         score = self.visual.predict(rgb, known)
         confidence = support(boxes, context(im, boxes), self.base, self.coef)
+        if (
+            self.panel is not None
+            and panel_summary(confidence) @ self.panel[:-1] + self.panel[-1] <= 0
+        ):
+            return result
         score[confidence <= 0] = -1e6
         for j, n in enumerate(known):
             i = score[:, j].argmax()

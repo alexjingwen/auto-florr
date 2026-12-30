@@ -166,7 +166,7 @@ def field_turn(live, frames, states, capture, move):
                 a = json.loads(line).get("receipts", {}).get(k, {})
                 if a.get("sent") and a.get("cursor"):
                     live.pointers[k] = a["cursor"]
-    if cfg["phase"] in ("combat", "retry", "explore", "evidence"):
+    if cfg["phase"] in ("combat", "retry", "explore", "evidence", "engage"):
         from combat50 import turn
 
         return turn(live, frames, states, capture, move, cfg)

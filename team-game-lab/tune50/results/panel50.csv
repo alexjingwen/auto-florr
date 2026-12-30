@@ -1,0 +1,15 @@
+mode,group,frames,available,correct,miss,wrong,absent,false_move
+local,battle,62,0,0,0,0,2356,3
+pooled,battle,62,0,0,0,0,2356,0
+local,field,20,0,0,0,0,760,0
+pooled,field,20,0,0,0,0,760,0
+local,later_inventory,5,90,90,0,0,100,0
+pooled,later_inventory,5,90,90,0,0,100,0
+local,original,6,129,125,4,0,99,5
+pooled,original,6,129,125,4,0,99,5
+local,scaled,48,1032,834,198,0,792,53
+pooled,scaled,48,1032,834,198,0,792,53
+local,unseenBag,1,18,18,0,0,20,0
+pooled,unseenBag,1,18,18,0,0,20,0
+local,unseen_field,20,0,0,0,0,760,0
+pooled,unseen_field,20,0,0,0,0,760,0

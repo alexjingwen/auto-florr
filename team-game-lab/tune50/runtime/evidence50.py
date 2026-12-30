@@ -57,6 +57,7 @@ def plan_goal(live, k, path, im):
         intent=guide["intent"],
         focus="wide",
         course=guide["course"],
+        sighting=guide["target"] not in ("无", "不确定", "未知", ""),
         text=" · ".join(guide.values())[:110],
     )
 

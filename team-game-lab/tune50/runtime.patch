@@ -113,7 +113,20 @@
  import florr_guide
 
 
-@@ -551,6 +552,15 @@
+@@ -153,7 +154,11 @@
+     hsv=cv2.cvtColor(img[106:116,90:227],cv2.COLOR_BGR2HSV)
+     mask=cv2.inRange(hsv,(30,85,140),(49,190,255))
+     filled=np.flatnonzero((mask>0).sum(axis=0)>=3)
+-    return int(filled[-1]+1) if len(filled) else 0
++    if not len(filled):
++        return 0
++    # A level label can interrupt the fill. Split off remote background patches.
++    blocks=np.split(filled,np.flatnonzero(np.diff(filled)>2*mask.shape[0])+1)
++    return int(max(blocks,key=len)[-1]+1)
+
+
+ def telemetry(path, state):
+@@ -551,6 +556,15 @@
                      if self.fast_menu(frames,states,capture,move):
                          plan=None
                          continue
