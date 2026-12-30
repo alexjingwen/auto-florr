@@ -1,0 +1,4 @@
+start,seconds,turns,empty,missing,sent,moved,attack,bars,minHP,sceneChange,urgent,firstXP,lastXP,median_s,main
+22:50:55,164.7,31,8,0,21,18,9,16,0.98,29,0,29,30,1.73,"['Rare-叶子', 'Rare-轻', 'Rare-刺', 'Rare-玻璃', 'Rare-刺']"
+22:53:43,158.2,31,6,0,25,24,6,16,0.46,31,5,30,31,1.75,"['Rare-叶子', 'Rare-轻', 'Rare-刺', 'Rare-玻璃', 'Rare-刺']"
+22:56:24,166.0,31,6,0,25,25,1,1,0.98,29,0,31,31,1.76,"['Rare-叶子', 'Rare-轻', 'Rare-刺', 'Rare-玻璃', 'Rare-刺']"

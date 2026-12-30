@@ -1,0 +1,297 @@
+--- a/equip50.py
++++ b/equip50.py
+@@ -16,7 +16,7 @@
+ def idle(live, cfg, why):
+     live.phase = "R49b · " + why
+     record("result", status=why)
+-    switch(cfg, "observe")
++    switch(cfg, "engage" if cfg.get("resume") else "observe")
+
+
+ def inventory(live, k, path, im, obs, capture, move, cfg):
+@@ -29,7 +29,7 @@
+         obs,
+         dict(
+             feedback=[
+-                "目标是安全打怪。优先同名直接升品，核对已装备格和库存，避免反复交换。"
++                "目标是安全打怪。比较整套收益，包括持续伤害、冷却空档、有效回复和换出损失。检查当前无益的功能格和过度重复。核实背包和对应主栏，不按品阶盲换。"
+             ]
+         ),
+     )
+@@ -53,7 +53,7 @@
+         matched = False
+         if step or obs.get("hovered"):
+             shown = tooltip(latest)
+-            shown_tier = {"普通": "", "平凡": "Unusual-", "稀有": "Rare-"}.get(
++            shown_tier = {"普通": "", "罕见": "Unusual-", "稀有": "Rare-"}.get(
+                 shown["tier"]
+             )
+             matched = shown_tier is not None and shown_tier + shown["name"] == pair[0]
+@@ -70,7 +70,7 @@
+         if any(cmd["keys"]):
+             proof = tooltip(fresh)
+             name = proof["name"]
+-            tier = {"普通": "", "平凡": "Unusual-", "稀有": "Rare-"}.get(proof["tier"])
++            tier = {"普通": "", "罕见": "Unusual-", "稀有": "Rare-"}.get(proof["tier"])
+             verified = tier is not None and tier + name == pair[0]
+             record("hover", proof=proof, verified=verified, file=digest(fresh))
+             if not verified:
+@@ -136,6 +136,10 @@
+             )
+         )
+         return
++    if stage == "wardrobe":
++        from wardrobe51 import run as outfit
++
++        return outfit(live, k, path, im, obs, capture, move, cfg)
+     if stage == "audit" and phase == "inventory":
+         record("unseenBag", file=digest(path))
+         return idle(live, cfg, "已采集新背包画面")
+--- a/florr_actor.py
++++ b/florr_actor.py
+@@ -38,7 +38,11 @@
+         raw = Path(str(frame)[:-len('.pointer.png')] + '.png')
+         result = team_runtime.infer(slot, str(frame), goal, raw_frame=str(raw))
+         return dict(result, actor_prompt=goal)
+-    return team_vision.infer_step(slot,frame,goal)
++    # For the standard decoder, only reconsider a parsed idle before any action
++    # has been dispatched. The field controller has its own decoder retry.
++    reconsider = idle and role['task']=='play' and not role.get('urgent')
++    retry = goal+'。上轮未发出输入。复核当前画面，若有可行且有收益的动作请自主执行，必要时继续等待。' if reconsider else None
++    return team_vision.infer_step(slot,frame,goal,retry_prompt=retry)
+
+
+ def button_candidates(image, task, state, text):
+--- a/growth50.py
++++ b/growth50.py
+@@ -70,10 +70,20 @@
+     return True
+
+
++def read_ui(path):
++    """Keep the trial in inventory mode when a tooltip covers its title or help."""
++    obs = florr_growth.read(path)
++    if not obs.get("panel") and obs.get("main"):
++        cards = florr_growth.bag_cards(cv2.imread(str(path)), 0)
++        if len(cards) >= 2:
++            return dict(obs, panel="inventory", bagCards=cards, hovered=True)
++    return obs
++
++
+ def same(k, current, before):
+     if not current or florr_status.classify(str(current)) != "playing":
+         return False
+-    a = florr_growth.read(current)
++    a = read_ui(current)
+     return bool(
+         a
+         and all(before.get(q) == a.get(q) for q in ["panel", "main", "mode", "points"])
+@@ -107,7 +117,7 @@
+         return False
+     live.cancel.wait(0.48)
+     after = capture("result")[k]
+-    out = florr_growth.read(after)
++    out = read_ui(after)
+     record(
+         "navigated",
+         choice=name,
+--- a/pair50.py
++++ b/pair50.py
+@@ -48,7 +48,9 @@
+         pts[source] = model.evidence.locate(
+             feat[0][len(heat) :], feat[1][len(heat) :], source
+         )
+-    if spec.get("matchedTooltip") and pts.get(source) is not None:
++    if spec.get("matchedTooltip") and (
++        pts.get(source) is not None or spec.get("observedCard")
++    ):
+         # Model-verified identity at the pointer supersedes lookalikes elsewhere.
+         pts[source] = start
+     return act(model.gate, model.meta, pts, start, source, dest)
+--- a/team_ego.py
++++ b/team_ego.py
+@@ -157,7 +157,7 @@
+       await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.matches('canvas')===true,
+         [a.cursor[0]+a.dx,a.cursor[1]+a.dy]);
+     if(!(canRead || close || pointer)){
+-      if(a && data.engine && entries.length>1) continue;
++      if(a && data.engine && (entries.length>1 || data.trial50)) continue;
+       throw Error('game page blocked');
+     }
+   }
+--- a/team_plan.py
++++ b/team_plan.py
+@@ -362,14 +362,14 @@
+         return
+     same=[i+1 for i,name in enumerate(data['main']) if name.split('-',1)[-1]==product
+           and (level<0 or 0<=growth.tier(name)<level)]
+-    detail=f'主栏第{"、".join(map(str,same))}格为同名低阶花瓣。' if same else '优先比较较低品质的栏位。'
++    detail=f'主栏第{"、".join(map(str,same))}格为同名低阶花瓣。' if same else '先判断当前目标下整套装备的短板。'
+     if data.get('panel')=='craft' and 'close' in actions and 'done' not in actions and 'submit' not in actions:
+         return 'close',detail+'新成品还在背包。close 退出合成页才能换装，item 填 none。'
+     if not data.get('panel') and 'inventory' in actions:
+         return 'inventory',detail+'打开背包确认成品品质和目标格。'
+     if 'wear' in actions and any(c['name']==product and (c['rarity']==quality if quality else growth.tier(c)>0)
+                                  for c in data.get('bagCards',[])):
+-        return 'wear',detail+'选用刚合成的高阶花瓣，优先把同名低阶花瓣换下。'
++        return 'wear',detail+'新成品只是候选。比较全套实战收益和换下的损失，优先解决当前瓶颈，必要时保留原物。'
+
+
+ def tier_choices(data,record,actions):
+@@ -560,7 +560,7 @@
+         elif 'wear' in actions and any(c['rarity']!='普通' for c in data.get('bagCards',[])):
+             targets={c['id']:[i+1 for i,name in enumerate(data['main']) if name==c['name']]
+                       for c in data['bagCards'] if c['rarity']!='普通'}
+-            followup[k]=dict(目标="有高阶成品，优先 wear 换下同名普通装备，否则比较现有配置和缺少的能力。",
++            followup[k]=dict(目标="对照主栏与实际背包，比较保留、同名升品、异名互补三种方案的净收益。",
+                              高阶物品对应同名普通主栏格=targets)
+         elif 'wear' in actions and not data.get('stage'):
+             followup[k]="本页未见可直接升阶的成品。比较当前攻击、回复和生存需求，若已换装或没有明确短板，优先 close 去实战验收。"
+@@ -681,10 +681,10 @@
+ - main 是主栏，reserve 是副栏，? 表示未知。基本是独立的花瓣名。equipN 互换两栏第 N 格，库存不变。按换入物与换出物的真实名称比较收益。考虑回复与生存，已有合适配置时优先 play。
+ - 天赋教程用 talents 查看，点亮前有 canLearn 可 learn，点亮后 close。ready 时 advance。
+ - firstCraft 的目标是实际完成首合。安全且有 craft 时优先打开合成面板检查可投材料。inventory 查本人库存及换装，主副栏与背包分开计数。已查看仅是历史。若缺材料再 play 收集。
+-- 合成面板内 craftCards 是现场可投入的材料。按当前步骤与直接效果判断。成品出现优先 done 收起。合成目标是提高主栏最高品质并穿戴，逐级验收。先比较现有品质，达到更高一档就 close、inventory、wear 让它生效。中间材料可继续合成。同档反复横向换装无法升阶。
++- 合成面板内 craftCards 是现场可投入的材料。按当前步骤与直接效果判断。成品出现优先 done 收起。仅当任务要求穿戴更高品阶时，逐级验收，达到更高一档再 close、inventory、wear 让它生效。中间材料可继续合成。同档反复横向换装无法升阶。
+ - 余料不够一组时可用 unload 取回。空槽时 browseDown、browseUp 向下、向上滚动材料列表。重开可能停在旧位置，每次查一屏，沿本次尚未查到的方向找成组材料。
+ - load 填 item 卡片 id。batch=five 投入一组或补足本组，all 把所选种类该品质的库存整叠放入，提交可能消耗整叠。按用途、数量、预计损失选择，材料富余而需要多份中间产物优先 all，教程首合用 five。其他任务若需要 batch 填 five。filled=5 表示五槽齐，每槽可有多份。有 submit 时核实投料和概率，合适就提交。有 finish 时继续教程，graduate 是最后一页的完成。
+-- 背包内按 bagCards 的品质和用途与主栏逐格比较。wear 把 item 的 id 拖入主栏 slot（1至5），优先利用已合成的高阶装备，核对目标格品质。bag 记录本人数得清的 numbered 同格名称与角标，例如“石头x5”，看不清填未知。背包中低于或等于主栏最高品质的物品还可作升阶材料。无需指定物品时 item 填 none，slot 填0。
++- 背包内按 bagCards 的品质和用途与主栏逐格比较。wear 把 item 的 id 拖入主栏 slot（1至5），先逐格评估保留、换入的边际收益和换出损失。按当前目标比较整套的有效持续伤害、命中、冷却与易损性、回复、特殊用途的触发条件。优先解决闲置格和机制缺口。检查是否有同作用低阶保留却换掉高阶，是否因暂时高血量移除唯一可靠回复。只引用已核实的数值。背包改变后重读，逐格验收，切勿盲目重复。bag 记录本人数得清的 numbered 同格名称与角标，例如“石头x5”，看不清填未知。背包中低于或等于主栏最高品质的物品还可作升阶材料。无需指定物品时 item 填 none，slot 填0。
+ 有对应攻略时填实际采用的 guide 序号，知识库 node 无关则 none。只输出一个 JSON。basis 每人一句，brief 一句，verify 和 fallback 各写一个短语。"""
+     instruction += lesson_context(observed, options, context['当前观测'])
+     for k,data in observed.items():
+--- a/trial50.py
++++ b/trial50.py
+@@ -16,7 +16,7 @@
+         if (
+             isinstance(s, dict)
+             and isinstance(s.get("until"), (float, int))
+-            and s["until"] > time.time()
++            and (s.get("continuous") is True or s["until"] > time.time())
+             and all(
+                 isinstance(s.get(k), str) for k in ("dir", "code", "weights", "phase")
+             )
+@@ -35,7 +35,10 @@
+     if not s:
+         return
+     with lock:
+-        with (Path(s["dir"]) / "events.jsonl").open("a") as f:
++        log = Path(s["dir"]) / "events.jsonl"
++        if log.exists() and log.stat().st_size >= 32 * 2**20:
++            log.replace(log.with_suffix(".previous"))
++        with log.open("a") as f:
+             print(
+                 json.dumps(
+                     dict(t=time.time(), op=op, phase=s["phase"], **kw),
+@@ -45,6 +48,9 @@
+             )
+
+
++_counts = {}
++
++
+ def collect(paths):
+     s = settings()
+     if not s:
+@@ -56,9 +62,12 @@
+         data = Path(src).read_bytes()
+         name = hashlib.sha256(data).hexdigest()[:20] + ".png"
+         if not (folder / name).exists():
+-            if len(list(folder.glob("*.png"))) >= 2900:
++            if folder not in _counts:
++                _counts[folder] = sum(1 for _ in folder.glob("*.png"))
++            if _counts[folder] >= 2900:
+                 return
+             (folder / name).write_bytes(data)
++            _counts[folder] += 1
+         record("frame", role=role, file=name)
+
+
+@@ -145,9 +154,35 @@
+
+
+ def field_turn(live, frames, states, capture, move):
++    from urllib.error import URLError
++
++    cfg = settings()
++    try:
++        handled = _field_turn(live, frames, states, capture, move)
++        live.timeouts51 = 0
++        return handled
++    except (TimeoutError, URLError) as exc:
++        if not cfg.get("continuous") or (
++            isinstance(exc, URLError) and not isinstance(exc.reason, TimeoutError)
++        ):
++            raise
++        # Never replay an outstanding action after a lost response.
++        from growth50 import switch
++
++        count = min(5, getattr(live, "timeouts51", 0) + 1)
++        live.timeouts51 = count
++        record("timeout", stage=cfg.get("stage"), failures=count)
++        if cfg["phase"] == "review" and cfg.get("resume"):
++            switch(cfg, "engage")
++        live.phase = "请求超时，重新观察现场"
++        live.cancel.wait(min(16, 2**count))
++        return True
++
++
++def _field_turn(live, frames, states, capture, move):
+     import cv2
+     import florr_actor
+-    import florr_growth
++    from growth50 import read_ui
+     import team_live
+
+     cfg = settings()
+@@ -167,6 +202,41 @@
+                 if a.get("sent") and a.get("cursor"):
+                     live.pointers[k] = a["cursor"]
+     if cfg["phase"] in ("combat", "retry", "explore", "evidence", "engage"):
++        if cfg.get("continuous") and cfg["phase"] == "engage":
++            obs = read_ui(path)
++            if obs.get("panel"):
++                from growth50 import navigate
++
++                im = cv2.imread(path)
++                live.pointers.setdefault(k, [im.shape[1] // 2, im.shape[0] // 2])
++                live.phase = "Qwen 复核面板并返回战斗"
++                count = getattr(live, "closures51", 0)
++                if count and live.cancel.wait(min(16, 2 ** min(4, count))):
++                    return True
++                if count:
++                    path = capture("recheck")[k]
++                    from florr_status import classify
++
++                    if classify(str(path)) != "playing" or read_ui(path).get(
++                        "panel"
++                    ) != obs.get("panel"):
++                        return True
++                    im = cv2.imread(path)
++                    obs = read_ui(path)
++                live.closures51 = count + 1
++                navigate(
++                    live,
++                    k,
++                    path,
++                    im,
++                    obs,
++                    capture,
++                    move,
++                    cfg,
++                    "仅收起当前面板，使用同名入口回到战斗",
++                )
++                return True
++            live.closures51 = 0
+         from combat50 import turn
+
+         return turn(live, frames, states, capture, move, cfg)
+@@ -174,7 +244,7 @@
+         live.phase = "观察中 · 不发送操作"
+         live.cancel.wait(1.2)
+         return True
+-    obs = florr_growth.read(path)
++    obs = read_ui(path)
+     im = cv2.imread(path)
+     if cfg["phase"] == "review":
+         from growth50 import review
