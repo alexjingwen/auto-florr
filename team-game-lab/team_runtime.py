@@ -16,6 +16,18 @@ BASE = 8909
 _active = ContextVar('team_workers', default=None)
 
 
+def action44_active(slot):
+    workers = _active.get()
+    return bool(workers and workers.get(slot, {}).get("action44"))
+
+
+def action44_enabled():
+    folder = Path.home()/".dsh/team-game/training/general44"
+    return os.getenv("AUTOPLAY_GENERAL44") != "0" and (folder/"enabled").is_file() and all(
+        (folder/name).is_file() for name in ("policy.safetensors", "extended.json",
+            "visual_norm.safetensors", "balance_pan.npy"))
+
+
 def parallel(slots, fn):
     with ThreadPoolExecutor(max_workers=len(slots)) as pool:
         jobs = {k: pool.submit(copy_context().run, fn, k) for k in slots}
@@ -60,6 +72,11 @@ def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, st
         return models.decide_mlx([str(Path(frame).resolve())],
             json.dumps(dict(goal=prompt,**steering),ensure_ascii=False),endpoint=url,
             mode='Steering',timeout=45,max_tokens=48)
+    if action44_active(slot) and sampling is None and not steering:
+        paths = paired_button_paths(frame, raw_frame) if raw_frame else [str(Path(frame).resolve())]
+        if not paths:
+            raise ValueError("Invalid pointer view pair")
+        return models.decide_mlx(paths,prompt,endpoint=url,mode="Action44",timeout=35)
     if cursor is not None:
         if not workers or not workers[slot].get('visual_memory'):
             raise RuntimeError('Visual memory requires an owned worker')
@@ -156,6 +173,8 @@ def session(slots, *, compact=False, memory=None):
                 workers[slot] = dict(port=port,pid=pid)
                 if compact:
                     workers[slot]['steering']=True
+                    if action44_enabled():
+                        workers[slot]['action44']=True
                 if memory:
                     workers[slot]['visual_memory'] = True
                 break

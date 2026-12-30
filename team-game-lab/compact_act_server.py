@@ -125,6 +125,10 @@ def main():
         server.worker.submit(prepare).result()
     import action_memory
     server.worker.submit(action_memory.install,server,args.memory).result()
+    import team_runtime
+    if team_runtime.action44_enabled():
+        from visual_policy44 import install
+        install(server)
     server.ThreadingHTTPServer(('127.0.0.1',args.port),server.Handler).serve_forever()
 
 

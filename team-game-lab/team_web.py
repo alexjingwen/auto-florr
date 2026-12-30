@@ -90,6 +90,17 @@ def turn(data):
 
 
 def actor_step(slot, frame, role, state, previous, controls, memory):
+    if team_runtime.action44_active(slot) and role['task'] != 'wait':
+        import cv2, florr_actor
+        raw = Path(frame)
+        view = raw.with_suffix('.pointer.png')
+        image = cv2.imread(str(raw))
+        florr_actor.draw_cursor(image, state['cursor'])
+        if not cv2.imwrite(str(view), image):
+            raise OSError("Unable to create pointer view")
+        goal = team_vision.objective(role)
+        result = team_runtime.infer(slot, str(view), goal, raw_frame=str(raw))
+        return dict(result, actor_prompt=goal)
     if memory and role['task']=='play':
         goal=team_vision.objective(role)
         response=team_runtime.infer(slot,frame,goal,cursor=state['cursor'])
@@ -107,7 +118,8 @@ def run(game, count, steps):
     memory=Path.home()/'.dsh/team-game/training/batch01'
     if os.getenv('AUTOPLAY_ACTION_MEMORY')=='0' or not (memory/'train.jsonl').is_file():
         memory=None
-    with team_runtime.session(slots,memory=memory) as workers, ego_driver.local_page(game) as url, tempfile.TemporaryDirectory() as d:
+    use_general = team_runtime.action44_enabled()
+    with team_runtime.session(slots,compact=use_general,memory=None if use_general else memory) as workers, ego_driver.local_page(game) as url, tempfile.TemporaryDirectory() as d:
         frames = {k:str(Path(d)/(k+'.png')) for k in slots}
         data = dict(game=game,spaces=spaces,url=url,frames=frames,start=True,cursors={},commands={},
                     module=(ego_driver.ASSETS/'local.mjs').as_uri())

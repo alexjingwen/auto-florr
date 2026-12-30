@@ -52,6 +52,8 @@ def predict(slot, frame, role, *, pointer=None, size=None, previous=None, contro
     if role['task']=='wait':
         return dict(action=None, actor_prompt=goal)
     prompt = goal
+    if team_runtime.action44_active(slot):
+        return infer_step(slot, frame, goal)
     prompt += '根据画面直接执行当前一步。'
     retry = None
     if isinstance(previous,dict) and previous.get('sent') is False:
