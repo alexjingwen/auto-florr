@@ -3,6 +3,7 @@
 import json, random, math, os, time, argparse
 from collections import Counter
 from paths34 import HERE, ROOT, feature, guard
+from regions import region_for
 from reward import IDLE, decisions, reward
 from transformers import AutoTokenizer
 import mlx.core as mx
@@ -56,7 +57,8 @@ def prepare(rows):
         target = encode(tok, r["action"])
         assert target == y.tolist() and h.shape[0] == len(target)
         other = IDLE if r["active"] else FALSE_CLICK
-        gap = reward(r["action"], r["action"]) - reward(r["action"], other)
+        region = region_for(r)
+        gap = reward(r["action"], r["action"], region=region) - reward(r["action"], other, region=region)
         if gap <= 0:
             raise ValueError("bad pair")
         # 只用于同一前缀下的偏好对，避免把拒绝的空包当成示范。

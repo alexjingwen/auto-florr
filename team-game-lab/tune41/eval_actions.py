@@ -8,7 +8,8 @@ if not lab.exists():
     lab = base.parent / "reward_lab"
 sys.path.insert(0, str(lab))
 from predict34 import Decoder, mx
-from reward import reward
+from regions import region_for
+from reward import reward, outcome
 
 D = Decoder(["base"])
 for name in ["conservative41", "active41"]:
@@ -21,7 +22,7 @@ with open(base / "decoded.jsonl", "w") as f:
     for i, r in enumerate(rows):
         out = D.run(r["frame"], r["goal"])
         for tag, raw in out.items():
-            value = reward(r["action"], raw)
+            value = reward(r["action"], raw, region=region_for(r))
             scores[tag][
                 ("correct" if r["active"] else "wait")
                 if value == 1
@@ -29,7 +30,7 @@ with open(base / "decoded.jsonl", "w") as f:
                     "misfire"
                     if not r["active"]
                     else "idle"
-                    if value == -1
+                    if outcome(value,raw) == "idle"
                     else "invalid"
                     if value == -2
                     else "wrong"

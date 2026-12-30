@@ -4,7 +4,8 @@ import json, csv
 from collections import Counter, defaultdict
 from paths34 import HERE
 from judge import decode, proxy_score, read_rows
-from reward import reward
+from regions import region_for
+from reward import reward, outcome as classify_reward
 
 D = HERE / "round35"
 VALUE = {
@@ -99,8 +100,8 @@ def labeled(name, n):
     for tag, items in read_predictions(name, n).items():
         for i, raw in items.items():
             r = mapping[i]
-            v = reward(r["action"], raw)
-            why = {1: "ok", -1: "idle", -1.5: "other", -2: "invalid"}[v]
+            v = reward(r["action"], raw, region=region_for(r))
+            why = classify_reward(v, raw)
             groups[tag][outcome(r["active"], why)] += 1
     return groups
 

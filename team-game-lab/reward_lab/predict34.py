@@ -4,6 +4,7 @@ import argparse, fcntl, hashlib, json, os, time, zipfile
 from collections import Counter
 from pathlib import Path
 from paths34 import HERE, ROOT, SOURCE, guard
+from regions import region_for
 from reward import reward
 from mlx_vlm.utils import prepare_inputs
 import mlx.core as mx
@@ -144,7 +145,7 @@ def run(name, tags, dev):
                 continue
             record = dict(id=r["id"], tag=tag, raw=raw)
             if dev:
-                val = reward(r["action"], raw)
+                val = reward(r["action"], raw, region=region_for(r))
                 record.update(value=val, active=r["active"], group=r["group"])
                 counts[tag, r["active"], val] += 1
             with dest.open("a") as f:
