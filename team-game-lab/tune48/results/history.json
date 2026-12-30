@@ -1,0 +1,24 @@
+{
+  "rounds": 24,
+  "tasks": {
+    "ack": 2,
+    "craft": 2,
+    "enter": 2,
+    "load": 13,
+    "submit": 11,
+    "done": 8,
+    "wait": 4,
+    "browseDown": 3,
+    "unload": 2,
+    "close": 1
+  },
+  "sources_sha256": {
+    "florr_growth.py": "ba3c6b83437a3bf9ecf6adb0ed4b1ae8f6406a1229ac50307f58a2ce3737e9d7",
+    "team_plan.py": "d9a017a1256adf7005f1319c4d4ced4101847e01ed88ffd8f27958f1e6601405",
+    "florr_actor.py": "1f47f622efd9308d02005e5dc78ee26a3492f1753445be9513e8129fc0a14a8d",
+    "team_live.py": "a2f028edfcdf0fc719c3aa2f91b7e292c717a8f34f1e19b1fd5fdb57355dfab4",
+    "visual_policy44.py": "8e6228aba361679982774658f4f8aadcfcb38016314aef8e09b756a3f40eea70",
+    "florr_guide.py": "5efaf104ff17ddaca6af10ab4a98662b4d827e5ec5c5a372cb0967575ad12b5a"
+  },
+  "installed_a16": true
+}

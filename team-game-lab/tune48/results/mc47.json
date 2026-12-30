@@ -1,0 +1,171 @@
+{
+  "replay44-46-16": {
+    "parity": 96,
+    "empty": 8,
+    "dev": 0,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-47-j48": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-k48": {
+    "empty": 11,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-s48": {
+    "empty": 11,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-b8": {
+    "empty": 11,
+    "dev": 11,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-b24": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-b48": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-b64": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-h8": {
+    "empty": 10,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-h24": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-h48": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-h64": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-l8": {
+    "empty": 19,
+    "dev": 9,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-48-l24": {
+    "empty": 7,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 2
+  },
+  "replay44-48-l48": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 3
+  },
+  "replay44-48-l64": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 4
+  },
+  "replay44-48-p8": {
+    "empty": 10,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-p24": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-p48": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-p64": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-m20": {
+    "empty": 15,
+    "dev": 0,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-48-m40": {
+    "empty": 11,
+    "dev": 10,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-48-m60": {
+    "empty": 11,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-48-m80": {
+    "empty": 9,
+    "dev": 12,
+    "transfer": 3,
+    "keep": 2,
+    "other_changed": 1
+  }
+}

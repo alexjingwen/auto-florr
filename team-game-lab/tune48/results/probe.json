@@ -1,0 +1,242 @@
+{
+  "replay44-46-16": {
+    "arrow": 299,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 70,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-47-j48": {
+    "arrow": 281,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-47-k48": {
+    "arrow": 294,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-47-s48": {
+    "arrow": 302,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-b8": {
+    "arrow": 284,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-b24": {
+    "arrow": 293,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-b48": {
+    "arrow": 295,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 73,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-b64": {
+    "arrow": 297,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-h8": {
+    "arrow": 288,
+    "arrow_n": 380,
+    "hold": 93,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-h24": {
+    "arrow": 286,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-h48": {
+    "arrow": 287,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-h64": {
+    "arrow": 287,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 73,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-l8": {
+    "arrow": 297,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-l24": {
+    "arrow": 285,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 76,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-l48": {
+    "arrow": 262,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 72,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-l64": {
+    "arrow": 250,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 72,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-p8": {
+    "arrow": 288,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-p24": {
+    "arrow": 287,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-p48": {
+    "arrow": 289,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-p64": {
+    "arrow": 291,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-m20": {
+    "arrow": 295,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-m40": {
+    "arrow": 296,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-m60": {
+    "arrow": 297,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-48-m80": {
+    "arrow": 298,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  }
+}

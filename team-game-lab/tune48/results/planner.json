@@ -1,0 +1,64 @@
+{
+  "tutorial": {
+    "files": 43,
+    "distinct": 43,
+    "visible": 25,
+    "offered": 10,
+    "panel": 9,
+    "firstAvailable": 6,
+    "litWithPoints": 3,
+    "litWithLearn": 0
+  },
+  "growth": {
+    "files": 31,
+    "distinct": 31,
+    "visible": 17,
+    "offered": 0,
+    "post": 17,
+    "postOffered": 0,
+    "suggestCraft": 17,
+    "bags": 14,
+    "states": 7,
+    "matches": 7,
+    "matchesButClose": 5,
+    "noHintForAny": 5
+  },
+  "entry": {
+    "files": 20,
+    "distinct": 20,
+    "visible": 8,
+    "offered": 0,
+    "post": 8,
+    "postOffered": 0,
+    "suggestCraft": 8
+  },
+  "connection": {
+    "files": 24,
+    "distinct": 24,
+    "visible": 15,
+    "offered": 0,
+    "post": 15,
+    "postOffered": 0,
+    "suggestCraft": 15
+  },
+  "plans": {
+    "current": {
+      "states": 7,
+      "eligible": 7,
+      "same": 1,
+      "tasks": {
+        "wear": 3,
+        "wait": 1,
+        "close": 3
+      }
+    },
+    "slots": {
+      "states": 7,
+      "eligible": 7,
+      "same": 7,
+      "tasks": {
+        "wear": 7
+      }
+    }
+  }
+}

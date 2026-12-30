@@ -1,0 +1,12 @@
+# Source from bash. Runs and the installed app remain outside the repository.
+: "${LUMINE_RUNS:?Use the absolute root of the local run directories}"
+export CODE48="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PUB="$(dirname "$CODE48")"
+export BASE="$(dirname "$LUMINE_RUNS")"
+export ROOT="${ROOT:-$HOME/.dsh/team-game}"
+export APP="${APP:-$ROOT/app}"
+export DIR="$APP" PY="${PY:-python3}"
+export D="$LUMINE_RUNS/tune44" PREV="$LUMINE_RUNS/tune46" LAST="$LUMINE_RUNS/tune47"
+export T="${T:-$LUMINE_RUNS/tune48}"
+export REWARD_LAB="$LUMINE_RUNS/reward34" LINK_LAB="$LUMINE_RUNS/link29"
+export PYTHONPATH="$CODE48:$PUB/tune47:$PUB/tune46:$PUB/tune44:$PUB/tune43:$APP:$PUB/button_lab:$PUB/native_buttons:$ROOT/lumine2"

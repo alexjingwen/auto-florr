@@ -1,0 +1,47 @@
+{
+  "replay44-46-16": {
+    "trials": 42,
+    "available": 6,
+    "source": 0,
+    "start_in": 0,
+    "closer": 14,
+    "idle": 15,
+    "presses": 21
+  },
+  "replay44-48-b64": {
+    "trials": 42,
+    "available": 6,
+    "source": 0,
+    "start_in": 0,
+    "closer": 12,
+    "idle": 22,
+    "presses": 16
+  },
+  "replay44-48-p64": {
+    "trials": 42,
+    "available": 6,
+    "source": 0,
+    "start_in": 0,
+    "closer": 13,
+    "idle": 18,
+    "presses": 17
+  },
+  "replay44-48-l24": {
+    "trials": 42,
+    "available": 6,
+    "source": 0,
+    "start_in": 0,
+    "closer": 13,
+    "idle": 18,
+    "presses": 16
+  },
+  "replay44-48-h24": {
+    "trials": 42,
+    "available": 6,
+    "source": 0,
+    "start_in": 0,
+    "closer": 11,
+    "idle": 22,
+    "presses": 15
+  }
+}
