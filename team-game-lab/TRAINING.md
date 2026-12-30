@@ -1,5 +1,7 @@
 # Lumine2 单帧动作数据
 
+[训练清单与历轮实测对比](TRAINING_RESULTS.md)
+
 ## 空动作偏好训练
 
 [奖励组合搜索](reward_lab/SEARCH35.md)分别检验漏操作、其他错误词元与等待误动的成本。[53 种配置的实测对比](reward_lab/RESULTS35.md)包含跨游戏首包、多步菜单及不同初始化的复训结果。

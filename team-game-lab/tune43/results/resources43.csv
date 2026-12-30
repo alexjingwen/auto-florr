@@ -1,0 +1,6 @@
+batch,models_joint_median_sec,mlx_peak_gib
+autoregressive,0.915,10.149
+direct,0.5034,7.454
+visual,0.1575,1.761
+sequence,0.1542,1.765
+confirm,0.1543,1.763

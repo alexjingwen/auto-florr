@@ -1,0 +1,7 @@
+tag,n,idle,exact,keys_only,risk,wait_fail
+dev_base,24,13,0,0,0,0
+dev_full,24,10,1,2,0,0
+dev_all_actions,24,12,0,2,1,0
+reserve_base,13,8,0,0,1,
+reserve_full,13,8,0,0,1,
+reserve_all_actions,13,8,0,0,1,

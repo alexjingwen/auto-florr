@@ -1,0 +1,8 @@
+model,frames,invalid,idle,match,direction,exact,median_sec,peak_GiB
+4-adapter,13,0,6,0,3,0,1.573,9.278
+4-base,13,0,7,0,2,0,1.578,9.27
+4-conservative,13,0,0,1,3,1,1.586,9.278
+4-pilot,13,0,0,2,3,2,1.623,9.832
+6-base,13,0,7,0,3,0,1.707,11.176
+6-guided,13,0,7,0,3,0,1.701,11.219
+8-base,13,0,7,0,3,0,1.925,13.081
