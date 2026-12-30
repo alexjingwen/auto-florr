@@ -41,7 +41,7 @@ def paired_button_paths(frame, raw_frame):
 
 
 def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, steering=None,
-          button=False, raw_frame=None):
+          button=False, raw_frame=None, direct=False):
     workers = _active.get()
     if workers is None:
         port = BASE + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.index(slot)
@@ -50,6 +50,12 @@ def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, st
         if listener(port) != workers[slot]['pid']:
             raise RuntimeError(f'{slot} 的 Lumine2 进程已变化')
     url = f'http://127.0.0.1:{port}/act'
+    if direct:
+        frames = paired_button_paths(frame, raw_frame)
+        if not frames or not workers or not workers[slot].get('steering'):
+            raise RuntimeError('自主动作需要本次任务的 Lumine2 进程和同帧光标图')
+        return models.decide_mlx(frames, prompt, endpoint=url, mode='LumineDirect',
+                                 timeout=45, temperature=sampling or 0, max_tokens=64)
     if button:
         if not workers or not workers[slot].get('steering'):
             return {}

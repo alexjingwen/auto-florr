@@ -371,6 +371,10 @@ def install(server, root):
 
     def infer(frames, instruction, history, max_tokens, mode, temperature):
         check_memory()
+        if mode == 'LumineDirect':
+            from lumine_direct import infer
+            return infer(server.MODEL.vision_tower, base, frames, instruction,
+                         max_tokens, temperature)
         if mode=='Button226':
             from button_actor import propose_menu
             # Two simultaneous views of the same capture, not a turn history.

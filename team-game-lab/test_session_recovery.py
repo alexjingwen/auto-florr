@@ -45,7 +45,7 @@ class PlanRecovery(unittest.TestCase):
         def plan():
             return team_vision.assignments('minecraft', {'A':__file__}, {'A':{}}, [], '',
                 destinations={'A':['ok']})['A']
-        with patch.object(qwen,'send_plan',side_effect=lambda body:qwen.request_plan(self.req, role_body=body)):
+        with patch.object(qwen,'send_plan',side_effect=lambda body, *, local_mc=False:qwen.request_plan(self.req, role_body=body)):
             first = plan()
             self.assertEqual((first['task'],first['decisionStatus']), ('wait','invalid_response'))
             self.assertEqual(send.call_count,2)

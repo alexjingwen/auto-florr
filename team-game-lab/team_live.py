@@ -153,6 +153,8 @@ class Live:
         self.reset()
 
     def reset(self):
+        import lumine_direct
+        self.direct = lumine_direct.enabled()
         self.stats = {k:dict(attacks=0,moves=0,calls=0) for k in self.roster}
         self.context = game_context.GameContext('florr')
         self.baseline = {}
@@ -221,9 +223,10 @@ class Live:
             states = dict(self.camera.states)
             if self.running() and any(v in ('offline','lost','lobby') for v in states.values()):
                 self.alert.set()
-            self.avoid_contact(paths,states)
+            if not self.direct:
+                self.avoid_contact(paths,states)
             for k,v in states.items():
-                if v=='reconnecting':
+                if v=='reconnecting' and not self.direct:
                     self.feedback[k]='连接恢复中，暂停输入'
                 elif self.feedback.get(k)=='连接恢复中，暂停输入':
                     self.feedback.pop(k,None)
@@ -456,16 +459,16 @@ class Live:
 
     def _play_session(self):
         try:
-            self.phase = '读取 Florr 训练场攻略'
+            self.phase = 'Qwen 指挥 · Lumine2 自主操作' if self.direct else '读取 Florr 训练场攻略'
             reader = team_plan.qwen.BackgroundGuide(team_plan.live_guide)
             self.guard()
             with self.io:
                 states = dict(self.camera.states)
-            if self.needs_recovery(states):
+            if not self.direct and self.needs_recovery(states):
                 raise RecoveryRequired()
             if 'afk' in states.values():
                 self.check_screen(states)
-            with tempfile.TemporaryDirectory() as folder, florr_workers(self.roster,self.low_memory) as workers:
+            with tempfile.TemporaryDirectory() as folder, florr_workers(self.roster,self.direct or self.low_memory) as workers:
                 self.workers = workers
                 def capture(prefix="check"):
                     with self.io:
@@ -477,7 +480,7 @@ class Live:
                             dest = Path(folder)/(prefix+k+'.png')
                             dest.write_bytes(Path(path).read_bytes())
                             copies[k] = str(dest)
-                        return copies
+                        return (copies, dict(self.camera.states)) if self.direct else copies
 
                 def move(actions,sizes):
                     with self.io:
@@ -485,6 +488,10 @@ class Live:
                         safe={k:a for k,a in actions.items()
                               if a.get('cursor')==self.pointers.get(k)}
                         return self.move(safe,sizes) if safe else {}
+
+                if self.direct:
+                    import lumine_direct
+                    return lumine_direct.run(self, capture, move, reader)
 
                 plan = None
                 while not self.cancel.is_set():

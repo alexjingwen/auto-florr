@@ -28,7 +28,7 @@ class TestGameContext(unittest.TestCase):
         frames = dict.fromkeys('ABCDEF', __file__)
         send.side_effect = [dict.fromkeys(frames,'explore'), {'A':'hold','B':'play'}]
         with patch.dict(os.environ, job.environment({'AUTOPLAY_QWEN':'1'})):
-            team_mc.plan({k:dict(path=v,mode='offscreen') for k,v in frames.items()})
+            team_mc.plan({k:dict(path=v,mode='offscreen',state={}) for k,v in frames.items()})
             team_web.plan('lights', {'A':__file__, 'B':__file__})
         self.assertEqual(send.call_count, 2)
         mc, web = [c.args[0]['messages'][-1]['content'] for c in send.call_args_list]
