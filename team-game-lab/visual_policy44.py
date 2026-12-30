@@ -153,6 +153,8 @@ class Policy:
     def __init__(self, tower, directory):
         self.vision = Vision(tower)
         self.directory = directory
+        marker = directory / "enabled"
+        self.reader = (marker.read_text().strip() if marker.is_file() else "") or directory.name
         self.vocab = json.loads((directory / "extended.json").read_text())
         self.norm = mx.load(str(directory / "visual_norm.safetensors"))
         self.pan = np.load(directory / "balance_pan.npy")
@@ -233,7 +235,7 @@ def install(server):
         if policy is None:
             policy = Policy(server.MODEL.vision_tower, HOME / "general44")
         result = policy.infer(frames, instruction, local=True)
-        result["diagnostics"]["reader"] = "replay44-anchor-16+local"
+        result["diagnostics"]["reader"] = policy.reader
         return result
 
     server.infer = infer

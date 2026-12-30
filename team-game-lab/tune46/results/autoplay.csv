@@ -1,0 +1,16 @@
+run,game,reader,n,sent,empty,gain,loss,unchanged,cell_changed,lane_changed,planner_review,retries,plan_ms,actor_ms,total_ms,peak
+run1,target,replay44-anchor-16+local,36,36,0,36,0,0,0,0,0,0,824,273,1614,9.178
+run1,dock,replay44-anchor-16+local,36,36,0,8,0,6,0,0,0,0,829,275,1372,9.178
+run1,lights,replay44-anchor-16+local,36,36,0,1,0,2,0,0,0,0,192,269,725,9.178
+run1,mine,replay44-anchor-16+local,36,30,6,0,0,0,0,0,30,0,808,275,1561,9.178
+run1,runner,replay44-anchor-16+local,18,16,0,0,0,0,0,0,0,0,823,274,1594,9.178
+run2,dock,replay44-anchor-16+local,28,28,0,2,0,13,0,0,0,0,828,291,1343,8.705
+run2,lights,replay44-anchor-16+local,28,21,7,0,0,1,1,0,2,0,1185,293,1711,8.705
+run2,mine,replay44-anchor-16+local,19,17,2,4,0,10,0,0,1,0,860,274,1625,8.705
+run2,runner,replay44-anchor-16+local,12,3,8,0,0,0,0,3,0,0,1027,288,1668,8.705
+run2,target,replay44-anchor-16+local,24,22,0,22,0,0,0,0,0,0,821,267,1602,8.705
+run3,dock,replay44-46-16+local,14,14,0,7,0,0,0,0,0,0,866,277,1581,8.97
+run3,lights,replay44-46-16+local,14,14,0,4,0,0,8,0,0,1,857,272,1617,8.97
+run3,mine,replay44-46-16+local,14,14,0,1,0,12,0,0,0,0,858,275,1631,8.97
+run3,runner,replay44-46-16+local,4,3,0,0,0,0,0,2,0,0,853,274,1623,8.97
+run3,target,replay44-46-16+local,13,12,0,12,0,0,0,0,0,0,823,261,1606,8.97

@@ -1,0 +1,102 @@
+{
+  "replay44-anchor-16": {
+    "arrow": 95,
+    "arrow_n": 380,
+    "hold": 95,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-46-3": {
+    "arrow": 255,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 66,
+    "tap_n": 76,
+    "wait": 56,
+    "wait_n": 57
+  },
+  "replay44-46-8": {
+    "arrow": 285,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 70,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-46-16": {
+    "arrow": 299,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 70,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-46-b3": {
+    "arrow": 304,
+    "arrow_n": 380,
+    "hold": 95,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-46-b8": {
+    "arrow": 310,
+    "arrow_n": 380,
+    "hold": 95,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-46-b16": {
+    "arrow": 314,
+    "arrow_n": 380,
+    "hold": 95,
+    "hold_n": 95,
+    "tap": 74,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-46-t5": {
+    "arrow": 295,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-46-t10": {
+    "arrow": 295,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  },
+  "replay44-46-t20": {
+    "arrow": 289,
+    "arrow_n": 380,
+    "hold": 94,
+    "hold_n": 95,
+    "tap": 75,
+    "tap_n": 76,
+    "wait": 57,
+    "wait_n": 57
+  }
+}
