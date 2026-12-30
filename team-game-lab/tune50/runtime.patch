@@ -1,0 +1,144 @@
+--- a/florr_actor.py
++++ b/florr_actor.py
+@@ -393,6 +393,9 @@
+                     response=team_vision.predict_button(k,view,label)
+                 response=dict(response, actor_prompt=label)
+                 menu_feedback[k]=dict(label=label,reader=team_vision.button_reader(response))
++            elif plan.get('fieldController') is True and tasks[k]=='play' and states[k]=='playing':
++                from combat50 import infer
++                response=infer(k,view,image,pointer,roles[k],live.stats[k],changes.get(k))
+             else:
+                 response=predict(k,view,roles[k],idle=live.stats[k].get('idle',False))
+             observed[k]=(response,view)
+--- a/team_ego.py
++++ b/team_ego.py
+@@ -10,6 +10,7 @@
+ import team_plan
+ import team_runtime
+ import florr_status
++import trial50
+
+
+ def still_valid(before, current, actions):
+@@ -30,6 +31,7 @@
+ const entries = (data.roster || ['A','B']).map(k => {
+   const ids = accounts.filter(p => p.name === 'Florr '+k);
+   const matches = spaces.filter(s => s.name === 'Duo '+k && s.profileId === ids[0]?.id);
++  if(data.availableOnly && matches.length===0 && ids.length<=1)return null;
+   if(ids.length !== 1 || matches.length !== 1) {
+     console.log('MISSING_ROLE '+k);
+     throw Error('missing profile or space '+k);
+@@ -42,7 +44,8 @@
+     throw Error('duplicate Florr session');
+   }
+   return [k,matches[0]];
+-});
++}).filter(Boolean);
++if (!entries.length) {console.log("MISSING_ROLE "+data.roster[0]);throw Error("no game space")}
+ """
+
+
+@@ -149,7 +152,11 @@
+     if(!Number.isFinite(focus.bagCloseY)) throw Error('game page blocked');
+     // The bag can open after the planning frame. Skip this stale role only,
+     // without sending a command into its search field or retrying any input.
+-    if(!(canRead || close)){
++    const pointer=data.trial50 && a?.semanticPointer===true && !a.wheel &&
++      a.keys.length===6 && a.keys.every(row=>row.every(key=>key==='LB')) &&
++      await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.matches('canvas')===true,
++        [a.cursor[0]+a.dx,a.cursor[1]+a.dy]);
++    if(!(canRead || close || pointer)){
+       if(a && data.engine && entries.length>1) continue;
+       throw Error('game page blocked');
+     }
+@@ -239,13 +246,20 @@
+     mouse:page.mouse, keyboard:page.keyboard,
+     evaluate:()=>page.evaluate(()=>new Promise(r=>setTimeout(()=>r(true),205)))
+   } : page;
+-  if(cmd.florrBagDrag){
++  const dragGesture=data.trial50 && cmd.semanticPointer && !cmd.clickOnly && (cmd.dx||cmd.dy) &&
++    cmd.keys.every(k=>k.length===1 && k[0]==='LB');
++  if(cmd.florrBagDrag || dragGesture){
+     // Let the canvas see the hover, press and drop separately. gameInput
+     // still owns the original waypoints, the LB span and guaranteed release.
+     const wait=ms=>page.evaluate(delay=>new Promise(r=>setTimeout(()=>r(true),delay)),ms);
+     let held=false, last=start;
+     check=async ()=>{
+       if(held) return;
++      if(dragGesture){
++        const valid=await page.evaluate(points=>points.every(([x,y])=>document.elementFromPoint(x,y)?.matches('canvas')), [start,[x,y]]);
++        if(!valid)throw Error('surface changed');
++        return;
++      }
+       const current=await page.evaluate(inputFocus,true);
+       if(!validBagDrag(cmd,current) || Math.abs(current.bagCloseY-bagCloseY)>=2)
+         throw Error('bag changed');
+@@ -381,7 +395,10 @@
+         ids = request("""
+ if(entries.some(([,s])=>s.ownership!=='user')) throw Error('space busy');
+ console.log('PAIR_OK '+JSON.stringify(Object.fromEntries(entries.map(([k,s])=>[k,s.id]))));
+-""", {})
++""", dict(availableOnly=bool(observe and trial50.settings())))
++        if observe and trial50.settings():
++            trial50.record("roster",requested=list(roster),active=list(ids))
++            roster=tuple(ids)
+         index = 0
+
+         def capture():
+@@ -397,11 +414,15 @@
+             index += 1
+             if not isinstance(captured,list) or any(k not in paths for k in captured):
+                 raise RuntimeError('浏览器截图回执不完整')
+-            return {k:paths[k] for k in captured}
++            actual={k:paths[k] for k in captured}
++            trial50.collect(actual)
++            return actual
+
+         def move(actions, sizes):
+             if observe:
+-                return request(OPEN + NATIVE,dict(ids=ids,actions=actions,sizes=sizes,engine=(ego_driver.ASSETS/"adaptive.mjs").as_uri()))
++                received=request(OPEN + NATIVE,dict(ids=ids,actions=actions,sizes=sizes,trial50=bool(trial50.settings()),engine=(ego_driver.ASSETS/"adaptive.mjs").as_uri()))
++                trial50.record("send",actions=actions,receipts=received)
++                return received
+             request(OPEN + MOVE, dict(ids=ids, actions=actions, sizes=sizes, attack=bool(hunt_seconds or observe)))
+
+         def start(slots, reconnect=False):
+--- a/team_live.py
++++ b/team_live.py
+@@ -20,6 +20,7 @@
+ import team_vision
+ import florr_actor
+ import florr_growth
++import trial50
+ import florr_guide
+
+
+@@ -551,6 +552,15 @@
+                     if self.fast_menu(frames,states,capture,move):
+                         plan=None
+                         continue
++                    if trial50.settings():
++                        try:
++                            if trial50.field_turn(self,frames,states,capture,move):
++                                plan=None
++                                continue
++                        except Exception as exc:
++                            import traceback
++                            trial50.record('error',kind=type(exc).__name__,reason=str(exc)[:155],trace=traceback.format_exc()[-620:])
++                            raise
+                     observed={k:florr_growth.read(p) for k,p in frames.items()}
+                     if animating_submission(self.growth_records,observed) and not self.alert.is_set():
+                         # The sockets disappear before the reward appears. Refresh
+--- a/visual_policy44.py
++++ b/visual_policy44.py
+@@ -234,6 +234,10 @@
+             )
+         if policy is None:
+             policy = Policy(server.MODEL.vision_tower, HOME / "general44")
++        if instruction.startswith("R49b:"):
++            from trial50 import policy_action, settings
++            if settings():
++                return policy_action(policy,frames,instruction)
+         result = policy.infer(frames, instruction, local=True)
+         result["diagnostics"]["reader"] = policy.reader
+         return result

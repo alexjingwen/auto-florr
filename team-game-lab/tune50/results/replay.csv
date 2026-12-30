@@ -1,0 +1,15 @@
+arm,group,frames,pairs,located,success,designated,requested_ok,unavailable,false_move
+R49b,chess,78,78,75,75,0,0,0,0
+R49b,dock,8,8,8,8,0,0,0,0
+R49b,harbor,8,8,8,8,0,0,0,0
+R49b,hud,40,120,120,120,0,0,0,0
+R49b,hud_shift,16,48,48,48,16,16,0,0
+R49b,inventory,6,621,537,537,0,0,49,23
+R49b,inventory_shift,48,4968,3293,3293,48,48,392,171
+R50,chess,78,78,75,75,0,0,0,0
+R50,dock,8,8,8,8,0,0,0,0
+R50,harbor,8,8,8,8,0,0,0,0
+R50,hud,40,120,120,120,0,0,0,0
+R50,hud_shift,16,48,48,48,16,16,0,0
+R50,inventory,6,621,601,601,0,0,49,2
+R50,inventory_shift,48,4968,3849,3849,48,48,392,13
