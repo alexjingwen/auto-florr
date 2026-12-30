@@ -78,10 +78,10 @@ class Priority(unittest.TestCase):
                 report=florr_actor.turn(live,{'A':frame},plan,lambda:{'A':frame},move)
                 self.assertNotIn('GUIDE',infer.call_args.args[2])
                 self.assertNotIn('OLD',infer.call_args.args[2])
-                self.assertIn([0,0],infer.call_args.kwargs['steering']['moves'])
+                self.assertNotIn('steering',infer.call_args.kwargs)
                 self.assertEqual(report['guideApplied'],[])
                 self.assertIn('A',report['urgent'])
-                self.assertEqual(move.call_args.args[0]['A']['dx'],round(15*800/640))
+                self.assertEqual(move.call_args.args[0]['A']['dx'],15)
                 self.assertEqual(plan['roles']['A']['text'],'OLD')
     def test_idle_cannot_recenter(self):
         with patch('team_runtime.infer',return_value=dict(action=dict(mouse=dict(dx=0,dy=0)))) as infer:

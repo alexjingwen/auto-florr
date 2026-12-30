@@ -208,12 +208,57 @@ def _word_proposal(directory, cursor, frame, marked, raw_frame, label):
     return cmd, info
 
 
+@lru_cache(maxsize=1)
+def _pointer_heads(folder):
+    from link_reader import Link, MenuGate
+    nets = Link(), MenuGate(), Cursor()
+    for net, name in zip(nets, ('offset', 'menu', 'cursor36')):
+        net.load_weights(str(folder / (name + '.safetensors')))
+        net.eval()
+    return nets
+
+
+def trained_menu(tower, raw, marked, label, folder):
+    """Read the requested word with Lumine2's learned no-target and position heads."""
+    import link_reader as link
+    from policy38_live import isolate
+
+    pointer, menu, cursor = _pointer_heads(folder)
+    rgb = link.pixels(raw)
+    z = link.encode(tower, rgb)
+    logits = menu(link.pool(z)[None])[0]
+    choice = int(mx.argmax(logits).item())
+    details = dict(reader='pointer41', selected=choice)
+    from localize41 import decode_gesture, refine
+    gesture = decode_gesture(folder, logits, link.menu.index(label) + 1)
+    if not any(gesture['keys']) and not gesture['wheel']:
+        return None, dict(details, reason='no_match')
+    scores, offsets = pointer(mx.array(rgb)[None], z[None])
+    h, w = raw.shape[:2]
+    [(x, y, score)] = link.decode(np.asarray(scores[0]), np.asarray(offsets[0]),
+                                  [link.roles.index(label)], w, h)
+    x, y = refine(folder / "local.safetensors", raw, x, y)
+    view = isolate(raw, marked)
+    if view is None:
+        raise ValueError('inconsistent cursor overlay')
+    u, v, certainty = locate(cursor, view)
+    if not np.isfinite([x, y, u, v]).all():
+        raise ValueError('invalid displacement')
+    action = dict(mouse=dict(dx=round(x-u), dy=round(y-v), wheel=gesture['wheel']),
+                  keys_33ms=gesture['keys'])
+    return action, dict(details, score=score, cursorConfidence=certainty)
+
+
 def propose_menu(tower, frame, label, *, raw_frame=None):
     """Reuse the active tower. Never supply coordinates, game state, or a box."""
     directory = Path.home() / ".dsh/team-game/training/visual_actions"
     primary, info = None, {}
     if label in ("开始", "继续", "确定"):
         im = cv2.imread(str(frame))
+        learned = directory.parent / 'tune41'
+        if raw_frame and (learned / 'enabled').is_file():
+            raw = _text_view(frame, im, raw_frame)
+            return trained_menu(tower, raw, im, label, learned)
         policy = directory.parent / "policy38"
         if raw_frame and (policy / "enabled").is_file():
             try:

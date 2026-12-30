@@ -1,3 +1,5 @@
+> 历史实验，独立指挥模块和 direct40 开关已移除。当前架构和训练步骤见[第 41 轮报告](tune41/README.md)。
+
 # Florr 的 Qwen 指挥与 Lumine2 操作
 
 ## 角色分工

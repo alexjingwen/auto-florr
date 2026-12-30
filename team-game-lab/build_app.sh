@@ -29,7 +29,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 
 cp -R "$(dirname "$SRC")/ego" "$APP/Contents/Resources/"
-for f in game_context.py knowledge_prompts.py game_knowledge.py actor_priority.py team_mc.py compact_act_server.py action_memory.py button_actor.py team_live.py team_vision.py florr_actor.py florr_status.py florr_labels.json team_web.py team_runtime.py team_plan.py team_motion.py team_hunt.py team_ego.py background_games.py adaptive_loop.py web_agent.py ego_driver.py console_app.py autoplay.py static_server.py models.py localgames.py webgames.py qwen_planner.py desktop_play.py mc_controller.py mc_server.py mc_stats.py mc_guide.py mc_guide_refresh.py guide_lookup.py mc_bridge.js mc_interactions.js webui_server.py stage_store.py training_view.py mac_launcher.swift; do
+for f in glyph_actor.py link_reader.py localize41.py lumine_protocol.py policy38_live.py route38.py word_actor.py game_context.py knowledge_prompts.py game_knowledge.py actor_priority.py team_mc.py compact_act_server.py action_memory.py button_actor.py team_live.py team_vision.py florr_actor.py florr_status.py florr_labels.json team_web.py team_runtime.py team_plan.py team_motion.py team_hunt.py team_ego.py background_games.py adaptive_loop.py web_agent.py ego_driver.py console_app.py autoplay.py static_server.py models.py localgames.py webgames.py qwen_planner.py desktop_play.py mc_controller.py mc_server.py mc_stats.py mc_guide.py mc_guide_refresh.py guide_lookup.py mc_bridge.js mc_interactions.js webui_server.py stage_store.py training_view.py mac_launcher.swift; do
   cp "$(dirname "$SRC")/$f" "$APP/Contents/Resources/$f"
 done
 mkdir -p "$APP/Contents/Resources/web" "$APP/Contents/Resources/guides" "$APP/Contents/Resources/guides/cache"
