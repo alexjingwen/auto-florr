@@ -227,6 +227,9 @@ def menu_step(slot,path,control,pointer,size,retry,feedback,*,raw_frame=None):
                         control,control,pointer,a,size)):
                 feedback['head226']='proposed'
                 return dict(proposal,actor_prompt=label)
+            if reader=='conditional38':
+                feedback['head226']='rejected' if a else 'abstained'
+                return dict(proposal,actor_prompt=label,action=None)
             alt=diagnostics.get('alternate') or {}
             extra=alt.get('diagnostics') or {}
             candidate=packet(alt.get('action'))
@@ -312,7 +315,7 @@ def turn(live,frames,plan,capture,move):
     results={}
     for k,role in roles.items():
         live.feedback[k]='Qwen · '+role['text'][:100]
-        if (tasks[k]=='wait' or states[k]=='afk' or (tasks[k]=='play' and states[k]!='playing')
+        if (tasks[k]=='wait' or states[k] in ('afk','reconnecting') or (tasks[k]=='play' and states[k]!='playing')
                 or (tasks[k]=='enter' and states[k]!='lobby')
                 or (tasks[k]=='ack' and states[k] not in ('offline','lost'))):
             results[k]='等待 · '+states[k]
@@ -418,6 +421,9 @@ def turn(live,frames,plan,capture,move):
     latest={k:florr_status.classify(p) for k,p in fresh.items()}
     blocked='afk' in latest.values()
     for k,a in packets.items():
+        if latest.get(k)=='reconnecting':
+            results[k]='正在重连，放弃旧动作'
+            continue
         if blocked:
             results[k]='等待验证界面变化'
             continue

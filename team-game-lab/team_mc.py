@@ -1,5 +1,6 @@
 """One Mineflayer controller and local actor per bot. Only game views go to Qwen."""
 import argparse
+import re
 from contextlib import ExitStack
 import json
 import math
@@ -308,6 +309,46 @@ def idle_goal(previous, slot, role):
             old.get('text')==role.get('text') and type(receipt) is int and receipt==0)
 
 
+def settling_step(start, state, role, receipt):
+    """A frame caught between two levels is not a stable walking observation."""
+    y=(state.get('pos') or {}).get('y')
+    old=(start or {}).get('y')
+    return (receipt==1 and not role.get('urgent')
+            and (role.get('route') or {}).get('direction') in DIRECTION_KEYS
+            and type(y) in (float,int) and math.isfinite(y)
+            and type(old) in (float,int) and abs(y-old)>.01 and abs(y-round(y))>.01
+            and not actor_priority.danger('minecraft',state,{}))
+
+
+def same_walk(before, after):
+    """Allow sub-step settling only within the same cell and unchanged terrain."""
+    a,b=before.get('pos'),after.get('pos')
+    if not a or not b or before.get('yaw')!=after.get('yaw'):
+        return False
+    if not all(type(p.get(axis)) in (int,float) and math.isfinite(p[axis])
+               for p in (a,b) for axis in ('x','y','z')):
+        return False
+    if any(math.floor(a[k])!=math.floor(b[k]) for k in ('x','y','z')):
+        return False
+    return (abs(a['y']-b['y'])<.05 and displacement(a,b)<.05
+            and passages(before)==passages(after))
+
+
+def visual_walk(view, role):
+    import route38
+    route = role.get('route') or {}
+    direction = route.get('direction')
+    if (role.get('urgent') or role.get('task')!='play' or direction not in DIRECTION_KEYS
+            or view.get('mode')!='offscreen' or not route38.enabled()):
+        return None
+    line = passages(view['state'])[direction]
+    expected = ('可登台阶',) if route.get('climb') else ('净空','可下台阶')
+    if not line or line[0] not in expected:
+        return None
+    return route38.motion(view['path'], movement_prompt(route),
+                          DIRECTION_KEYS[direction], route['climb'])
+
+
 def predict_step(slot, view, role, previous):
     """Use the actor's native movement vocabulary only for a verified corridor."""
     if role.get('urgent'):
@@ -346,6 +387,30 @@ def predict_step(slot, view, role, previous):
     return team_vision.predict(slot,view['path'],role,
         previous={'sent':False} if retry else None,
         controls='上次未产生输入。根据新画面判断能完成目标的第一步。')
+
+
+def craft_consistent(role, product):
+    """Require the independently stated output to match the selected recipe."""
+    reason=role.get('evidence')
+    if not isinstance(reason,str) or not isinstance(product,str) or not product:
+        return False
+    if 'product' in role:
+        # The model commits to the output before choosing a recipe. Narrative
+        # can mention ingredients but an explicit conflicting claim still vetoes.
+        if role['product']!=product or not reason.strip():
+            return False
+        claim=re.match(r'^\s*(?:产物\s*[=：:]\s*)?([a-zA-Z0-9_]+)',reason)
+        if claim and claim[1]!=product:
+            return False
+        check=role.get('verify','')
+        return isinstance(check,str) and all(
+            item==product for item in re.findall(r'[a-zA-Z][a-zA-Z0-9_]*',check))
+    declared=re.match(r'^\s*(?:产物\s*[=：:]\s*)?([a-z0-9_]+)(?![a-zA-Z0-9_])',reason)
+    if not declared or declared[1]!=product:
+        return False
+    check=role.get('verify')
+    if check is None:return True
+    return isinstance(check,str) and re.findall(r'[a-zA-Z][a-zA-Z0-9_]*',check)==[product]
 
 
 def plan(views,previous=None,trail=(),guide=None,*,knowledge=None):
@@ -391,7 +456,22 @@ def plan(views,previous=None,trail=(),guide=None,*,knowledge=None):
     choices = {k:list(options) for k,options in routes.items()}
     for k in choices:
         facts[k]['可选目的地'] = choices[k]
-        choices[k]=choices[k]+['自由操作']
+        state=views[k]['state']
+        if stable_critical(state):
+            # No remote pathfinding, free-form action or blind jump at critical HP.
+            routes[k]={title:r for title,r in routes[k].items() if
+                (r.get('kind') in ('eat','craft','equip','wear','place') or
+                 (r.get('kind')=='gather' and state['options'][r['index']].get('visible') is True) or
+                 (r.get('direction') in DIRECTION_KEYS and r.get('climb') is False and
+                  passages(state)[r['direction']][0]=='净空'))}
+            choices[k]=list(routes[k])
+            facts[k]['可选目的地']=choices[k]
+            facts[k]['生存限制']='濒危，优先使用可用食物，否则在安全位置就地生产或小步寻找食物。'
+        else:
+            choices[k]=choices[k]+['自由操作']
+        products=sorted({r['name'] for r in routes[k].values() if r.get('kind')=='craft'})
+        if products:
+            facts[k]['配方成品']=products
     if guide and facts:
         facts[next(iter(facts))]['共用攻略']={key:guide[key] for key in ('query','hits','reference','summary','outcome')}
     if knowledge is None: knowledge=game_knowledge.context('minecraft')
@@ -423,7 +503,16 @@ def plan(views,previous=None,trail=(),guide=None,*,knowledge=None):
         if role['task']=='play':
             text=role['text']
             if text in routes[k]:
-                role['route']=routes[k][text]
+                chosen=routes[k][text]
+                if chosen.get('kind')=='craft' and not craft_consistent(role,chosen.get('name')):
+                    roles[k]=dict(task='wait',text='声明产物与配方不一致，复核所需材料和设施',
+                                  decisionStatus='recipe_mismatch')
+                    continue
+                if chosen.get('kind')!='craft' and role.get('product','none')!='none':
+                    roles[k]=dict(task='wait',text='声明合成但选择了其他动作，复核目标',
+                                  decisionStatus='recipe_mismatch')
+                    continue
+                role['route']=chosen
             elif text=='自由操作':
                 roles[k]=team_vision.assignments('minecraft',{k:views[k]['path']},{k:facts[k]},[],
                     '请直接描述希望 Lumine2 完成的自由操作目标。')[k]
@@ -515,6 +604,8 @@ def verified_interaction(bot,state,role):
     fresh=bot._request({'type':'state'},timeout=10).get('data') or {}
     if (fresh.get('gameMode')!='survival' or (fresh.get('health') or 0)<=0
             or fresh.get('life')!=state.get('life')):
+        return None
+    if one_hit_exposed(fresh) or (stable_critical(state) and not stable_critical(fresh,state['health'])):
         return None
     if target['kind']=='eat' and (not hungry(state) or not hungry(fresh)
             or not stock_counts(fresh).get(target['name'])):
@@ -624,9 +715,45 @@ def safety_hold(state):
                 or (exposed and (state.get('health') or 0)<11))
 
 
+def one_hit_exposed(state):
+    """No regeneration or known food. Do not spend the last point pathfinding."""
+    risk=state.get('safety') or {}
+    return (state.get('gameMode')=='survival' and bool(state.get('inventory'))
+            and 0<(state.get('health') or 0)<=1 and (state.get('food') or 0)<18
+            and risk.get('wet') is False and not risk.get('escaping')
+            and not any(name in SAFE_FOOD and n>0 for name,n in state['inventory']))
+
+
+def shelter_now(states, emergency):
+    """Keep dry, loaded characters out of repeated damage during emergency turns."""
+    for state in states.values():
+        if one_hit_exposed(state):
+            return True
+        if not safety_hold(state):
+            continue
+        risk=state.get('safety') or {}
+        if not emergency or (risk.get('enemy') and risk.get('wet') is False and not risk.get('escaping')):
+            return True
+    return False
+
+
+def stable_critical(state, previous_hp=None):
+    """Daylight with no current threat allows limited, rechecked survival work."""
+    risk=state.get('safety') or {}
+    hp=state.get('health')
+    return (state.get('gameMode')=='survival' and bool(state.get('inventory'))
+            and type(hp) in (float,int) and 0<hp<=6
+            and risk.get('night') is False and risk.get('wet') is False
+            and risk.get('escaping') is False and risk.get('enemy','unknown') is None
+            and (previous_hp is None or hp>=previous_hp))
+
+
 def emergency_roles(states,previous=None):
     old=(previous or {}).get('health') or {}
     reasons={k:actor_priority.danger('minecraft',s,dict(health=old.get(k))) for k,s in states.items()}
+    for k,state in states.items():
+        if not one_hit_exposed(state) and stable_critical(state,old.get(k)):
+            reasons[k]=[]
     if not any(reasons.values()): return None
     return {k:actor_priority.local_goal(v) if v else dict(task='wait',text='等待重新规划')
             for k,v in reasons.items()}
@@ -699,14 +826,17 @@ def run(count,steps,port):
                                     survival=True)
             stack.callback(bot.stop)
             bots[k]=bot
-        initial=risk_check(bots)
-        if not emergency_roles(initial) and any(safety_hold(s) for s in initial.values()):
-            for bot in bots.values(): bot.stop()
-            team_vision.log(dict(game='minecraft',shelter=initial))
-            time.sleep(36)
-            return dict(game='minecraft',inputs=0,workers={},inventory={k:s.get('inventory',[]) for k,s in initial.items()},
-                        scoreLabel='生存保护',score='已暂离复查',roles={})
         inputs = dict.fromkeys(slots,0)
+        def protect(initial):
+            # Leave the world and release any loaded model before backing off.
+            stack.close()
+            team_vision.log(dict(game='minecraft',shelter=initial,scope=f"{os.getppid()}/{port}"))
+            time.sleep(36)
+            return dict(game='minecraft',inputs=sum(inputs.values()),workers={},inventory={k:s.get('inventory',[]) for k,s in initial.items()},
+                        scoreLabel='生存保护',score='已暂离复查',roles={})
+        initial=risk_check(bots)
+        if shelter_now(initial,emergency_roles(initial)):
+            return protect(initial)
         collected={k:{} for k in slots}
         completed={k:[] for k in slots}
         def capture(k):
@@ -730,26 +860,48 @@ def run(count,steps,port):
                                 detail=receipt.get('detail') if receipt else '目标已变化')
                 inputs[k]+=int(results[k]['ok'])
                 return int(results[k]['ok'])
-            prediction = predict_step(k,views[k],roles[k],previous)
+            prediction = visual.get(k) or predict_step(k,views[k],roles[k],previous)
             team_runtime.check_memory()
             action=prediction.get('action') or {}
             first=Path(folder)/(k+'-before.png')
             first.write_bytes(Path(views[k]['path']).read_bytes())
             candidates[k]=(prediction,first)
             latest=bots[k]._request({'type':'state'},timeout=10).get('data') or {}
-            if latest.get('life')!=views[k]['state'].get('life') or (latest.get('health') or 0)<=0:
+            if one_hit_exposed(latest) or latest.get('life')!=views[k]['state'].get('life') or (latest.get('health') or 0)<=0:
                 return 0
+            if k in visual:
+                old=views[k]['state']
+                if not same_walk(old,latest):
+                    prediction['rejected']='移动前位置或地形变化'
+                    return 0
             if roles[k].get('urgent'):
                 packet=team_vision.packet(action)
                 if (not packet or packet.get('wheel') or any(key not in ('w','a','s','d','Space','Shift')
                         for part in packet['keys'] for key in part)):
                     return 0
                 action=dict(action,urgent=True)
-            elif actor_priority.danger('minecraft',latest,views[k]['state']):
+            elif (actor_priority.danger('minecraft',latest,views[k]['state']) and not (
+                    stable_critical(views[k]['state']) and stable_critical(latest,views[k]['state']['health'])
+                    and (roles[k].get('route') or {}).get('direction') in DIRECTION_KEYS
+                    and passages(latest)[roles[k]['route']['direction']][0]=='净空')):
                 return 0
             if not action: return 0
             sent=bots[k].apply(action)
             inputs[k]+=len(sent)
+            direction=(roles[k].get('route') or {}).get('direction')
+            if sent and not roles[k].get('urgent') and direction in DIRECTION_KEYS:
+                # Released WASD still carries horizontal momentum for several
+                # physics ticks. Observe after settling, interrupt on a threat.
+                until=time.monotonic()+.24
+                for _ in range(4):
+                    left=until-time.monotonic()
+                    if left<=0:
+                        break
+                    time.sleep(min(.06,left))
+                    risk=bots[k]._request({'type':'risk'},timeout=1).get('data') or {}
+                    if (risk.get('life')!=latest.get('life') or not risk.get('health')
+                            or actor_priority.danger('minecraft',risk,latest)):
+                        break
             return len(sent)
         def safe_act(k):
             try:
@@ -791,7 +943,27 @@ def run(count,steps,port):
                 planning=round(time.monotonic()-started,2)
             else:
                 planning=None
-            if not workers and any(r['task']!='wait' and not native_option(r) for r in roles.values()):
+            if interrupted or local or any(stable_critical(v['state']) for v in views.values()):
+                snapshot=risk_check(bots)
+                if shelter_now(snapshot,emergency_roles(snapshot)):
+                    return protect(snapshot)
+            visual = {}
+            if len(slots)==1 and not (local or interrupted):
+                k=slots[0]
+                if (roles[k].get('route') or {}).get('direction') in DIRECTION_KEYS:
+                    view,role=views[k],roles[k]
+                    proposal=responsive_plan(lambda:{k:visual_walk(view,role) or {}},bots,prior)
+                    if proposal[k].get('urgent'):
+                        snapshot=risk_check(bots)
+                        if shelter_now(snapshot,emergency_roles(snapshot)):
+                            return protect(snapshot)
+                        interrupted=True
+                        views=team_runtime.parallel(slots,capture)
+                        roles=emergency_roles({k:views[k]['state']},prior) or {
+                            k:dict(task='wait',text='风险变化，重新观察')}
+                    elif proposal[k]:
+                        visual[k]=proposal[k]
+            if not visual and not workers and any(r['task']!='wait' and not native_option(r) for r in roles.values()):
                 workers=stack.enter_context(team_runtime.session(slots,compact=compact or bool(local or interrupted)))
             if interrupted or local:
                 views=team_runtime.parallel(slots,capture)
@@ -804,6 +976,12 @@ def run(count,steps,port):
             starts = {k:views[k]['state'].get('pos') for k in slots}
             headings = {k:views[k]['state'].get('yaw') for k in slots}
             views=team_runtime.parallel(slots,capture)
+            landing=[k for k in slots if settling_step(
+                starts[k],views[k]['state'],roles[k],receipts[k])]
+            if landing:
+                # A single fresh observation before planning, never another input.
+                time.sleep(.16)
+                views.update(team_runtime.parallel(landing,capture))
             ends = {k:views[k]['state'].get('pos') for k in slots}
             # Continue a short walk only while movement and the path are confirmed.
             # Every slice still comes from fresh Lumine2 inference on a new capture.
@@ -822,6 +1000,11 @@ def run(count,steps,port):
                     delta=inventory_delta(before[k],inventory[k]) if None not in (before[k],inventory[k]) else None
                     status=results.get(k)
                     results[k]=dict(status=status,delta=delta)
+                    if (status and status.get('kind')=='gather' and not status.get('ok')
+                            and (delta or {}).get(status['name'],0)>0):
+                        # A path failure and a pickup can coexist. Do not count
+                        # this as a successful dispatch or infer other drops.
+                        results[k]['observedPickup']={status['name']:delta[status['name']]}
                     if status and status.get('ok'):
                         kind,name=status['kind'],status['name']
                         current=views[k]['state']
@@ -846,7 +1029,7 @@ def run(count,steps,port):
                 authority={k:('lumine2' if r.get('urgent') else 'deferred' if (local or interrupted)
                               else 'validation' if r.get('decisionStatus') not in (None,'model_wait') else 'qwen')
                            for k,r in roles.items()},
-                actorSource=('mixed' if candidates and any(native_option(r) for r in roles.values()) else 'lumine2' if candidates else 'survival' if results else 'wait'),decoding={k:r.get('inferSec') for k,(r,_) in candidates.items()},
+                actorSource=('visual38' if visual and candidates else 'mixed' if candidates and any(native_option(r) for r in roles.values()) else 'lumine2' if candidates else 'survival' if results else 'wait'),decoding={k:r.get('inferSec') for k,(r,_) in candidates.items()},
                 trees={k:tree_hints(views[k]['state']) for k in slots},
                 available={k:list(planning_offers(views[k]['state'])) for k in slots},
                 terrain={k:passages(views[k]['state']) for k in slots},

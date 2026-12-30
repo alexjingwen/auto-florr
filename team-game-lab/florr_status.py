@@ -41,6 +41,9 @@ def classify(path):
     if (present('offline',white[310:445,510:880]) or
             (source.shape[:2]==(865,1396) and present('offline_865',white[310:445,510:880]))):
         return 'lost' if present('lost',white[405:448,590:800]) else 'offline'
+    # A transport retry can leave the entire old HUD visible behind it.
+    if 'reconnecting' in labels() and present('reconnecting',white):
+        return 'reconnecting'
     if present('guest',white):
         from florr_actor import named_control
         if named_control(source,'enter','lobby','开始'):

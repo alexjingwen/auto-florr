@@ -79,8 +79,11 @@ for (const [k,s] of entries) {
     !Array.from(document.querySelectorAll('iframe')).some(f => {
       const rect = f.getBoundingClientRect();
       return rect.width > 1 || rect.height > 1;
-    }) &&
-    !document.activeElement?.matches('input,textarea,[contenteditable=true]'));
+    }));
+  if(ready && await page.evaluate(()=>!!document.activeElement?.matches('input,textarea,[contenteditable=true]'))){
+    if(data.watchCapture || data.engine) continue;
+    throw Error('game page blocked');
+  }
   if(!ready) throw Error('game page blocked');
   pages.push([k,page]);
 }
@@ -249,15 +252,17 @@ console.log('PAIR_OK '+JSON.stringify(Object.fromEntries(entries.map(([k,s])=>[k
         def capture():
             nonlocal index
             paths = {k:str(Path(d)/f'{0 if observe else index}-{k}.png') for k in roster}
-            read_pages(request,OPEN + """
+            captured = read_pages(request,OPEN + """
 await Promise.all(pages.map(async ([k,p])=>{
   await p.waitForLoadState();
   await p.screenshot({path:data.paths[k]});
 }));
-console.log('PAIR_OK');
-""", dict(ids=ids, claim=index == 0, paths=paths))
+console.log('PAIR_OK '+JSON.stringify(pages.map(([k])=>k)));
+""", dict(ids=ids, claim=index == 0, paths=paths, watchCapture=bool(observe)))
             index += 1
-            return paths
+            if not isinstance(captured,list) or any(k not in paths for k in captured):
+                raise RuntimeError('浏览器截图回执不完整')
+            return {k:paths[k] for k in captured}
 
         def move(actions, sizes):
             if observe:
@@ -307,7 +312,50 @@ def watch(monitor, move, start, roster):
     from team_live import Live
     # Live menus must go through the planner and the actor's verified packet.
     # No automatic button-center dispatcher in the live controller.
-    Live(monitor,move,None,roster).run()
+    import select, sys, time
+    import team_vision
+
+    class Changed(RuntimeError):
+        pass
+
+    capture = monitor.capture
+    resume = False
+    while True:
+        active = tuple(capture())
+        paused = {k:'editing' for k in roster if k not in active}
+        if paused:
+            team_vision.log(dict(game='florr',paused=paused,active=active))
+        if not active:
+            print(json.dumps(dict(states=paused,updated=int(time.time()),players={},
+                                  hunting=False,phase='输入框正在编辑，已暂停操作')),flush=True)
+            if select.select([sys.stdin],[],[],5)[0]:
+                cmd=sys.stdin.readline()
+                if not cmd:
+                    return
+                resume=cmd.strip()=='hunt'
+            continue
+
+        def current():
+            paths = capture()
+            if tuple(paths) != active:
+                raise Changed('可操作角色已变化')
+            return paths
+
+        monitor.capture = current
+        controller = Live(monitor,move,None,active)
+        controller.paused_editors = paused
+        if resume:
+            controller.begin()
+        try:
+            controller.run()
+            return
+        except Changed:
+            # Drain the previous session before building a new per-role worker map.
+            resume = controller.hunt_requested
+            if controller.thread:
+                controller.thread.join()
+        finally:
+            monitor.capture = capture
 
 
 if __name__ == '__main__':

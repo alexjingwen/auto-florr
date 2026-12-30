@@ -341,6 +341,10 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
                 fields.pop('task')
                 # Commit to a direct, measurable effect before citing a rule.
                 fields['text']=fields.pop('text')
+                products=state.get('配方成品')
+                if products:
+                    definition['properties']=fields=dict(
+                        product=dict(type='string',enum=['none',*products]),**fields)
                 extra=prompts.fields(nodes)
                 fields.update(verify=extra['verify'],node=extra['node'],fallback=extra['fallback'])
                 # Ground attribution in a readable option, not an opaque identifier.
@@ -349,6 +353,9 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
                 definition['required']=list(fields)
         if single_choice:
             purpose+='\n'+prompts.PLAN+'\n'+prompts.MC
+            purpose+=('\n如有 product，先独立选择本步合成的成品英文标识，非合成填 none。'
+                      '合成时 text 必须选同名配方，evidence 简述用途，verify 仅写同名成品入包变化。'
+                      '放置只验收地面上的设施出现。采集和移动不填合成物。')
         else: purpose+=(' 存活角色的可行动作（含采集和补给）用 play，等待观察用 wait。'
                   'evidence 限24字，说明所选 text 的直接预期结果，先核对材料名称和用途。若库存已有同类产物，比较替代配方的价值。')
     schema=dict(type='object',properties=properties,
@@ -366,7 +373,10 @@ def assignments(game, frames, observations, history, purpose, *, destinations=No
         messages=[dict(role='system',content=(POLICY if not single_choice else '只输出规定格式，不处理账号、付费、聊天和验证。')+purpose),
                   dict(role='user',content=content)])
     try:
-        result=qwen.send_plan(body)
+        if game=='minecraft' and (Path.home()/'.dsh/team-game/training/policy38/local_mc').is_file():
+            result=qwen.send_plan(body,local_mc=True)
+        else:
+            result=qwen.send_plan(body)
     except qwen.InvalidPlan as exc:
         # Feed the existing wait/invalid_response path. No previous action is reused.
         log(dict(game=game,plannerError=str(exc),slots=list(frames)))

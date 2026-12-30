@@ -161,7 +161,26 @@ def request_plan(req, *, role_body=None):
             time.sleep(delay)
 
 
-def send_plan(body, *, screen=True):
+def send_plan(body, *, screen=True, local_mc=False):
+    schema=body.get('response_format',{}).get('json_schema',{}).get('name')
+    if schema=='florr_live' or (schema=='roles' and local_mc):
+        import route38
+        flag='local_mc' if schema=='roles' else 'local_florr'
+        if route38.enabled() and (HOME/'.dsh/team-game/training/policy38'/flag).is_file():
+            try:
+                raw=route38.local_plan(body)
+            except urllib.error.URLError as ex:
+                # A refused connection can use the configured planner immediately.
+                # A slow response must expire without starting another long wait.
+                if not isinstance(ex.reason,ConnectionRefusedError):
+                    raise InvalidPlan('本机规划不可用，丢弃旧帧') from ex
+            except OSError as ex:
+                raise InvalidPlan('本机规划超时或响应不完整，丢弃旧帧') from ex
+            else:
+                try:
+                    return decode_plan(raw)
+                except json.JSONDecodeError as ex:
+                    raise InvalidPlan('本机规划格式异常，丢弃旧帧') from ex
     if screen: body = with_screen_text(body)
     config = (HOME / '.dsh/profiles/desktop/cordis.patch.yml').read_text()
     section = config.split("id: 'describe-image'", 1)[1].split('\n- ', 1)[0]

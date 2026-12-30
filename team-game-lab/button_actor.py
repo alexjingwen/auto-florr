@@ -214,6 +214,14 @@ def propose_menu(tower, frame, label, *, raw_frame=None):
     primary, info = None, {}
     if label in ("开始", "继续", "确定"):
         im = cv2.imread(str(frame))
+        policy = directory.parent / "policy38"
+        if raw_frame and (policy / "enabled").is_file():
+            try:
+                from policy38_live import predict as read_word
+                raw = _text_view(frame, im, raw_frame)
+                return read_word(policy, raw, im, label)
+            except (ImportError, ValueError, OSError, RuntimeError, TypeError, KeyError) as error:
+                return None, dict(reader="conditional38", reason=type(error).__name__)
         if (directory / "enabled").is_file():
             try:
                 from link_reader import predict
