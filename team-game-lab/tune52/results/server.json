@@ -1,0 +1,53 @@
+{
+  "custom": {
+    "interact_with_crafting_table": 4,
+    "walk_one_cm": 7102,
+    "leave_game": 72,
+    "damage_taken": 5738,
+    "play_time": 28203,
+    "jump": 51,
+    "sprint_one_cm": 9577,
+    "fall_one_cm": 2300,
+    "total_world_time": 28203,
+    "fly_one_cm": 2626,
+    "walk_on_water_one_cm": 282,
+    "deaths": 23,
+    "climb_one_cm": 918
+  },
+  "picked_up": {
+    "dirt": 33,
+    "bamboo": 6,
+    "crafting_table": 1,
+    "oak_sapling": 2,
+    "rotten_flesh": 1,
+    "oak_log": 2,
+    "jungle_log": 11
+  },
+  "crafted": {
+    "wooden_sword": 1,
+    "oak_chest_boat": 1,
+    "stick": 4,
+    "wooden_pickaxe": 1,
+    "chest": 1,
+    "oak_boat": 1,
+    "jungle_planks": 32,
+    "crafting_table": 7,
+    "oak_planks": 20
+  },
+  "mined": {
+    "oak_leaves": 7,
+    "crafting_table": 1,
+    "oak_log": 4,
+    "jungle_log": 11,
+    "grass_block": 13,
+    "bamboo": 1
+  },
+  "killed_by": {
+    "skeleton": 3,
+    "zombie": 19
+  },
+  "used": {
+    "rotten_flesh": 1,
+    "crafting_table": 7
+  }
+}

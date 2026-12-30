@@ -1,0 +1,856 @@
+--- a/mc_bridge.js
++++ b/mc_bridge.js
+@@ -348,6 +348,7 @@
+     trees:nearbyTrees(),
+     workstation:interactions?.table()?.name || null,
+     options:interactions ? (offers=interactions.actions()) : [],
++    shoreStatus:interactions?.shoreStatus,
+     blocks, entities, held:held.slice(), timedOut:expired.slice(),
+     // Preserve empty slots, armor and off-hand separately from the legacy item list.
+     playerSlots: bot.inventory.slots.map(item => item ? {
+--- a/mc_interactions.js
++++ b/mc_interactions.js
+@@ -81,7 +81,7 @@
+       const eye=e.position.offset(0,1.5,0);
+       const ray=p.offset(0,1,0).minus(eye);
+       const length=ray.norm();
+-      return !bot.world.raycast(eye,ray.normalize(),length);
++      return typeof bot.world?.raycast!=='function' || !bot.world.raycast(eye,ray.normalize(),length);
+     });
+   }
+
+@@ -102,11 +102,161 @@
+       (!partial(block) || centreHit(block));
+   }
+
++  // A bounded shore crossing is one observed survival option. Ordinary
++  // navigation continues to avoid all water, including unknown levels.
++  const footing=new Set(['dirt','grass_block','stone','sand','gravel','granite','andesite','diorite','clay','cobblestone','deepslate','podzol','coarse_dirt']);
++  const air=b=>b?.name==='air' || b?.name==='cave_air';
++  function water(b) {
++    if (b?.name!=='water') return false;
++    const raw=b.getProperties?.().level ?? b.metadata;
++    return /^[0-7]$/.test(String(raw));
++  }
++  function fitToCross() {
++    return bot.game?.gameMode==='survival' && bot.time?.isDay===true &&
++      bot.health>=16 && bot.food>=12 && bot.entity?.onGround && !bot.entity.isInLava &&
++      !bot.entity.isInWeb && !bot.entity.elytraFlying && bot.physics?.simulatePlayer;
++  }
++  function shoreClear(origin,dx,dz,n) {
++    for(let i=1;i<=n+1;i++){
++      const p=origin.offset(dx*i,0,dz*i);
++      const foot=bot.blockAt(p), floor=bot.blockAt(p.offset(0,-1,0));
++      if(!footing.has(floor?.name) || !air(bot.blockAt(p.offset(0,1,0))) ||
++         !air(bot.blockAt(p.offset(0,2,0))) || (i<n ? !water(foot) : !air(foot))) return false;
++    }
++    return true;
++  }
++  function along(pos,route) {
++    const {at,dx,dz}=route;
++    const x=at.x+.5-pos.x,z=at.z+.5-pos.z;
++    return {remaining:x*dx+z*dz,side:x*dz-z*dx};
++  }
++  function heading(r,a,velocity) {
++    // Cancel transverse current while staying inside the surveyed column.
++    const drift=velocity.x*r.dz-velocity.z*r.dx;
++    return Math.atan2(-r.dx,-r.dz)+Math.max(-1.1,Math.min(1.1,6*a.side-6*drift));
++  }
++  function edge(pos,r) {
++    const {side,remaining}=along(pos,r);
++    return Math.abs(side)>.19 || remaining>r.distance+.4 || remaining<-.95 ||
++      pos.y<r.at.y-.05 || pos.y>r.at.y+1.1;
++  }
++  function forecast(r) {
++    // Same integrator and block interface as Mineflayer, on an independent
++    // state. Check lateral drift, headroom and the braking distance.
++    try {
++      const {PlayerState}=require('prismarine-physics');
++      const ctrl={forward:true,back:false,left:false,right:false,jump:false,sneak:false,sprint:false};
++      const sim=new PlayerState(bot,ctrl);
++      sim.attributes=structuredClone(sim.attributes);
++      const world={getBlock:p=>bot.blockAt(p,false)};
++      let brake=0;
++      for(let t=0;t<115;t++){
++        const a=along(sim.pos,r);
++        if(edge(sim.pos,r) || sim.isInLava || sim.isInWeb) return false;
++        if(a.remaining<.12 || brake){
++          ctrl.forward=false;
++          if(++brake>=8) return sim.onGround && !sim.isInWater && Math.abs(a.remaining)<.45;
++        }else sim.yaw=heading(r,a,sim.vel);
++        bot.physics.simulatePlayer(sim,world);
++      }
++    } catch { return false; }
++    return false;
++  }
++  let shoreStatus='unchecked';
++  function shoreOptions(){
++    shoreStatus=bot.time?.isDay ? (bot.entity?.onGround ? 'condition' : 'airborne') : 'night';
++    if(!fitToCross()) return [];
++    shoreStatus="origin";
++    const p=bot.entity.position.floored();
++    const wet=water(bot.blockAt(p));
++    if((!wet && !air(bot.blockAt(p))) || !air(bot.blockAt(p.offset(0,1,0))) || !air(bot.blockAt(p.offset(0,2,0))))return [];
++    if(!footing.has(bot.blockAt(p.offset(0,-1,0))?.name))return [];
++    const origin=wet ? p : p.offset(0,-1,0);
++    const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
++    if(!wet && dirs.some(([x,z])=>{
++      const q=p.offset(x,0,z);
++      return air(bot.blockAt(q)) && air(bot.blockAt(q.offset(0,1,0))) &&
++             footing.has(bot.blockAt(q.offset(0,-1,0))?.name);
++    }))return [];
++    if(!dirs.some(([x,z])=>water(bot.blockAt(origin.offset(x,0,z)))) && !wet)return [];
++    if(threat(10)){shoreStatus="danger";return [];}
++    shoreStatus="terrain";
++    const out=[];
++    for(const [dx,dz] of dirs){
++      for(let n=1;n<=8;n++){
++        const at=origin.offset(dx*n,0,dz*n);
++        if(water(bot.blockAt(at)))continue;
++        if((wet || n>1) && shoreClear(origin,dx,dz,n)){
++          const r={kind:'shore',name:'dry_land',at,dx,dz,distance:n};
++          const hazard=nearRoute(r);
++          if(hazard)shoreStatus=hazard;
++          else if(forecast(r))out.push(r);
++          else shoreStatus="forecast";
++        }
++        break;
++      }
++    }
++    if(out.length)shoreStatus="verified";
++    return out.sort((a,b)=>a.distance-b.distance).slice(0,1);
++  }
++  function nearRoute(r) {
++    for (const e of Object.values(bot.entities || {})) {
++      if(!e.position || !(hostiles.has(e.name)||e.type==='hostile'))continue;
++      const d=ranged.has(e.name)?16:e.name==='creeper'?13:10;
++      const a=along(e.position,r);
++      if(Math.hypot(a.side,Math.max(0,-a.remaining,a.remaining-r.distance),e.position.y-r.at.y)>=d)continue;
++      // Check every waypoint, not just the current player. Like threat(),
++      // keep proximity protection on the same level. For distant archers or
++      // vertically isolated caves, require an actual solid barrier per ray.
++      for(let i=0;i<=r.distance;i++){
++        const q=r.at.offset(.5-i*r.dx,0,.5-i*r.dz);
++        const distance=q.distanceTo(e.position);
++        if(distance>=d+.5)continue;
++        const who=hostiles.has(e.name)?e.name:'hostile';
++        const hazard='near_'+who+'_'+Math.floor(distance);
++        if(Math.abs(q.y-e.position.y)<4 && distance<(e.name==='creeper'?13.5:10.5))return hazard;
++        if(typeof bot.world?.raycast!=='function')return hazard;
++        const eye=e.position.offset(0,1.5,0);
++        for(const y of [1,1.6,2.4]){
++          const ray=q.offset(0,y,0).minus(eye);
++          const length=ray.norm(); // Vec3.normalize mutates the vector.
++          const hit=bot.world.raycast(eye,ray.normalize(),length);
++          if(hit?.boundingBox!=='block')return hazard;
++        }
++      }
++    }
++    return null;
++  }
++  async function crossShore(option,valid) {
++    const route=shoreOptions().find(r=>r.at.equals(option.at) && r.distance===option.distance &&
++        r.dx===option.dx && r.dz===option.dz);
++    if(!route || !valid())throw Error('shore no longer safe');
++    const start=Date.now(),hp=bot.health,origin=route.at.offset(-route.dx*route.distance,0,-route.dz*route.distance);
++    try {
++      for(let i=0;i<115;i++){
++        const p=bot.entity.position, a=along(p,route);
++        if(!valid() || !bot.time.isDay || Date.now()-start>9500 || bot.health<hp || edge(p,route)
++           || nearRoute(route) || !shoreClear(origin,route.dx,route.dz,route.distance))
++          throw Error('shore interrupted, observe again');
++        if(a.remaining<.12)break;
++        await bot.look(heading(route,a,bot.entity.velocity),0,true);
++        if(!valid())throw Error('expired shore target');
++        bot.setControlState('forward',true);
++        await bot.waitForTicks(1);
++      }
++    } finally { bot.clearControlStates(); }
++    await bot.waitForTicks(8);
++    if(!valid() || bot.health<hp || nearRoute(route) || !bot.time.isDay || !bot.entity.onGround || bot.entity.isInWater ||
++       edge(bot.entity.position,route) || !shoreClear(origin,route.dx,route.dz,route.distance) ||
++       !bot.entity.position.floored().equals(route.at))throw Error('dry landing not confirmed');
++    return 'dry landing confirmed';
++  }
++
+   function actions() {
+     const now=Date.now();
+     for (const [key,until] of blocked) if (until<=now) blocked.delete(key);
+     const p=bot.entity.position;
+-    const targets=new Map();
++    const targets=new Map(), alternatives=new Map();
+     const danger=Object.values(bot.entities).filter(e=>hostiles.has(e.name) && e.position &&
+       e.position.distanceTo(p)<40);
+     function add(block) {
+@@ -118,6 +268,9 @@
+       const distance=Math.round(p.distanceTo(at.offset(.5,.5,.5))*10)/10;
+       const visible=distance<5 && reachable(block);
+       const unsafe=danger.some(e=>e.position.distanceTo(at)<5);
++      if (!unsafe && !visible && distance<=32 && /_(log|stem)$/.test(block.name))
++        alternatives.set(keyOf(at),{kind:'gather',name:block.name,at,distance,visible,unsafe,
++                                     uses:[...(uses.get(block.name)||[])]});
+       const prior=targets.get(block.name);
+       if (prior && prior.unsafe!==unsafe) {
+         if (unsafe) return;
+@@ -141,10 +294,14 @@
+         if (block?.name==='melon') add(block);
+       }
+     }
+-    return [...craftOptions(),...targets.values(),...itemOptions()];
++    if (alternatives.size && bot.game?.gameMode==='survival' && bot.entity.onGround &&
++        bot.time?.isDay && !bot.entity.isInWater && !threat(10)) {
++      preferReachable(targets,[...alternatives.values()],now);
++    }
++    return [...craftOptions(),...targets.values(),...itemOptions(),...shoreOptions()];
+   }
+
+-  async function approach(goal, fleeing=false) {
++  function configurePaths() {
+     if (!bot.pathfinder) {
+       const {pathfinder,Movements}=require('mineflayer-pathfinder');
+       bot.loadPlugin(pathfinder);
+@@ -165,6 +322,58 @@
+       for(const name of hostiles) moves.entitiesToAvoid.add(name);
+       bot.pathfinder.setMovements(moves);
+     }
++  }
++
++  function harvestGoal(at) {
++    const {goals}=require('mineflayer-pathfinder');
++    const goal=new goals.GoalLookAtBlock(at,bot.world,{reach:4});
++    // The stock goal measures feet to a point *above the target*. Use the
++    // actual eye-to-centre distance and require an unobstructed first hit.
++    goal.isEnd=n=>{
++      if (n.x===at.x && n.z===at.z && n.y-1===at.y) return false;
++      const eye=at.scaled(0).offset(n.x+.5,n.y+(bot.entity.eyeHeight||1.62),n.z+.5);
++      const ray=at.offset(.5,.5,.5).minus(eye);
++      const length=ray.norm();
++      return length>0 && length<=4 && !!bot.world.raycast(eye,ray.normalize(),length)?.position.equals(at);
++    };
++    return goal;
++  }
++
++  let approachCache;
++  function preferReachable(targets,options,now) {
++    // One bounded, read-only search. Keep the original ranking for incomplete
++    // searches. The model still selects an exact target before any movement.
++    const choices=options.filter(o=>!targets.get(o.name)?.visible)
++      .sort((a,b)=>a.distance-b.distance).slice(0,20);
++    if (!choices.length || (!bot.pathfinder && !bot.loadPlugin)) return;
++    const key=[keyOf(bot.entity.position.floored()),...choices.map(o=>o.name+keyOf(o.at))].join('|');
++    if (approachCache?.key!==key || now-approachCache.time>8000) {
++      configurePaths();
++      const pf=bot.pathfinder;
++      if (typeof pf?.getPathFromTo!=='function' || pf.goal || pf.isMoving?.()) return;
++      const {goals}=require('mineflayer-pathfinder');
++      const goalsByIndex=choices.map(o=>harvestGoal(o.at));
++      const multi=new goals.GoalCompositeAny(goalsByIndex);
++      const search=pf.getPathFromTo(pf.movements,bot.entity.position,multi,
++        {optimizePath:false,timeout:35,tickTimeout:35,searchRadius:16});
++      let r;
++      try { r=search.next().value?.result; }
++      catch {
++        // Chunk unloading can invalidate this optional ranking pass. Do not
++        // cache a path or bypass normal target checks on a partial map.
++        approachCache={key,time:now,index:-1};
++        return;
++      }
++      const end=r?.path?.at(-1);
++      const index=r?.status==='success' && end ? goalsByIndex.findIndex(g=>g.isEnd(end)) : -1;
++      approachCache={key,time:now,index};
++    }
++    const option=choices[approachCache.index];
++    if (option) targets.set(option.name,option);
++  }
++
++  async function approach(goal, fleeing=false) {
++    configurePaths();
+     const moves=bot.pathfinder.movements;
+     const canDig=moves?.canDig;
+     if (moves && fleeing) moves.canDig=false;
+@@ -195,6 +404,7 @@
+     }
+     await avoidThreat();
+
++    if (kind==='shore') return crossShore(option,valid);
+     if (['place','equip','wear','eat'].includes(kind)) {
+       const item=bot.inventory.items().find(i=>i.name===name);
+       if (!item) throw Error('item no longer available');
+@@ -222,16 +432,7 @@
+     let block=bot.blockAt(at);
+     if (block?.name!==name) throw Error('target changed');
+     if (!reachable(block)) {
+-      // A visible edge alone does not satisfy canSeeBlock, which checks
+-      // the ray to the centre. Route to a position that satisfies both.
+-      const goal=new goals.GoalLookAtBlock(at,bot.world,{reach:4});
+-      const end=goal.isEnd.bind(goal);
+-      goal.isEnd=n=>{
+-        if (!end(n)) return false;
+-        const eye=at.scaled(0).offset(n.x+.5,n.y+(bot.entity.eyeHeight||1.62),n.z+.5);
+-        const ray=at.offset(.5,.5,.5).minus(eye);
+-        return ray.norm()<=4 && bot.world.raycast(eye,ray.normalize(),ray.norm())?.position.equals(at);
+-      };
++      const goal=harvestGoal(at);
+       try { await approach(goal); }
+       catch (err) {
+         blocked.set(keyOf(at),Date.now()+30000);
+@@ -414,5 +615,5 @@
+     if (bot.pathfinder) bot.pathfinder.setGoal(null);
+     if (bot.targetDigBlock) bot.stopDigging();
+   }
+-  return {actions,perform,table,cancel,threat,secure};
++  return {actions,perform,table,cancel,threat,secure,get shoreStatus(){return shoreStatus;}};
+ };
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -1,10 +1,10 @@
+ """One Mineflayer controller and local actor per bot. Only game views go to Qwen."""
+ import argparse
+-import re
+ from contextlib import ExitStack
+ import json
+ import math
+ import os
++import re
+ import time
+ import tempfile
+ from pathlib import Path
+@@ -12,6 +12,7 @@
+
+ import actor_priority
+ import game_knowledge
++import game_skill
+ from knowledge_prompts import outcome
+ import game_context
+ import mc_controller
+@@ -51,8 +52,46 @@
+                 line.append('净空')
+         result[direction] = line
+     return result
++
++
++def escape_view(state):
++    """Recheck the four omitted neighbours before declaring a dry actor blocked."""
++    yaw=state.get('yaw')
++    if ((state.get('safety') or {}).get('wet') is not False or
++            type(yaw) not in (int,float) or not math.isfinite(yaw)):
++        return None
++    blocked={'头部受阻','台阶或障碍','无安全地面'}
++    if any(line[0] not in blocked for line in passages(state).values()):
++        return None
++    offset=math.remainder(yaw,math.pi/2)
++    diagonal=abs(offset)>math.pi/6
++    # At exactly 30/60 degrees floating point rounding can select a mix of
++    # axial and diagonal neighbours. Verify all eight independently.
++    axes=passages(dict(state,yaw=0))
++    if all(line[0] in blocked for line in axes.values()) and all(
++            line[0] in blocked for line in passages(dict(state,yaw=math.pi/4)).values()):
++        return []
++    if not any(line[0] in ('净空','可登台阶','可下台阶') for line in axes.values()):
++        return None
++    # mc_bridge applies yaw -= dx * pi/1200. Offer both rotations, never
++    # translate on this frame. Only turn towards cardinal (non-corner) cells.
++    if not diagonal:
++        return None
++    dx=round(offset*1200/math.pi)
++    return [dx,dx-(600 if dx>0 else -600)]
+
+
++def rescan(slot, view, turns):
++    prompt='当前方向均受阻。只水平转动视角观察可通行方向，本帧不要移动或跳跃。'
++    result=team_runtime.infer(slot,view['path'],prompt,
++        steering=dict(moves=[[dx,0] for dx in turns],uniform=True,retry=True))
++    packet=team_vision.packet(result.get('action'))
++    if (not packet or not (result.get('diagnostics') or {}).get('selected') or
++            packet['dx'] not in turns or packet['dy'] or packet.get('wheel') or any(packet['keys'])):
++        return dict(result,action=None,actor_prompt=prompt,rejected='转向不匹配')
++    return dict(result,actor_prompt=prompt)
++
++
+ def routes_for(state, last=None, blocked=()):
+     options = {}
+     steps = {}
+@@ -275,11 +314,37 @@
+     return inventory_delta([],state.get('inventory'))
+
+
++def shore_ready(state,option):
++    """Only expose the local bridge's complete, preflighted shore option."""
++    safety=state.get('safety') or {}
++    pos=state.get('pos') or {}
++    dest=option.get('at')
++    d=option.get('distance')
++    dx,dz=option.get('dx'),option.get('dz')
++    if not (state.get('gameMode')=='survival' and (state.get('health') or 0)>=16
++            and (state.get('food') or 0)>=12 and safety.get('night') is False
++            and not safety.get('enemy') and not safety.get('escaping')
++            and (safety.get('wet') is True or escape_view(state)==[])
++            and option.get('kind')=='shore' and option.get('name')=='dry_land'
++            and type(d) is int and 1<=d<=8 and type(dx) is int and type(dz) is int
++            and abs(dx)+abs(dz)==1 and isinstance(dest,dict)
++            and all(type(dest.get(k)) is int and type(pos.get(k)) in (int,float)
++                    and math.isfinite(pos[k]) for k in 'xyz')):
++        return False
++    return (math.floor(pos['x'])+dx*d==dest['x'] and math.floor(pos['z'])+dz*d==dest['z']
++            and math.floor(pos['y'])-dest['y'] in (0,1))
++
++
+ def interactions(state):
+     actions = {}
+     stock=stock_counts(state)
+     verbs={'place':'放置','equip':'手持','wear':'穿戴','eat':'食用'}
+     for index, option in enumerate(state.get('options', [])):
++        if option.get('kind')=='shore':
++            if shore_ready(state,option):
++                label=f"沿已复核的一格浅水通道上岸（{option['distance']}格）"
++                actions[label]=dict(index=index,kind='shore',name='dry_land')
++            continue
+         if option.get('kind') not in ('craft','gather',*verbs):
+             continue
+         name = option['name']
+@@ -360,6 +425,10 @@
+                   prior.get('start',{}).get(slot) is not None and
+                   prior['start'][slot]==prior.get('end',{}).get(slot))))
+         role['recheck']=bool(recheck)
++        if recheck:
++            turns=escape_view(view['state'])
++            if turns:
++                return rescan(slot,view,turns)
+         hp=view['state'].get('health')
+         prior_hp=(prior.get('health') or {}).get(slot)
+         enemy=(view['state'].get('safety') or {}).get('enemy')
+@@ -374,7 +443,11 @@
+         expected = ('可登台阶',) if route['climb'] else ('净空','可下台阶')
+         if not line or line[0] not in expected:
+             return dict(action=None,actor_prompt=role['text'],rejected='路线已变化')
+-        result = team_vision.infer_step(slot,view['path'],movement_prompt(route))
++        # A valid idle contains no input. Give the actor one chance to ground
++        # the same route in the current camera view before returning to planning.
++        retry=(f'第一人称，{direction}方相邻格已复核为{line[0]}。'
++               f'只执行这一步，保持视角。{movement_prompt(route)}')
++        result = team_vision.infer_step(slot,view['path'],movement_prompt(route),retry_prompt=retry)
+         action = team_vision.packet(result.get('action'))
+         key = DIRECTION_KEYS[direction].lower()
+         allowed = {key,'Space'} if route['climb'] else {key}
+@@ -429,6 +502,10 @@
+         routes[k] = routes_for(state,last_direction(previous,k),blocked)
+         routes[k] = explore_routes(state,k,trail,blocked,routes[k])
+         offers=planning_offers(state)
++        if any(r['kind']=='shore' for r in offers.values()):
++            facts[k]['通行限制']='常规步行没有干路。上岸选项已核对连续硬底、头顶净空、浅水深度、出口与水流模拟，执行前再次复核。无其他可达资源且无威胁时优先脱困。验收抵达干地。'
++        elif escape_view(state)==[]:
++            facts[k]['通行限制']='周围八格无安全落脚点，只考虑原地可用的目标。'
+         if state.get('gameMode')=='survival' and supply_value(state)>=14:
+             offers['在安全地点存放多余物资']=dict(kind='secure',name='chest')
+         uses={o['name']:o['uses'][:5] for o in state.get('options',[]) if o.get('uses')}
+@@ -497,6 +574,11 @@
+             '判断每个目标的实际产物及其对当前瓶颈的作用。区分配方、掉落物与已入包物品。目的不明确或风险过高时可以等待观察。'
+             '需要更好的观察位置时可以移动探索，避免折返。移动无输入或位置不变时改选其他安全路线。'
+             '对比近期生命、饥饿度和危险变化，说明预期收益是否值得承担当前风险。')
++    if any(r.get('kind')=='craft' for options in routes.values() for r in options.values()):
++        purpose+=(' 合成时先在 evidence 开头写实际需要的成品英文标识，逐字照抄配方产物，'
++                  '接着写用途，text 必须选同名配方。有 verify 时只写同一英文标识和入包变化。'
++                  '所需成品不在可选清单时先补材料或设施，不得用其他产物代替。'
++                  'recipe_mismatch 表示上轮成品不一致，未消耗材料。')
+     roles = team_vision.assignments('minecraft',{k:v['path'] for k,v in views.items()},facts,history,
+             purpose,destinations=choices)
+     for k, role in roles.items():
+@@ -534,7 +616,8 @@
+     route=role.get('route',{})
+     kind,name=route.get('kind'),route.get('name','')
+     return role.get('task')=='play' and (
+-        kind in ('gather','secure') or (kind=='eat' and name in SAFE_FOOD) or (kind in ('place','equip') and name=='crafting_table')
++        kind in ('gather','secure') or (kind=='shore' and name=='dry_land')
++        or (kind=='eat' and name in SAFE_FOOD) or (kind in ('place','equip') and name=='crafting_table')
+         or (kind=='equip' and name.endswith(('_axe','_pickaxe','_shovel')))
+         or (kind=='craft' and (type(route.get('index')) is int or name.endswith('_planks') or name in
+             ('crafting_table','stick','wooden_axe','wooden_pickaxe'))))
+@@ -583,7 +666,11 @@
+         if kind=='place':
+             return name=='crafting_table' and not state.get('workstation')
+         return True
+-    return {key:r for key,r in interactions(state).items() if useful(r)}
++    # A remote gather would be rejected on the fresh observation at night.
++    # Keep nearby hand-reachable options, and reconsider after daybreak.
++    direct_only=escape_view(state)==[] or (state.get('safety') or {}).get('night')
++    return {key:r for key,r in interactions(state).items() if useful(r)
++            and (not direct_only or r['kind']!='gather' or state['options'][r['index']].get('visible') is True)}
+
+
+ def verified_interaction(bot,state,role):
+@@ -622,6 +709,11 @@
+         o.get(key)==target.get(key) for key in ('kind','name','at','cost','count','table','slot'))]
+     if len(matches)!=1:
+         return None
++    if target['kind']=='shore':
++        current=fresh['options'][matches[0]]
++        if (not shore_ready(fresh,current) or
++                any(current.get(k)!=target.get(k) for k in ('dx','dz','distance'))):
++            return None
+     risk=fresh.get('safety') or {}
+     if risk.get('escaping') or risk.get('enemy'):
+         return None
+@@ -755,8 +847,12 @@
+         if not one_hit_exposed(state) and stable_critical(state,old.get(k)):
+             reasons[k]=[]
+     if not any(reasons.values()): return None
+-    return {k:actor_priority.local_goal(v) if v else dict(task='wait',text='等待重新规划')
+-            for k,v in reasons.items()}
++    roles={k:actor_priority.local_goal(v) if v else dict(task='wait',text='等待重新规划')
++           for k,v in reasons.items()}
++    for k,state in states.items():
++        if reasons[k] and escape_view(state)==[]:
++            roles[k]=dict(task='wait',urgent=True,blocked=True,text='八邻格无安全落脚点，复查地形与威胁')
++    return roles
+
+
+ def risk_check(bots):
+@@ -781,6 +877,30 @@
+         if result is not None: return result
+
+
++def terrain_wait(roles,slots):
++    return (any((roles.get(k) or {}).get('blocked') for k in slots)
++            and all((roles.get(k) or {}).get('task')=='wait' for k in slots))
++
++
++def unchanged_wait(states,prior):
++    """Recheck local facts instead of asking the planner to repeat an empty choice."""
++    roles={}
++    for k,state in states.items():
++        last=(prior.get('roles') or {}).get(k) or {}
++        checks=last.get('blockedChecks',0)
++        if (last.get('task')!='wait' or not (last.get('blocked') or last.get('decisionStatus')=='model_wait')
++                or type(checks) is not int or not 0<=checks<3
++                or state.get('gameMode')!='survival' or (state.get('health') or 0)<=0
++                or (prior.get('health') or {}).get(k)!=state.get('health')
++                or (prior.get('food') or {}).get(k)!=state.get('food')
++                or escape_view(state)!=[] or supply_value(state)>=14 or planning_offers(state)
++                or (prior.get('inventory') or {}).get(k)!=state.get('inventory')
++                or (prior.get('end') or {}).get(k)!=state.get('pos') or not state.get('pos')):
++            return None
++        roles[k]=dict(task='wait',blocked=True,blockedChecks=checks+1,text='复查落脚点、可用物资与威胁')
++    return roles
++
++
+ def admission(scope,slots,path=None):
+     """Keep cold-start latency and a short post-death backoff outside the world."""
+     path=path or Path.home()/'.dsh/team-game/logs/actor-turns.jsonl'
+@@ -797,11 +917,15 @@
+                 if row.get('scope')!=scope or row.get('game')!='minecraft': continue
+                 age=now-row['time']
+                 if not 0<=age<240: continue
++                blocked=terrain_wait(row.get('roles') or {},slots)
++                if blocked:
++                    warm=False
++                    delay=max(delay,20-age)
+                 for k in slots:
+                     risk=(row.get('safety') or {}).get(k) or {}
+                     dead=((row.get('results') or {}).get(k) or {}).get('status')=='respawned'
+                     if dead: delay=max(delay,60-age)
+-                    if dead or risk.get('night') or risk.get('enemy') or (row.get('health') or {}).get(k,20)<=6:
++                    if dead or (not blocked and (risk.get('night') or risk.get('enemy') or (row.get('health') or {}).get(k,20)<=6)):
+                         warm=True
+     except (OSError,ValueError,TypeError,AttributeError,KeyError): pass
+     return warm,delay
+@@ -811,32 +935,41 @@
+     if not 1<=count<=6 or not 1<=steps<=100 or not 1<=port<=65535:
+         raise ValueError('MC 任务参数无效')
+     slots='ABCDEF'[:count]
++    inputs = dict.fromkeys(slots,0)
++    def progress(phase, step=0):
++        if os.getenv('AUTOPLAY_MC_PROGRESS') == '1':
++            print('MC_PROGRESS '+json.dumps([phase,step,sum(inputs.values())]),flush=True)
+     compact = (Path.home()/'.dsh/team-game/mc-4bit').is_file()
+     team_runtime.check_memory()
+     workers={}
+     with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
+         warm,delay=admission(f'{os.getppid()}/{port}',slots)
+-        if delay>0: time.sleep(delay)
++        if delay>0:
++            progress('等待重连')
++            time.sleep(delay)
+         if warm:
++            progress('加载模型')
+             team_runtime.check_memory(loading=True)
+             workers=stack.enter_context(team_runtime.session(slots,compact=True))
++        progress('启动角色')
+         bots = {}
+         for k in slots:
+             bot=mc_controller.start('127.0.0.1',port,'AutoTeam_'+k,
+                                     survival=True)
+             stack.callback(bot.stop)
+             bots[k]=bot
+-        inputs = dict.fromkeys(slots,0)
+         def protect(initial):
+             # Leave the world and release any loaded model before backing off.
+             stack.close()
+             team_vision.log(dict(game='minecraft',shelter=initial,scope=f"{os.getppid()}/{port}"))
++            progress('保护等待')
+             time.sleep(36)
+             return dict(game='minecraft',inputs=sum(inputs.values()),workers={},inventory={k:s.get('inventory',[]) for k,s in initial.items()},
+                         scoreLabel='生存保护',score='已暂离复查',roles={})
+         initial=risk_check(bots)
+         if shelter_now(initial,emergency_roles(initial)):
+             return protect(initial)
++        progress('观察中')
+         collected={k:{} for k in slots}
+         completed={k:[] for k in slots}
+         def capture(k):
+@@ -924,11 +1057,13 @@
+             candidates={}
+             results={}
+             prior=previous[-1] if previous else {}
+-            local=emergency_roles({k:v['state'] for k,v in views.items()},prior)
++            states={k:v['state'] for k,v in views.items()}
++            local=emergency_roles(states,prior) or unchanged_wait(states,prior)
+             interrupted=False
+             if local:
+                 roles,planning=local,None
+             elif not reuse or step % 2 == 0:
++                progress('规划中',step+1)
+                 started=time.monotonic()
+                 current=mc_guide.guide_snapshot(reader,views[slots[0]]['state'])
+                 if guide!=current:
+@@ -943,6 +1078,10 @@
+                 planning=round(time.monotonic()-started,2)
+             else:
+                 planning=None
++            if interrupted:
++                views=team_runtime.parallel(slots,capture)
++                roles=emergency_roles({k:v['state'] for k,v in views.items()},prior) or {
++                    k:dict(task='wait',text='风险已解除，重新规划') for k in slots}
+             if interrupted or local or any(stable_critical(v['state']) for v in views.values()):
+                 snapshot=risk_check(bots)
+                 if shelter_now(snapshot,emergency_roles(snapshot)):
+@@ -964,17 +1103,20 @@
+                     elif proposal[k]:
+                         visual[k]=proposal[k]
+             if not visual and not workers and any(r['task']!='wait' and not native_option(r) for r in roles.values()):
++                progress('加载模型',step+1)
+                 workers=stack.enter_context(team_runtime.session(slots,compact=compact or bool(local or interrupted)))
+-            if interrupted or local:
+-                views=team_runtime.parallel(slots,capture)
+-                roles=emergency_roles({k:v['state'] for k,v in views.items()},prior) or {
+-                    k:dict(task='wait',text='风险已解除，重新规划') for k in slots}
++                if interrupted or local:
++                    views=team_runtime.parallel(slots,capture)
++                    roles=emergency_roles({k:v['state'] for k,v in views.items()},prior) or {
++                        k:dict(task='wait',text='风险已解除，重新规划') for k in slots}
+             before={k:views[k]['state'].get('inventory') for k in slots}
+             lives={k:views[k]['state'].get('life') for k in slots}
+             observed_states={k:v["state"] for k,v in views.items()}
++            progress('执行中' if any(r['task']!='wait' for r in roles.values()) else '观察中',step+1)
+             receipts=team_runtime.parallel(slots,safe_act)
+             starts = {k:views[k]['state'].get('pos') for k in slots}
+             headings = {k:views[k]['state'].get('yaw') for k in slots}
++            progress('观察中',step+1)
+             views=team_runtime.parallel(slots,capture)
+             landing=[k for k in slots if settling_step(
+                 starts[k],views[k]['state'],roles[k],receipts[k])]
+@@ -1026,13 +1168,15 @@
+             team_vision.log(dict(game='minecraft',scope=scope,plannerSeconds=planning,**event,
+                 urgent={k:roles[k].get('text') for k in slots if roles[k].get('urgent')},
+                 kbVersion=(knowledge_stamp if not (local or interrupted) else None),
+-                authority={k:('lumine2' if r.get('urgent') else 'deferred' if (local or interrupted)
++                skillVersion=(game_skill.load()[0] if planning is not None and not interrupted else None),
++                authority={k:('terrain' if r.get('blocked') else 'lumine2' if r.get('urgent') else 'deferred' if (local or interrupted)
+                               else 'validation' if r.get('decisionStatus') not in (None,'model_wait') else 'qwen')
+                            for k,r in roles.items()},
+                 actorSource=('visual38' if visual and candidates else 'mixed' if candidates and any(native_option(r) for r in roles.values()) else 'lumine2' if candidates else 'survival' if results else 'wait'),decoding={k:r.get('inferSec') for k,(r,_) in candidates.items()},
+                 trees={k:tree_hints(views[k]['state']) for k in slots},
+                 available={k:list(planning_offers(views[k]['state'])) for k in slots},
+                 terrain={k:passages(views[k]['state']) for k in slots},
++                shoreCheck={k:views[k]['state'].get('shoreStatus') for k in slots},
+                 actorDiagnostics={k:{f:v for f,v in (r.get('diagnostics') or {}).items()
+                                  if f in ('selected','strength','gap','peak')} for k,(r,_) in candidates.items()},
+                 rejected={k:r['rejected'] for k,(r,_) in candidates.items() if r.get('rejected')},
+@@ -1047,7 +1191,8 @@
+                                                   receipts[k],evidence=evidence)
+             if any(r.get('status')=='respawned' for r in results.values()):
+                 break
+-            if interrupted or (not local and any(safety_hold(v['state']) for v in views.values())):
++            if (terrain_wait(roles,slots) or interrupted
++                    or shelter_now({k:v['state'] for k,v in views.items()},local)):
+                 break
+         final = views
+         travel=[round((final[k].get('state') or {}).get('travel',0),1) for k in slots]
+--- a/mc_controller.py
++++ b/mc_controller.py
+@@ -7,6 +7,7 @@
+   * 离屏渲染不可用时，用 bot 结构化世界状态在内存里合成"状态示意图"（非真实画面），
+     并写入日志的 viewMode/viewReason，绝不回退到截屏。
+ """
++import codecs
+ import json
+ import math
+ import os
+@@ -290,12 +291,13 @@
+     # 类级默认值：兼容绕过 __init__ 的单元测试构造
+     _last_pos = None
+     _travel = 0.0
++    _decoder = None
+
+     def __init__(self, proc, stderr_file=None):
+         self.proc = proc
+         self._stderr_file = stderr_file
+         self._id = 0
+-        self._buf = ""       # 跨 select 累积的半行（bridge 可能分多次写一行 JSON）
++        self._buf = ""       # 已解码的待处理行和末尾的半行
+         self._last_pos = None
+         self._travel = 0.0
+
+@@ -310,9 +312,27 @@
+         self.proc.stdin.write((json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8"))
+         self.proc.stdin.flush()
+
++    def _append_output(self, chunk):
++        # read 和 poll 可能从同一 UTF-8 字符中间切开，解码状态由本连接独享。
++        if self._decoder is None:
++            self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
++        self._buf += self._decoder.decode(chunk)
++
+     def _read_line(self, timeout):
+         deadline = time.monotonic() + max(0.0, timeout)
+         while True:
++            # 同一次 read 可能收到 warn 和 ready，或迟到的旧回执和当前回执。
++            # 已收到的完整行必须先消费，否则管道可能不再产生可读事件。
++            while "\n" in self._buf:
++                line, self._buf = self._buf.split("\n", 1)
++                if not line.strip():
++                    continue
++                try:
++                    msg = json.loads(line)
++                except (ValueError, TypeError):
++                    continue
++                if isinstance(msg, dict):
++                    return msg
+             left = deadline - time.monotonic()
+             if left <= 0:
+                 raise TimeoutError("等待 Mineflayer bridge 响应超时")
+@@ -328,18 +348,7 @@
+                 raise RuntimeError("Mineflayer bridge stdout 不可用")
+             if not chunk:
+                 raise RuntimeError("Mineflayer bridge 连接关闭")
+-            self._buf += chunk.decode("utf-8", "replace")
+-            # 只有真正读到换行符才切出一行；半行继续攒，绝不调用阻塞的 readline()。
+-            while "\n" in self._buf:
+-                line, self._buf = self._buf.split("\n", 1)
+-                if not line.strip():
+-                    continue
+-                try:
+-                    msg = json.loads(line)
+-                except (ValueError, TypeError):
+-                    continue
+-                if isinstance(msg, dict):
+-                    return msg
++            self._append_output(chunk)
+
+     def _drain_available(self):
+         """非阻塞丢弃非请求消息，避免缓冲区堆积（poll 用，不阻塞等待）。"""
+@@ -355,14 +364,8 @@
+             return
+         if not chunk:
+             return
+-        self._buf += chunk.decode("utf-8", "replace")
+-        while "\n" in self._buf:
+-            line, self._buf = self._buf.split("\n", 1)
+-            if line.strip():
+-                try:
+-                    json.loads(line)   # 合法 JSON 行直接丢弃；非法行同样不回传
+-                except (ValueError, TypeError):
+-                    pass
++        self._append_output(chunk)
++        self._buf = self._buf.rsplit("\n", 1)[-1]
+
+     def _request(self, cmd, timeout=REQUEST_TIMEOUT):
+         self._id += 1
+@@ -374,11 +377,11 @@
+             if left <= 0:
+                 raise TimeoutError("等待 Mineflayer bridge 响应超时")
+             msg = self._read_line(left)
+-            if msg.get("id") == cid:
+-                return msg
+             if msg.get("type") == "error":
+-                # fail-fast：bot 断线等错误不再当普通消息打印后空等到超时。
++                # 断线既可能是异步通知，也可能是带有本次请求 id 的失败回执。
+                 raise RuntimeError(str(msg.get("message"))[:200])
++            if msg.get("id") == cid:
++                return msg
+
+     def _note_state(self, state):
+         """攻略判据：相对锚点的净进展，而非帧间位移之和（避免来回抖动被算成探索）。"""
+@@ -475,6 +478,7 @@
+         except Exception:
+             pass
+         self._buf = ""
++        self._decoder = None
+         if self._stderr_file is not None:
+             try:
+                 self._stderr_file.seek(0)
+--- a/mc_guide.py
++++ b/mc_guide.py
+@@ -7,6 +7,7 @@
+ """
+ import json
+ import os
++import game_skill
+ from pathlib import Path
+
+ USER_GUIDES_DIR = Path.home() / ".dsh/team-game/app/guides"
+@@ -184,7 +185,7 @@
+         result=qwen.send_plan(dict(model=qwen.MODEL,stream=False,temperature=0,
+             max_tokens=48,enable_thinking=False,response_format=dict(type='json_schema',
+             json_schema=dict(name='guide_topic',strict=True,schema=schema)),
+-            messages=[dict(role='system',content=SEARCH_PROMPT),
++            messages=[dict(role='system',content=game_skill.augment(SEARCH_PROMPT,game_skill.SEARCH)),
+                       dict(role='user',content=json.dumps(facts,ensure_ascii=False))]))
+         choice=result['topic']
+         if choice in TOPICS and (choice!='craft' or materials):
+--- a/team_vision.py
++++ b/team_vision.py
+@@ -4,6 +4,7 @@
+ from pathlib import Path
+
+ import team_runtime
++import game_skill
+
+ POLICY = """每名角色的 text 是直接交给本人 Lumine2 的一项任务，写出对象、屏幕参照与可观察的完成标志。
+ 不要给按键、点击脚本、像素坐标或视角微调。需要解题时只给当前一个有依据的结论。
+@@ -360,6 +361,10 @@
+                       '放置只验收地面上的设施出现。采集和移动不填合成物。')
+         else: purpose+=(' 存活角色的可行动作（含采集和补给）用 play，等待观察用 wait。'
+                   'evidence 限24字，说明所选 text 的直接预期结果，先核对材料名称和用途。若库存已有同类产物，比较替代配方的价值。')
++    if destinations is None:
++        purpose+=('\n先核实本人的当前状态，再选任务类型。正常游戏中的移动、避障、解题和使用物品都选 play。'
++                  'done=false 表示仍在游戏中，不能选 recover。只有已结束且看见明确的免费恢复入口才可 recover。'
++                  '无法判断或被拦截选 wait。text 只写一句短目标，不复述整段观测。')
+     schema=dict(type='object',properties=properties,
+                 required=list(frames),additionalProperties=False)
+     content=[dict(type='text',text=json.dumps(dict(game=game,history=history),ensure_ascii=False))]
+@@ -369,10 +374,11 @@
+         image=base64.b64encode(Path(f).read_bytes()).decode()
+         content.extend([dict(type='text',text=k+' '+json.dumps(observations.get(k),ensure_ascii=False)),
+                         dict(type='image_url',image_url=dict(url='data:image/png;base64,'+image))])
++    system=(POLICY if not single_choice else '只输出规定格式，不处理账号、付费、聊天和验证。')+purpose
+     body=dict(model=qwen.MODEL,temperature=.1,stream=False,
+         max_tokens=(340 if single_choice or web_library is not None else 160)*len(frames)+120,enable_thinking=False,
+         response_format=dict(type='json_schema',json_schema=dict(name='roles',strict=True,schema=schema)),
+-        messages=[dict(role='system',content=(POLICY if not single_choice else '只输出规定格式，不处理账号、付费、聊天和验证。')+purpose),
++        messages=[dict(role='system',content=game_skill.planning(system)),
+                   dict(role='user',content=content)])
+     try:
+         if game=='minecraft' and (Path.home()/'.dsh/team-game/training/policy38/local_mc').is_file():
+@@ -392,6 +398,12 @@
+             item['task']='play'
+         item['node']=labels.get(str(item.get('node')),'none')
+     roles = validate_roles(frames,result,{'play','recover','wait'})
++    if destinations is None:
++        # A stale recovery instruction must never reach an active window.
++        for slot,role in roles.items():
++            state=observations.get(slot)
++            if role['task']=='recover' and isinstance(state,dict) and state.get('done') is False:
++                roles[slot]=dict(task='wait',text='仍在游戏中，重新规划')
+     if web_library is not None and destinations is None:
+         for item in roles.values():
+             if item.get('node') not in extra['node']['enum']:
