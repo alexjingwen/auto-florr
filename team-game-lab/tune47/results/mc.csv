@@ -1,0 +1,9 @@
+trial,reader,n,raw_idle,release,server_idle,repeat_signal,min_health,life_change,items_before,items_after,actor_ms,peak
+1,replay44-46-16+local,18,0,0,0,10,20,0,0,0,234,8.705
+2,replay44-46-16+local,20,1,0,1,11,20,0,0,0,243,8.705
+3,replay44-46-16+local,18,2,2,0,6,20,0,0,0,240,8.705
+4,replay44-46-16+local,20,2,2,0,4,20,0,0,0,231,8.705
+5,replay44-46-16+local,2,0,0,0,0,20,0,0,3,242,8.705
+6,replay44-46-16+local,18,3,3,0,2,20,0,3,3,249,8.705
+7,replay44-47-j48+local,12,2,1,1,3,20,0,0,0,275,1.758
+8,replay44-47-s48+local,6,0,0,0,0,20,0,0,0,219,1.758

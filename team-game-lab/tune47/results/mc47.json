@@ -1,0 +1,122 @@
+{
+  "replay44-46-16": {
+    "parity": 96,
+    "empty": 8,
+    "dev": 0,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-47-4": {
+    "empty": 9,
+    "dev": 0,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-47-8": {
+    "empty": 12,
+    "dev": 0,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-47-16": {
+    "empty": 14,
+    "dev": 2,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-47-32": {
+    "empty": 11,
+    "dev": 10,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-47-j8": {
+    "empty": 9,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-j16": {
+    "empty": 15,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-j32": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-j48": {
+    "empty": 8,
+    "dev": 12,
+    "transfer": 4,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-s8": {
+    "empty": 13,
+    "dev": 0,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-47-s16": {
+    "empty": 13,
+    "dev": 7,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-s32": {
+    "empty": 11,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-s48": {
+    "empty": 11,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-k8": {
+    "empty": 13,
+    "dev": 0,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 0
+  },
+  "replay44-47-k16": {
+    "empty": 13,
+    "dev": 7,
+    "transfer": 0,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-k32": {
+    "empty": 11,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  },
+  "replay44-47-k48": {
+    "empty": 11,
+    "dev": 12,
+    "transfer": 1,
+    "keep": 2,
+    "other_changed": 1
+  }
+}

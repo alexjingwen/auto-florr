@@ -1,0 +1,16 @@
+game,source,label,n
+dock,command_replay,archived_label,3
+dock,prior_live,observed,29
+fleet,live,observed,21
+florr,live,observed,1
+florr,replay,observed,94
+forge,live,observed,22
+lights,prior_live,observed,12
+mc,live,corrected,7
+mc,live,observed,10
+mine,command_replay,archived_label,2
+mine,prior_live,observed,1
+raid,live,observed,21
+runner,prior_live,observed,1
+target,command_replay,archived_label,15
+target,prior_live,observed,36
