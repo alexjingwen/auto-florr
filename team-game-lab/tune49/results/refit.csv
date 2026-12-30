@@ -1,0 +1,9 @@
+arm,head,tensors,max_absolute_delta
+v4,match-16,19,0.0
+v4,match-24,19,0.0
+v4,match-32,19,0.0
+v4,match-4,19,0.0
+v4,match-8,19,0.0
+v4,motion,4,0.0
+v6,match-4,19,0.0
+v6,motion,4,0.0

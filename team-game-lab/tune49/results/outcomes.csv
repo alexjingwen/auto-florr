@@ -1,0 +1,3 @@
+origin,actual,stale,other_target,missing
+historical_reference,confirmed,unchanged,wrong_slot,unverified
+saved_plan,confirmed,unchanged,wrong_slot,unverified

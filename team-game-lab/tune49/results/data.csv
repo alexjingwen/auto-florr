@@ -1,0 +1,11 @@
+game,split,frames
+chess,fit,190
+chess,test,78
+dock,fit,48
+dock,test,8
+harbor,fit,40
+harbor,test,8
+hud,fit,25
+hud,test,40
+inventory,fit,13
+inventory,test,6

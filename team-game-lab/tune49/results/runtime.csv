@@ -1,0 +1,11 @@
+batch,actor,steps,p50_ms,shared_mlx_peak_gib
+final,A16,48,145.38,1.759
+final,R49,48,135.51,1.759
+control,A16,48,145.45,1.759
+control,R49b,48,136.81,1.759
+fixture,A16,101,144.97,1.759
+fixture,R49,140,140.58,1.759
+stress,R49,112,141.02,1.756
+recheck,R49b,112,146.33,1.756
+novel,R49,56,140.73,1.756
+novel,R49b,56,142.25,1.756
