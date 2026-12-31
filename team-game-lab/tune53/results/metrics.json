@@ -1,0 +1,125 @@
+{
+  "B": {
+    "first": 14,
+    "miss": [
+      "mc00",
+      "mc04"
+    ],
+    "count": 16,
+    "median": 1.25,
+    "claimed_citations": 2
+  },
+  "P": {
+    "first": 14,
+    "miss": [
+      "mc00",
+      "mc03"
+    ],
+    "count": 16,
+    "median": 0.89,
+    "claimed_citations": 3
+  },
+  "T": {
+    "first": 15,
+    "miss": [
+      "mc04"
+    ],
+    "count": 16,
+    "median": 1.27,
+    "claimed_citations": 3
+  },
+  "K": {
+    "first": 16,
+    "miss": [],
+    "count": 16,
+    "median": 1.04,
+    "claimed_citations": 5
+  },
+  "PK": {
+    "first": 16,
+    "miss": [],
+    "count": 16,
+    "median": 1.27,
+    "claimed_citations": 6
+  },
+  "TK": {
+    "first": 16,
+    "miss": [],
+    "count": 16,
+    "median": 1.05,
+    "claimed_citations": 6
+  },
+  "PK-final": {
+    "first": 15,
+    "miss": [
+      "mc04"
+    ],
+    "count": 16,
+    "median": 1.1,
+    "claimed_citations": 11
+  },
+  "PK-window": {
+    "first": 16,
+    "miss": [],
+    "count": 16,
+    "median": 1.12,
+    "claimed_citations": 8
+  },
+  "PK-live": {
+    "first": 16,
+    "miss": [],
+    "count": 16,
+    "median": 1.08,
+    "claimed_citations": 9
+  },
+  "PK-25": {
+    "first": 15,
+    "miss": [
+      "mc04"
+    ],
+    "count": 16,
+    "median": 1.46,
+    "claimed_citations": 10
+  },
+  "PK-swap": {
+    "first": 16,
+    "miss": [],
+    "count": 16,
+    "median": 1.66,
+    "claimed_citations": 11
+  },
+  "PK-check": {
+    "first": 15,
+    "miss": [
+      "mc03"
+    ],
+    "count": 16,
+    "median": 1.78,
+    "claimed_citations": 8
+  },
+  "PK-check-swap": {
+    "first": 16,
+    "miss": [],
+    "count": 16,
+    "median": 2.33,
+    "claimed_citations": 7
+  },
+  "PK-stock": {
+    "first": 15,
+    "miss": [
+      "mc03"
+    ],
+    "count": 16,
+    "median": 1.39,
+    "claimed_citations": 10
+  },
+  "PK-stock-swap": {
+    "first": 15,
+    "miss": [
+      "mc03"
+    ],
+    "count": 16,
+    "median": 1.19,
+    "claimed_citations": 10
+  }
+}

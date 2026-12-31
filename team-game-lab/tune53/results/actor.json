@@ -1,0 +1,128 @@
+[
+  {
+    "group": "probe",
+    "prompt": "立即躲避危险，自己选方向移动到掩体或安全地面。{enemy}{near}",
+    "frames": 5,
+    "movement_keys": 0,
+    "other_keys": 0,
+    "mouse_only": 5,
+    "empty": 0
+  },
+  {
+    "group": "probe",
+    "prompt": "现在按住你选择的移动键不放，连续六个时间片保持移动。{enemy}",
+    "frames": 5,
+    "movement_keys": 0,
+    "other_keys": 0,
+    "mouse_only": 0,
+    "empty": 5
+  },
+  {
+    "group": "probe",
+    "prompt": "{enemy}根据画面自主选择 W、A、S、D 中的移动方向，按住移动键躲避。",
+    "frames": 5,
+    "movement_keys": 1,
+    "other_keys": 2,
+    "mouse_only": 0,
+    "empty": 2
+  },
+  {
+    "group": "probe",
+    "prompt": "现在选择一个移动键并持续按住，躲开威胁。{enemy}{near}",
+    "frames": 5,
+    "movement_keys": 0,
+    "other_keys": 0,
+    "mouse_only": 5,
+    "empty": 0
+  },
+  {
+    "group": "probe",
+    "prompt": "按住移动键持续移动，离开危险位置。{enemy}",
+    "frames": 5,
+    "movement_keys": 2,
+    "other_keys": 1,
+    "mouse_only": 0,
+    "empty": 2
+  },
+  {
+    "group": "probe",
+    "prompt": "移动避开危险。{enemy}选择适合的方向按住对应键。",
+    "frames": 5,
+    "movement_keys": 0,
+    "other_keys": 0,
+    "mouse_only": 5,
+    "empty": 0
+  },
+  {
+    "group": "hold",
+    "prompt": "按住移动键持续移动，离开危险位置。{enemy}",
+    "frames": 5,
+    "movement_keys": 2,
+    "other_keys": 1,
+    "mouse_only": 0,
+    "empty": 2
+  },
+  {
+    "group": "hold",
+    "prompt": "按住 W、A、S 或 D 键，选择一条安全的路，持续移动。{enemy}",
+    "frames": 5,
+    "movement_keys": 1,
+    "other_keys": 2,
+    "mouse_only": 0,
+    "empty": 2
+  },
+  {
+    "group": "hold",
+    "prompt": "现在按住移动键不放，连续六个时间片保持移动。{enemy}",
+    "frames": 5,
+    "movement_keys": 1,
+    "other_keys": 0,
+    "mouse_only": 0,
+    "empty": 4
+  },
+  {
+    "group": "hold",
+    "prompt": "键位：W前 A左 S后 D右。现在按住合适的键不放，连续六个时间片保持移动。{enemy}",
+    "frames": 5,
+    "movement_keys": 1,
+    "other_keys": 2,
+    "mouse_only": 0,
+    "empty": 2
+  },
+  {
+    "group": "hold",
+    "prompt": "按住 WASD 方向键持续移动，避开威胁。{enemy}",
+    "frames": 5,
+    "movement_keys": 3,
+    "other_keys": 2,
+    "mouse_only": 0,
+    "empty": 0
+  },
+  {
+    "group": "hold",
+    "prompt": "Move away from the enemy. Hold a movement key. {enemy}",
+    "frames": 5,
+    "movement_keys": 0,
+    "other_keys": 0,
+    "mouse_only": 0,
+    "empty": 5
+  },
+  {
+    "group": "hold",
+    "prompt": "现在按住合适的方向键。W 前进，A 向左，S 后退，D 向右。{enemy}{near}",
+    "frames": 5,
+    "movement_keys": 1,
+    "other_keys": 1,
+    "mouse_only": 3,
+    "empty": 0
+  },
+  {
+    "group": "hold",
+    "prompt": "躲避危险。{enemy}{near}选择一个方向，按住移动键不放。",
+    "frames": 5,
+    "movement_keys": 0,
+    "other_keys": 1,
+    "mouse_only": 4,
+    "empty": 0
+  }
+]

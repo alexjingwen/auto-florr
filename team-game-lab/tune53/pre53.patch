@@ -1,0 +1,61 @@
+--- a/game_knowledge.py
++++ b/game_knowledge.py
+@@ -75,6 +75,15 @@
+             nodes[n]=dict(c,id=n,revision=seq,kinds=sorted({sources[e]['kind'] for e in c['evidence']}))
+     return nodes
+
++def source_prompt(game,sources):
++    # Evidence review is shared across games. Aggregate-only reviews stay separate.
++    if any(v.get('kind')=='web' for v in sources.values()):
++        import game_skill
++        system=game_skill.augment(PROMPT,game_skill.SOURCES)
++        if system!=PROMPT:
++            return system+'\n只从本批 evidence 归纳。缺口仅写入 assessment，不为缺口建立知识条目。'
++    return PROMPT
++
+ def request(game,nodes,sources,model):
+     string=dict(type='string')
+     kinds={v.get('kind') for v in sources.values()}
+@@ -89,7 +98,7 @@
+     schema=obj(dict(changes=dict(type='array',items=obj(fields))))
+     catalog={k:{f:v for f,v in n.items() if f not in ('op','target','evidence')} for k,n in nodes.items()}
+     payload=dict(game=game,existing=catalog,evidence=sources)
+-    system=PROMPT
++    system=source_prompt(game,sources)
+     missing={k:sorted(DETAIL-set(n)) for k,n in nodes.items() if not DETAIL<=set(n) and 'web' in n.get('kinds',[])}
+     if missing and 'web' in kinds:
+         payload['incomplete']=missing
+@@ -120,7 +129,7 @@
+ def maintain(db,game,sources):
+     import qwen_planner as qwen
+     if not sources: raise ValueError('empty sources')
+-    batch=key([sources,PROMPT,REVIEW if set(sources)=={'session'} else '',qwen.MODEL,6])
++    batch=key([sources,source_prompt(game,sources),REVIEW if set(sources)=={'session'} else '',qwen.MODEL,6])
+     if db.execute('SELECT 1 FROM revisions WHERE game=? AND batch=?',(game,batch)).fetchone():
+         return 'unchanged'
+     seq,last,nodes=history(db,game)
+@@ -254,7 +263,11 @@
+ def collect(game):
+     import guide_lookup
+     sources={}
+-    for url in SOURCES[game]:
++    urls=SOURCES[game]
++    if game=='florr':
++        import florr_guide
++        urls=florr_guide.PAGES+urls
++    for url in urls:
+         if url.startswith('https://www.minecraft.net/'):
+             # These pages may include several hundred KB of navigation before the article.
+             from urllib.request import Request,urlopen
+@@ -271,7 +284,10 @@
+         lines=list(dict.fromkeys(' '.join(l.split()) for l in text.splitlines() if len(l.strip())>=100))
+         # Prefer paragraph text to navigation. Retain document order.
+         excerpt='\n'.join(l[:650] for l in lines if len(l)>150)[:3600]
+-        if len(excerpt)<100: continue
++        if game=='florr':
++            excerpt=florr_guide.source_excerpt(text)
++            if not excerpt: continue
++        elif len(excerpt)<100: continue
+         sources['web'+str(len(sources)+1)]=dict(kind='web',url=url,text=excerpt)
+     stats=experience(game)
+     if stats: sources['session']=dict(kind='aggregate',counts=stats,scope='recent log sample, mixed policies, no causal labels')

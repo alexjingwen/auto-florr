@@ -1,0 +1,3530 @@
+{
+  "comparison": {
+    "test/fixed": {
+      "reference": {
+        "n": 34,
+        "hits": 29,
+        "accuracy": 0.85294,
+        "macro": 0.7963,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 3,
+        "mean_kl": 0.0,
+        "per_game": {
+          "cabinet": 0.7777777777777778,
+          "dock": 1.0,
+          "fleet": 0.0,
+          "forge": 1.0,
+          "mine": 1.0,
+          "minecraft": 1.0
+        }
+      },
+      "adapter": {
+        "n": 34,
+        "hits": 31,
+        "accuracy": 0.91176,
+        "macro": 0.81481,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 3,
+        "mean_kl": 0.075826,
+        "per_game": {
+          "cabinet": 0.8888888888888888,
+          "dock": 1.0,
+          "fleet": 0.0,
+          "forge": 1.0,
+          "mine": 1.0,
+          "minecraft": 1.0
+        }
+      }
+    },
+    "test/flip": {
+      "reference": {
+        "n": 34,
+        "hits": 26,
+        "accuracy": 0.76471,
+        "macro": 0.67593,
+        "risk": 1,
+        "repeat": 0,
+        "idle": 4,
+        "wrong": 4,
+        "mean_kl": 0.0,
+        "per_game": {
+          "cabinet": 0.7222222222222222,
+          "dock": 1.0,
+          "fleet": 0.0,
+          "forge": 1.0,
+          "mine": 0.3333333333333333,
+          "minecraft": 1.0
+        }
+      },
+      "adapter": {
+        "n": 34,
+        "hits": 27,
+        "accuracy": 0.79412,
+        "macro": 0.68519,
+        "risk": 1,
+        "repeat": 0,
+        "idle": 3,
+        "wrong": 4,
+        "mean_kl": 0.139054,
+        "per_game": {
+          "cabinet": 0.7777777777777778,
+          "dock": 1.0,
+          "fleet": 0.0,
+          "forge": 1.0,
+          "mine": 0.3333333333333333,
+          "minecraft": 1.0
+        }
+      }
+    },
+    "challenge/fixed": {
+      "reference": {
+        "n": 16,
+        "hits": 15,
+        "accuracy": 0.9375,
+        "macro": 0.9375,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 1,
+        "mean_kl": 0.0,
+        "per_game": {
+          "minecraft": 0.9375
+        }
+      },
+      "adapter": {
+        "n": 16,
+        "hits": 15,
+        "accuracy": 0.9375,
+        "macro": 0.9375,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 1,
+        "mean_kl": 0.061197,
+        "per_game": {
+          "minecraft": 0.9375
+        }
+      }
+    },
+    "train": {
+      "reference": {
+        "n": 85,
+        "hits": 66,
+        "accuracy": 0.77647,
+        "macro": 0.79127,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 4,
+        "wrong": 11,
+        "mean_kl": 0.0,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7142857142857143,
+          "forge": 0.5333333333333333,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      },
+      "adapter": {
+        "n": 85,
+        "hits": 70,
+        "accuracy": 0.82353,
+        "macro": 0.8373,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 1,
+        "wrong": 10,
+        "mean_kl": 0.093783,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.6666666666666666,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    "dev": {
+      "reference": {
+        "n": 20,
+        "hits": 17,
+        "accuracy": 0.85,
+        "macro": 0.71154,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 2,
+        "mean_kl": 0.0,
+        "per_game": {
+          "fleet": 0.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.8461538461538461
+        }
+      },
+      "adapter": {
+        "n": 20,
+        "hits": 18,
+        "accuracy": 0.9,
+        "macro": 0.96154,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 2,
+        "mean_kl": 0.082935,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.8461538461538461
+        }
+      }
+    }
+  },
+  "selected": "idle_1.3_91_30",
+  "ranking": [
+    {
+      "setting": [
+        "idle",
+        1.3,
+        30
+      ],
+      "objective": 0.8969978784414698,
+      "macro": 0.9390999999999999
+    },
+    {
+      "setting": [
+        "effect",
+        1.3,
+        50
+      ],
+      "objective": 0.8942530214229569,
+      "macro": 0.93269
+    },
+    {
+      "setting": [
+        "idle",
+        1.3,
+        50
+      ],
+      "objective": 0.8942148517788144,
+      "macro": 0.9326933333333334
+    },
+    {
+      "setting": [
+        "effect",
+        1.3,
+        30
+      ],
+      "objective": 0.8913598976854186,
+      "macro": 0.9262833333333335
+    },
+    {
+      "setting": [
+        "effect",
+        1.3,
+        10
+      ],
+      "objective": 0.891122927602452,
+      "macro": 0.9198733333333333
+    },
+    {
+      "setting": [
+        "goal",
+        2.3,
+        10
+      ],
+      "objective": 0.8910513902061904,
+      "macro": 0.9198733333333333
+    },
+    {
+      "setting": [
+        "idle",
+        1.3,
+        10
+      ],
+      "objective": 0.8900291666136911,
+      "macro": 0.9198733333333333
+    },
+    {
+      "setting": [
+        "goal",
+        1.3,
+        10
+      ],
+      "objective": 0.8892681525055101,
+      "macro": 0.9198733333333333
+    },
+    {
+      "setting": [
+        "goal",
+        2.3,
+        30
+      ],
+      "objective": 0.8861120991843959,
+      "macro": 0.91346
+    },
+    {
+      "setting": [
+        "idle",
+        2.3,
+        10
+      ],
+      "objective": 0.8857830911208772,
+      "macro": 0.91346
+    },
+    {
+      "setting": [
+        "goal",
+        1.3,
+        80
+      ],
+      "objective": 0.8842831849976686,
+      "macro": 0.9467933333333334
+    },
+    {
+      "setting": [
+        "effect",
+        1.3,
+        80
+      ],
+      "objective": 0.8820745896802492,
+      "macro": 0.9467933333333334
+    },
+    {
+      "setting": [
+        "goal",
+        1.3,
+        50
+      ],
+      "objective": 0.8805484492475524,
+      "macro": 0.9339766666666667
+    },
+    {
+      "setting": [
+        "idle",
+        1.3,
+        80
+      ],
+      "objective": 0.8737949915087957,
+      "macro": 0.93718
+    },
+    {
+      "setting": [
+        "idle",
+        2.3,
+        50
+      ],
+      "objective": 0.8728346490607722,
+      "macro": 0.9243600000000001
+    },
+    {
+      "setting": [
+        "effect",
+        2.3,
+        30
+      ],
+      "objective": 0.8727374576310275,
+      "macro": 0.9211566666666666
+    },
+    {
+      "setting": [
+        "idle",
+        2.3,
+        30
+      ],
+      "objective": 0.8722617781951048,
+      "macro": 0.9179466666666668
+    },
+    {
+      "setting": [
+        "goal",
+        2.3,
+        80
+      ],
+      "objective": 0.8721758967797585,
+      "macro": 0.9339766666666667
+    },
+    {
+      "setting": [
+        "goal",
+        2.3,
+        50
+      ],
+      "objective": 0.8674420324417089,
+      "macro": 0.9224366666666667
+    },
+    {
+      "setting": [
+        "goal",
+        1.3,
+        30
+      ],
+      "objective": 0.8668748325611936,
+      "macro": 0.9179499999999999
+    },
+    {
+      "setting": [
+        "effect",
+        2.3,
+        80
+      ],
+      "objective": 0.8619056278073586,
+      "macro": 0.93718
+    },
+    {
+      "setting": [
+        "effect",
+        2.3,
+        50
+      ],
+      "objective": 0.8601620911236909,
+      "macro": 0.9243600000000001
+    },
+    {
+      "setting": [
+        "idle",
+        2.3,
+        80
+      ],
+      "objective": 0.8524424706170295,
+      "macro": 0.9256433333333334
+    },
+    {
+      "setting": [
+        "effect",
+        2.3,
+        10
+      ],
+      "objective": 0.7912040945767836,
+      "macro": 0.875
+    }
+  ],
+  "settings": [
+    {
+      "id": "goal_1.3_53_10",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.113081,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 135,
+        "accuracy": 0.79412,
+        "macro": 0.80789,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.083193,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.46875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_53_30",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.93269,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 7,
+        "mean_kl": 0.259935,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 140,
+        "accuracy": 0.82353,
+        "macro": 0.83686,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 22,
+        "mean_kl": 0.208546,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7666666666666667,
+          "lights": 0.46875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_53_50",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.305932,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 142,
+        "accuracy": 0.83529,
+        "macro": 0.84836,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 20,
+        "mean_kl": 0.270557,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8,
+          "lights": 0.46875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_53_80",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.42583,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 151,
+        "accuracy": 0.88824,
+        "macro": 0.89559,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 14,
+        "mean_kl": 0.346267,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8333333333333334,
+          "lights": 0.71875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_91_10",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.176186,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 138,
+        "accuracy": 0.81176,
+        "macro": 0.825,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 3,
+        "wrong": 21,
+        "mean_kl": 0.151195,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.75,
+          "forge": 0.7,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_91_30",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.89808,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.230455,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 143,
+        "accuracy": 0.84118,
+        "macro": 0.85248,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 19,
+        "mean_kl": 0.225085,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7666666666666667,
+          "lights": 0.5625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_91_50",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.91731,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.34212,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 148,
+        "accuracy": 0.87059,
+        "macro": 0.87887,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 17,
+        "mean_kl": 0.303613,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.8,
+          "lights": 0.6875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_91_80",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 36,
+        "accuracy": 0.9,
+        "macro": 0.94615,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 3,
+        "mean_kl": 0.880128,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.8846153846153846
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 153,
+        "accuracy": 0.9,
+        "macro": 0.90675,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 14,
+        "mean_kl": 0.532167,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.75,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_157_10",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.059512,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 140,
+        "accuracy": 0.82353,
+        "macro": 0.83576,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 1,
+        "wrong": 21,
+        "mean_kl": 0.03752,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.75,
+          "forge": 0.7333333333333333,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_157_30",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.154505,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 140,
+        "accuracy": 0.82353,
+        "macro": 0.83651,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 1,
+        "wrong": 21,
+        "mean_kl": 0.109231,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7333333333333333,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_157_50",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.432789,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 144,
+        "accuracy": 0.84706,
+        "macro": 0.85878,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 18,
+        "mean_kl": 0.240291,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_1.3_157_80",
+      "reward": "goal",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 35,
+        "accuracy": 0.875,
+        "macro": 0.95192,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 5,
+        "mean_kl": 0.692602,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.8076923076923077
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 151,
+        "accuracy": 0.88824,
+        "macro": 0.89633,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 14,
+        "mean_kl": 0.442614,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.6875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_53_10",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 6,
+        "mean_kl": 0.172603,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 138,
+        "accuracy": 0.81176,
+        "macro": 0.82351,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.276584,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.5625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_53_30",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 3,
+        "wrong": 6,
+        "mean_kl": 0.1621,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 141,
+        "accuracy": 0.82941,
+        "macro": 0.83988,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 6,
+        "wrong": 18,
+        "mean_kl": 0.447661,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7142857142857143,
+          "forge": 0.7,
+          "lights": 0.625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_53_50",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 35,
+        "accuracy": 0.875,
+        "macro": 0.93654,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 4,
+        "mean_kl": 0.79264,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.8461538461538461
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 149,
+        "accuracy": 0.87647,
+        "macro": 0.88591,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 12,
+        "mean_kl": 0.811479,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_53_80",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.534597,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 149,
+        "accuracy": 0.87647,
+        "macro": 0.88591,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 15,
+        "mean_kl": 0.457776,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_91_10",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 6,
+        "mean_kl": 0.14783,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 137,
+        "accuracy": 0.80588,
+        "macro": 0.8183,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 18,
+        "mean_kl": 0.168303,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_91_30",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.058101,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 137,
+        "accuracy": 0.80588,
+        "macro": 0.8183,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.04924,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_91_50",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.91731,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.506252,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 147,
+        "accuracy": 0.86471,
+        "macro": 0.8755,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 15,
+        "mean_kl": 0.254158,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.5625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_91_80",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.91731,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.475855,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 148,
+        "accuracy": 0.87059,
+        "macro": 0.8807,
+        "risk": 0,
+        "repeat": 3,
+        "idle": 0,
+        "wrong": 13,
+        "mean_kl": 0.29095,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.59375,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_157_10",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.039856,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 137,
+        "accuracy": 0.80588,
+        "macro": 0.8183,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.028658,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_157_30",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.080777,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 138,
+        "accuracy": 0.81176,
+        "macro": 0.82426,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 17,
+        "mean_kl": 0.19094,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7142857142857143,
+          "forge": 0.7,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_157_50",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.180827,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 149,
+        "accuracy": 0.87647,
+        "macro": 0.88557,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 2,
+        "wrong": 14,
+        "mean_kl": 0.505611,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8,
+          "lights": 0.65625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "goal_2.3_157_80",
+      "reward": "goal",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 5,
+        "mean_kl": 0.634599,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 150,
+        "accuracy": 0.88235,
+        "macro": 0.89112,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 14,
+        "mean_kl": 0.546456,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.65625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_53_10",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.124239,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 140,
+        "accuracy": 0.82353,
+        "macro": 0.83651,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 1,
+        "wrong": 21,
+        "mean_kl": 0.08941,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7333333333333333,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_53_30",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.93269,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 7,
+        "mean_kl": 0.277097,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 142,
+        "accuracy": 0.83529,
+        "macro": 0.84727,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 20,
+        "mean_kl": 0.148327,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7666666666666667,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_53_50",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.93269,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 7,
+        "mean_kl": 0.302836,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 143,
+        "accuracy": 0.84118,
+        "macro": 0.85283,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 19,
+        "mean_kl": 0.180622,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.8,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_53_80",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.536219,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 148,
+        "accuracy": 0.87059,
+        "macro": 0.88036,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 15,
+        "mean_kl": 0.397343,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8,
+          "lights": 0.625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_91_10",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.088717,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 136,
+        "accuracy": 0.8,
+        "macro": 0.81458,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 3,
+        "wrong": 20,
+        "mean_kl": 0.070619,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.75,
+          "forge": 0.7,
+          "lights": 0.4375,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_91_30",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.93269,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 7,
+        "mean_kl": 0.124163,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 141,
+        "accuracy": 0.82941,
+        "macro": 0.84172,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 1,
+        "wrong": 20,
+        "mean_kl": 0.100648,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7333333333333333,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_91_50",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.060619,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 140,
+        "accuracy": 0.82353,
+        "macro": 0.83576,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 1,
+        "wrong": 21,
+        "mean_kl": 0.0724,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.75,
+          "forge": 0.7333333333333333,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_91_80",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.91731,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.457029,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 146,
+        "accuracy": 0.85882,
+        "macro": 0.8692,
+        "risk": 0,
+        "repeat": 3,
+        "idle": 0,
+        "wrong": 15,
+        "mean_kl": 0.319448,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8,
+          "lights": 0.59375,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_157_10",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.061041,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 140,
+        "accuracy": 0.82353,
+        "macro": 0.83576,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 1,
+        "wrong": 21,
+        "mean_kl": 0.043547,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.75,
+          "forge": 0.7333333333333333,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_157_30",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 35,
+        "accuracy": 0.875,
+        "macro": 0.95192,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 5,
+        "mean_kl": 0.476418,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.8076923076923077
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 142,
+        "accuracy": 0.83529,
+        "macro": 0.84836,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 20,
+        "mean_kl": 0.283332,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8,
+          "lights": 0.46875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_157_50",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.309629,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 145,
+        "accuracy": 0.85294,
+        "macro": 0.86473,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 17,
+        "mean_kl": 0.19003,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_1.3_157_80",
+      "reward": "idle",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 35,
+        "accuracy": 0.875,
+        "macro": 0.95192,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 5,
+        "mean_kl": 0.583718,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.8076923076923077
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 149,
+        "accuracy": 0.87647,
+        "macro": 0.88557,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 15,
+        "mean_kl": 0.412674,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8,
+          "lights": 0.65625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_53_10",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.097239,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 136,
+        "accuracy": 0.8,
+        "macro": 0.8131,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.103221,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_53_30",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.90769,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 1,
+        "wrong": 6,
+        "mean_kl": 0.306283,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 143,
+        "accuracy": 0.84118,
+        "macro": 0.85322,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 19,
+        "mean_kl": 0.348676,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.7666666666666667,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_53_50",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.91731,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.461419,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 146,
+        "accuracy": 0.85882,
+        "macro": 0.86954,
+        "risk": 0,
+        "repeat": 3,
+        "idle": 0,
+        "wrong": 15,
+        "mean_kl": 0.274862,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8333333333333334,
+          "lights": 0.5625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_53_80",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.91731,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.532825,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 151,
+        "accuracy": 0.88824,
+        "macro": 0.89633,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 13,
+        "mean_kl": 0.454524,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.6875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_91_10",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.110239,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 136,
+        "accuracy": 0.8,
+        "macro": 0.8131,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.124494,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_91_30",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.93269,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 7,
+        "mean_kl": 0.210584,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 140,
+        "accuracy": 0.82353,
+        "macro": 0.83686,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 20,
+        "mean_kl": 0.187038,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7666666666666667,
+          "lights": 0.46875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_91_50",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.462007,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 144,
+        "accuracy": 0.84706,
+        "macro": 0.85878,
+        "risk": 0,
+        "repeat": 3,
+        "idle": 0,
+        "wrong": 17,
+        "mean_kl": 0.230374,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_91_80",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.91731,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.736756,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 151,
+        "accuracy": 0.88824,
+        "macro": 0.89707,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 14,
+        "mean_kl": 0.517562,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8928571428571429,
+          "forge": 0.8333333333333334,
+          "lights": 0.65625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_157_10",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.053351,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 137,
+        "accuracy": 0.80588,
+        "macro": 0.8183,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.037975,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_157_30",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.083641,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 137,
+        "accuracy": 0.80588,
+        "macro": 0.81905,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 18,
+        "mean_kl": 0.129575,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7142857142857143,
+          "forge": 0.7,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_157_50",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.065035,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 144,
+        "accuracy": 0.84706,
+        "macro": 0.8566,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 4,
+        "wrong": 16,
+        "mean_kl": 0.18938,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.75,
+          "forge": 0.7333333333333333,
+          "lights": 0.65625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "idle_2.3_157_80",
+      "reward": "idle",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.488931,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 153,
+        "accuracy": 0.9,
+        "macro": 0.90675,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 14,
+        "mean_kl": 0.409681,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.75,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_53_10",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.117641,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 135,
+        "accuracy": 0.79412,
+        "macro": 0.80789,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.082045,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.46875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_53_30",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.120525,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 142,
+        "accuracy": 0.83529,
+        "macro": 0.84727,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 1,
+        "wrong": 19,
+        "mean_kl": 0.065501,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7666666666666667,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_53_50",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.93269,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 7,
+        "mean_kl": 0.249743,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 142,
+        "accuracy": 0.83529,
+        "macro": 0.84727,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 20,
+        "mean_kl": 0.157581,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7666666666666667,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_53_80",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 53,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 35,
+        "accuracy": 0.875,
+        "macro": 0.95192,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 5,
+        "mean_kl": 0.633112,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.8076923076923077
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 153,
+        "accuracy": 0.9,
+        "macro": 0.90749,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 11,
+        "mean_kl": 0.508603,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8928571428571429,
+          "forge": 0.8333333333333334,
+          "lights": 0.71875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_91_10",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.104191,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 137,
+        "accuracy": 0.80588,
+        "macro": 0.8183,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.059204,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_91_30",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.138776,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 140,
+        "accuracy": 0.82353,
+        "macro": 0.83651,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 1,
+        "wrong": 20,
+        "mean_kl": 0.154168,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7333333333333333,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_91_50",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.93269,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 7,
+        "mean_kl": 0.248116,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 142,
+        "accuracy": 0.83529,
+        "macro": 0.84727,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 20,
+        "mean_kl": 0.157347,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.7666666666666667,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_91_80",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 91,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 35,
+        "accuracy": 0.875,
+        "macro": 0.93654,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 4,
+        "mean_kl": 0.732882,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.8461538461538461
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 150,
+        "accuracy": 0.88235,
+        "macro": 0.89112,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 14,
+        "mean_kl": 0.443513,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.65625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_157_10",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.039236,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 141,
+        "accuracy": 0.82941,
+        "macro": 0.84132,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 1,
+        "wrong": 20,
+        "mean_kl": 0.02856,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.75,
+          "forge": 0.7666666666666667,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_157_30",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.93269,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 7,
+        "mean_kl": 0.349524,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 143,
+        "accuracy": 0.84118,
+        "macro": 0.85357,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 19,
+        "mean_kl": 0.229349,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_157_50",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.93269,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 7,
+        "mean_kl": 0.30072,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 145,
+        "accuracy": 0.85294,
+        "macro": 0.86399,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 17,
+        "mean_kl": 0.332637,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8,
+          "lights": 0.5625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_1.3_157_80",
+      "reward": "effect",
+      "temperature": 1.3,
+      "seed": 157,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 35,
+        "accuracy": 0.875,
+        "macro": 0.95192,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 5,
+        "mean_kl": 0.480585,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.8076923076923077
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 148,
+        "accuracy": 0.87059,
+        "macro": 0.88185,
+        "risk": 0,
+        "repeat": 6,
+        "idle": 0,
+        "wrong": 11,
+        "mean_kl": 0.699749,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.9285714285714286,
+          "forge": 0.8,
+          "lights": 0.5625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_53_10",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 6,
+        "mean_kl": 0.129928,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 137,
+        "accuracy": 0.80588,
+        "macro": 0.8183,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 6,
+        "wrong": 19,
+        "mean_kl": 0.216828,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_53_30",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.91731,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 2,
+        "wrong": 4,
+        "mean_kl": 0.560936,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 139,
+        "accuracy": 0.81765,
+        "macro": 0.8309,
+        "risk": 0,
+        "repeat": 4,
+        "idle": 5,
+        "wrong": 14,
+        "mean_kl": 0.867255,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.75,
+          "forge": 0.7666666666666667,
+          "lights": 0.46875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_53_50",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 6,
+        "mean_kl": 0.40766,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 142,
+        "accuracy": 0.83529,
+        "macro": 0.84762,
+        "risk": 0,
+        "repeat": 4,
+        "idle": 3,
+        "wrong": 13,
+        "mean_kl": 0.858751,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.7857142857142857,
+          "forge": 0.8,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_53_80",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 53,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 33,
+        "accuracy": 0.825,
+        "macro": 0.91731,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.715502,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 149,
+        "accuracy": 0.87647,
+        "macro": 0.88591,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 13,
+        "mean_kl": 0.353847,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_91_10",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 31,
+        "accuracy": 0.775,
+        "macro": 0.91346,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 2,
+        "wrong": 7,
+        "mean_kl": 0.046845,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 136,
+        "accuracy": 0.8,
+        "macro": 0.8131,
+        "risk": 0,
+        "repeat": 3,
+        "idle": 5,
+        "wrong": 20,
+        "mean_kl": 0.038499,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.5,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_91_30",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.167656,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 142,
+        "accuracy": 0.83529,
+        "macro": 0.84836,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 19,
+        "mean_kl": 0.288787,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.8,
+          "lights": 0.46875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_91_50",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.90769,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 2,
+        "wrong": 5,
+        "mean_kl": 0.573895,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 0.9,
+          "raid": 0.7307692307692307
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 146,
+        "accuracy": 0.85882,
+        "macro": 0.86994,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 15,
+        "mean_kl": 0.607647,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8,
+          "lights": 0.5625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_91_80",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 91,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 6,
+        "mean_kl": 0.50849,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 146,
+        "accuracy": 0.85882,
+        "macro": 0.87029,
+        "risk": 0,
+        "repeat": 3,
+        "idle": 0,
+        "wrong": 15,
+        "mean_kl": 0.368103,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_157_10",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 10,
+      "dev": {
+        "n": 40,
+        "hits": 30,
+        "accuracy": 0.75,
+        "macro": 0.78846,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 3,
+        "wrong": 7,
+        "mean_kl": 0.016137,
+        "per_game": {
+          "fleet": 0.5,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6538461538461539
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 137,
+        "accuracy": 0.80588,
+        "macro": 0.8183,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 5,
+        "wrong": 20,
+        "mean_kl": 0.014922,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.6785714285714286,
+          "forge": 0.7,
+          "lights": 0.53125,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_157_30",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 30,
+      "dev": {
+        "n": 40,
+        "hits": 32,
+        "accuracy": 0.8,
+        "macro": 0.92308,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 7,
+        "mean_kl": 0.229939,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.6923076923076923
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 144,
+        "accuracy": 0.84706,
+        "macro": 0.85843,
+        "risk": 0,
+        "repeat": 1,
+        "idle": 3,
+        "wrong": 15,
+        "mean_kl": 0.347324,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8214285714285714,
+          "forge": 0.7666666666666667,
+          "lights": 0.5625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_157_50",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 50,
+      "dev": {
+        "n": 40,
+        "hits": 34,
+        "accuracy": 0.85,
+        "macro": 0.94231,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 1,
+        "wrong": 5,
+        "mean_kl": 0.415529,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.7692307692307693
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 152,
+        "accuracy": 0.89412,
+        "macro": 0.90154,
+        "risk": 0,
+        "repeat": 2,
+        "idle": 0,
+        "wrong": 14,
+        "mean_kl": 0.489122,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.71875,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    },
+    {
+      "id": "effect_2.3_157_80",
+      "reward": "effect",
+      "temperature": 2.3,
+      "seed": 157,
+      "step": 80,
+      "dev": {
+        "n": 40,
+        "hits": 35,
+        "accuracy": 0.875,
+        "macro": 0.95192,
+        "risk": 0,
+        "repeat": 0,
+        "idle": 0,
+        "wrong": 5,
+        "mean_kl": 0.514698,
+        "per_game": {
+          "fleet": 1.0,
+          "forge": 1.0,
+          "minecraft": 1.0,
+          "raid": 0.8076923076923077
+        }
+      },
+      "train": {
+        "n": 170,
+        "hits": 149,
+        "accuracy": 0.87647,
+        "macro": 0.88591,
+        "risk": 0,
+        "repeat": 6,
+        "idle": 0,
+        "wrong": 10,
+        "mean_kl": 0.636397,
+        "per_game": {
+          "dock": 1.0,
+          "fleet": 0.8571428571428571,
+          "forge": 0.8333333333333334,
+          "lights": 0.625,
+          "minecraft": 1.0,
+          "target": 1.0
+        }
+      }
+    }
+  ],
+  "rewards": {
+    "goal": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "idle": [
+      1,
+      -0.4,
+      -0.6,
+      -1.1,
+      -0.35
+    ],
+    "effect": [
+      1,
+      -2.4,
+      -0.7,
+      -0.25,
+      -1.1
+    ]
+  }
+}

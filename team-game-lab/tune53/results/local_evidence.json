@@ -1,0 +1,18 @@
+[
+  {
+    "registry": {
+      "focus": "分清 grass_block 与 short_grass。只说明登记的可能掉落，不能承诺入包。",
+      "kind": "aggregate",
+      "scope": "local registry",
+      "text": "本地当前游戏版本方块名称和可能掉落物登记数据 {\"version\": \"26.1\", \"short_grass\": [\"wheat_seeds\"], \"grass_block\": [\"dirt\"]}"
+    }
+  },
+  {
+    "replay": {
+      "focus": "记录本次坠落的高度、移除的支撑和实际后果，不得声称其他高度一定会死。",
+      "kind": "aggregate",
+      "scope": "one transition",
+      "text": "本机一次完整动作回执，移除支撑后坠落，下一条记录已复活。[{\"before_health\": 20, \"action\": \"采集 crafting_table 距离0.5格可直接挖（脚下支撑，下方23格为grass_block）（背包已有1）\", \"observed_fall\": 23, \"next_event\": \"respawned\"}]"
+    }
+  }
+]
