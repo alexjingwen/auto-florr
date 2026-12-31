@@ -1,0 +1,22 @@
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -561,6 +561,10 @@
+             facts[k]['通行限制']='周围八格没有已确认的常规步行方向。'
+         if state.get('gameMode')=='survival' and supply_value(state)>=14:
+             offers['在安全地点存放多余物资']=dict(kind='secure',name='chest')
++            facts[k]['存放选项的实际代价']=(
++                '此选项只存原木、木板和木棍，成功后身上最多留原木1、木板4、木棍2。'
++                '若需新箱子可能先消耗最多3根原木合成木板，背包无空间时合成失败也会损失材料。'
++                'nearby storage 意味着本次未执行存放。按回执核对背包实减和存放结果。')
+         uses={o['name']:o['uses'][:5] for o in state.get('options',[]) if o.get('uses')}
+         facts[k]['可采材料的单一原料配方产物']=uses
+         failed=[]
+@@ -1257,7 +1261,7 @@
+             team_vision.log(dict(game='minecraft',scope=scope,plannerSeconds=planning,**event,
+                 urgent={k:roles[k].get('text') for k in slots if roles[k].get('urgent')},
+                 kbVersion=(knowledge_stamp if not (local or interrupted) else None),
+-                strategyVersion='prompt55l',actorHeld=held_next,
++                strategyVersion='prompt55m',actorHeld=held_next,
+                 delegatedFrame=view_number if delegated else None,
+                 freshAfterHold=bool(observed_hold and planning is None),
+                 preInventory={k:stock_counts(v) for k,v in states.items()},

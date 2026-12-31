@@ -1,0 +1,41 @@
+{
+  "all": {
+    "excluded": 22,
+    "fatal": 30,
+    "fatal_positive_reward": 0,
+    "fatal_with_input": 29,
+    "gross_positive_net_nonpositive": 2,
+    "no_credit_for_quiet": 56,
+    "no_death_with_gain": 35,
+    "possible_clear": 3,
+    "repeat_windows": 7,
+    "scored": 134,
+    "windows": 156
+  },
+  "cycle_4": {
+    "excluded": 5,
+    "fatal": 6,
+    "fatal_positive_reward": 0,
+    "fatal_with_input": 6,
+    "gross_positive_net_nonpositive": 0,
+    "no_credit_for_quiet": 14,
+    "no_death_with_gain": 13,
+    "possible_clear": 1,
+    "repeat_windows": 2,
+    "scored": 34,
+    "windows": 39
+  },
+  "cycles_1_3": {
+    "excluded": 17,
+    "fatal": 24,
+    "fatal_positive_reward": 0,
+    "fatal_with_input": 23,
+    "gross_positive_net_nonpositive": 2,
+    "no_credit_for_quiet": 42,
+    "no_death_with_gain": 22,
+    "possible_clear": 2,
+    "repeat_windows": 5,
+    "scored": 100,
+    "windows": 117
+  }
+}

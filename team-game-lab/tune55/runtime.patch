@@ -1,0 +1,404 @@
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -14,6 +14,7 @@
+ import game_knowledge
+ import strategy53
+ import strategy54
++import strategy55
+ import game_skill
+ from knowledge_prompts import outcome
+ import game_context
+@@ -350,8 +351,13 @@
+         name = option['name']
+         if option['kind'] == 'craft':
+             label = f"合成 {name}×{option['count']} 消耗{','.join(option['cost'])}"
++            space = strategy55.craft_space_upper_bound(state, option)
++            if space is not None:
++                label += f'（净空格变化上限{space:+}）'
+         elif option['kind'] == 'gather':
+             label = f"采集 {name} 距离{option['distance']}格" + ('可直接挖' if option['visible'] else '需接近')
++            if option.get('variant'):
++                label += '（'+option['variant']+'）'
+             if option.get('support'):
+                 lower=option.get('below')
+                 label+='（脚下支撑，下方'+(f"{lower['depth']}格为{lower['name']}" if lower else '深度未知')+'）'
+@@ -362,7 +368,8 @@
+             if option['kind']=='place' and (state.get('capacity') or {}).get('free')==0:
+                 stacks=[n for item,n in state.get('inventory',[]) if item==name and n>0]
+                 if len(stacks)==1:
+-                    label+=f'（放置后余{stacks[0]-1}，'+('可空一格' if stacks[0]==1 else '不腾空格')+'）'
++                    label += ('（放置后余0，可空一格）' if stacks[0]==1 else
++                              f'（本次后余{stacks[0]-1}不腾空格，累计成功放置{stacks[0]}次可空一格）')
+                 elif stacks and min(stacks)>1:
+                     label+='（不腾空格）'
+         if option['kind']=='craft' and name==state.get('workstation'):
+@@ -425,24 +432,11 @@
+
+ def predict_step(slot, view, role, previous):
+     """Give the actor the chosen intent and the most recent view."""
+-    if role.get('delegated'):
+-        risk=view['state'].get('safety') or {}
+-        context=(f"敌人在{risk.get('enemyDirection')}方，距离{risk.get('enemyDistance')}格。"
+-                 if risk.get('enemy') else "")
+-        prompt=f"按住 WASD 中自己选择的移动键连续移动，避开威胁。{context}{role.get('verify','')}"
+-        return team_vision.infer_step(slot,view['path'],prompt,
+-            retry_prompt=f"根据新画面按住移动键通过空地，避免原地转头。{context}")
+-    if role.get('urgent'):
+-        # The same native packet vocabulary as normal play. The environment
+-        # supplies observations, never a keyboard vector or mouse target.
+-        state=view['state']
+-        risk=state.get('safety') or {}
+-        bearing=risk.get('enemyDirection') or '不明'
+-        enemy=risk.get('enemy')
+-        seen=(f"敌人在{bearing}方，距离{risk.get('enemyDistance')}格。" if enemy else "生命受到威胁。")
+-        prompt=f"按住 WASD 方向键持续移动，避开威胁。{seen}"
+-        retry=f"按住移动键持续移动，离开危险位置。{seen}"
+-        return team_vision.infer_step(slot,view['path'],prompt,retry_prompt=retry)
++    if role.get('delegated') or role.get('urgent'):
++        request = strategy55.delegation(role)
++        prompt,retry = strategy55.live_briefs(view['state'], previous, slot,
++                                               request[1] if request else role.get('verify'))
++        return team_vision.infer_step(slot, view['path'], prompt, retry_prompt=retry)
+     route = role.get('route',{})
+     direction = route.get('direction')
+     if role.get('task')=='play' and direction in DIRECTION_KEYS:
+@@ -493,24 +487,39 @@
+     return isinstance(check,str) and re.findall(r'[a-zA-Z][a-zA-Z0-9_]*',check)==[product]
+
+
+-def plan(views,previous=None,trail=(),guide=None,*,knowledge=None):
++def plan(views,previous=None,trail=(),guide=None,*,knowledge=None,samples=()):
+     facts={k:{name:(view.get('state') or {}).get(name) for name in
+              ('pos','health','food','safety','yaw','pitch','travel','inventory','selected','gameMode','gameVersion','cursor','workstation')} for k,view in views.items()}
+     for k, view in views.items():
+         facts[k]['近到远三格'] = passages(view.get('state') or {})
+     previous = game_context.previous('minecraft') if previous is None else previous
+     routes = {}
++    mission=strategy55.objective()
+     for k,view in views.items():
++        if mission:
++            facts[k]={'本轮任务':mission,'资源实测表':strategy55.offer_table(view.get('state') or {}),**facts[k]}
++        facts[k]['上几次实测（同名对象可能不同）']=strategy55.outcome_series(previous,k)
+         state = view.get('state') or {}
++        local_evidence = strategy55.evidence_table(samples,state,k)
++        if local_evidence:
++            facts[k]['近20分钟内同材料采集样本[同名入包次数,有回执次数,最远入包起距]'] = local_evidence
++        facts[k]['昼夜与遇敌实测']=strategy55.pressure(state,previous,k)
+         facts[k]['inventory']=stock_counts(state)
++        effects = strategy55.stack_effects(state)
++        if effects:
++            facts[k]['单次放置预估 [首堆数量, 成功释放格数]'] = effects
+         facts[k].update(strategy54.geometry(state))
++        group=strategy55.nearby_groups(state)
++        if group:
++            facts[k]['近处实体[种类,相对方位,距离,相对高度]，可能有遮挡']=group
+         seen={e['name'] for e in state.get('entities',[]) if isinstance(e,dict) and e.get('name')}
+         if seen: facts[k]['附近实体名称（不保证可达）']=sorted(seen)[:12]
+         if state.get('capacity') is not None:
+             facts[k]['背包空格']=state['capacity']['free']
++            facts[k]['可容纳新非堆叠种类数']=state['capacity']['free']
+             facts[k]['同名且属性兼容时可续堆叠数量上限']=state['capacity']['room']
+             if state['capacity']['free']==0:
+-                facts[k]['容量提示']='新物品需要空格。比较可执行方案的净变化。优先寻找能继续使用且能释放容量的设施，核实实际用途和空格变化。无实际用途时保留物资。仅仅手持、能摆放或地面空旷没有收益。'
++                facts[k]['容量提示']='普通空格为零，核对目标物自己的续堆叠容量。若能续堆或需求已满足，保持现有成果。净空格变化上限小于等于零的配方不能腾位。'
+         feedback=strategy53.prior_outcome(previous,k)
+         if feedback:facts[k]['近期执行反馈']=feedback
+         motion=strategy54.movement_feedback(previous,k,state)
+@@ -553,7 +562,11 @@
+         elif escape_view(state)==[]:
+             facts[k]['通行限制']='周围八格没有已确认的常规步行方向。'
+         if state.get('gameMode')=='survival' and supply_value(state)>=14:
+-            offers['在安全地点存放多余物资']=dict(kind='secure',name='chest')
++            offers['存入多余原木、木板和木棍（可能先消耗原木制箱，成功后随身原木至多1根）']=dict(kind='secure',name='chest')
++            facts[k]['存放选项的实际代价']=(
++                '此选项只存原木、木板和木棍，成功后身上最多留原木1、木板4、木棍2。'
++                '若需新箱子可能先消耗最多3根原木合成木板，背包无空间时合成失败也会损失材料。'
++                'nearby storage 意味着本次未执行存放。按回执核对背包实减和存放结果。')
+         uses={o['name']:o['uses'][:5] for o in state.get('options',[]) if o.get('uses')}
+         facts[k]['可采材料的单一原料配方产物']=uses
+         failed=[]
+@@ -611,7 +624,7 @@
+                  '核对上一轮目标和输入，重复零输入时重新检查前提并改选可验证的目标。')
+     purpose+=window_hint
+     if not (knowledge and knowledge.get('nodes')):
+-        purpose+='\n'+strategy53.BASE+'\n'+strategy53.MC
++        purpose+='\n'+strategy53.BASE+'\n'+strategy55.PLAN
+     if any(r.get('kind')=='craft' for options in routes.values() for r in options.values()):
+         purpose+=(' 合成时先在 evidence 开头写实际需要的成品英文标识，逐字照抄配方产物，'
+                   '接着写用途，text 必须选同名配方。有 verify 时只写同一英文标识和入包变化。'
+@@ -1082,21 +1095,24 @@
+         origin = {k:(views[k].get('state') or {}).get('pos') for k in slots}
+         scope=f'{os.getppid()}/{port}'
+         previous=recent_feedback(scope,slots,previous)
++        samples=strategy55.recent_samples(scope,slots)
+         trail=visited(scope)
+         reuse = False
+         continuing=False
++        held_next=False
++        view_number=0
+         knowledge_stamp=None
+         for step in range(steps):
+             team_runtime.check_memory()
+             candidates={}
+             results={}
+-            prior=previous[-1] if previous else {}
++            prior=strategy55.decision_baseline(previous[-1] if previous else {})
+             states={k:v['state'] for k,v in views.items()}
+             local=new_emergency(states,prior)
+             interrupted=False
+             # Keep the existing turn budget. A held final slice asks for
+             # another inference on a new view, not another copy of the input.
+-            observed_hold=continuing
++            observed_hold=held_next
+             if continuing and not local and any(r.get("urgent") for r in roles.values()):
+                 local=emergency_roles(states,prior)
+                 continuing=bool(local)
+@@ -1115,7 +1131,9 @@
+                 frozen=dict(views)
+                 library=game_knowledge.context('minecraft',query='\n'.join(strategy53.describe(s,previous,k) for k,s in states.items()))
+                 knowledge_stamp={k:library[k] for k in ('version','digest') if k in library}
+-                roles=responsive_plan(lambda:plan(frozen,previous,trail,guide,knowledge=library),bots,prior)
++                completed_samples=tuple(samples)
++                roles=responsive_plan(lambda:plan(frozen,previous,trail,guide,knowledge=library,
++                                                   samples=completed_samples),bots,prior)
+                 interrupted=any(r.get('urgent') for r in roles.values())
+                 planning=round(time.monotonic()-started,2)
+             else:
+@@ -1155,6 +1173,7 @@
+                         k:dict(task='wait',text='风险已解除，重新规划') for k in slots}
+             # A delegated maneuver uses fresh perception after the planner's latency.
+             delegated=[k for k in slots if roles[k].get('delegated')]
++            view_number=view_number+1 if delegated and continuing and not local and planning is None else 1
+             if delegated and planning is not None:
+                 fresh=team_runtime.parallel(delegated,capture)
+                 # Keep the original life token on respawn for the existing stale-input check.
+@@ -1169,9 +1188,15 @@
+             headings = {k:views[k]['state'].get('yaw') for k in slots}
+             progress('观察中',step+1)
+             views=team_runtime.parallel(slots,capture)
+-            continuing=all(strategy54.continuing_intent(
+-                roles[k],receipts[k],getattr(bots[k],'last_input',None),
+-                lives[k],views[k]['state'].get('life')) for k in slots)
++            def next_view(k):
++                args=(receipts[k],getattr(bots[k],'last_input',None),
++                      lives[k],views[k]['state'].get('life'))
++                held=strategy54.continuing_intent(roles[k],*args)
++                requested=strategy55.more_views(roles[k],view_number,*args)
++                return (held if requested is None else requested,held)
++            modes=[next_view(k) for k in slots]
++            continuing=all(m[0] for m in modes)
++            held_next=continuing and all(m[1] for m in modes)
+             for k in slots:
+                 if (roles[k].get('urgent') or k in delegated) and (getattr(bots[k],'last_input',None) or {}).get('held'):
+                     bots[k].apply({})
+@@ -1223,17 +1248,26 @@
+             event = dict(health={k:views[k]['state'].get('health') for k in slots},
+                          food={k:views[k]['state'].get('food') for k in slots},
+                          safety={k:views[k]['state'].get('safety') for k in slots},roles=roles,inputs=receipts,start=starts,end=ends,heading=headings,
++                         pathChecks={k:strategy54.approach_info(v) for k,v in states.items()},
++                         resourceSurvey={k:v.get('resourceSurvey') for k,v in states.items()},
+                          observedRisk={k:{field:v.get(field) for field in ('health','food','safety')} for k,v in states.items()},
+                          inventoryFree={k:(states[k].get('capacity') or {}).get('free') for k in slots},
++                         chosenResource={k:strategy55.selected_offer(roles[k],v) for k,v in states.items()},
+                          packets={k:team_vision.packet(r.get('action')) for k,(r,_) in candidates.items()},
+                          results=results,inventory=inventory)
++            for k in slots:
++                entry=strategy55.sample(dict(event,time=time.time()),k)
++                if entry:
++                    samples.append(entry)
+             previous = (previous + [dict(event,plannerSeconds=planning)])[-3:]
+             team_vision.log(dict(game='minecraft',scope=scope,plannerSeconds=planning,**event,
+                 urgent={k:roles[k].get('text') for k in slots if roles[k].get('urgent')},
+                 kbVersion=(knowledge_stamp if not (local or interrupted) else None),
+-                strategyVersion='prompt54o',actorHeld=continuing,
++                strategyVersion='prompt55p',actorHeld=held_next,
++                delegatedFrame=view_number if delegated else None,
+                 freshAfterHold=bool(observed_hold and planning is None),
+-                pathChecks={k:strategy54.approach_info(v) for k,v in states.items()},
++                preInventory={k:stock_counts(v) for k,v in states.items()},
++                resourceOffers={k:strategy55.offer_snapshot(v) for k,v in states.items()},
+                 sightlines={k:v.get('sightlines') for k,v in states.items()},
+                 strategyNodes=[n.get('id') for n in (library or {}).get('nodes',[])] if planning is not None and not interrupted else [],
+                 skillVersion=(game_skill.load()[0] if planning is not None and not interrupted else None),
+--- a/team_vision.py
++++ b/team_vision.py
+@@ -353,11 +353,17 @@
+                 definition['required']=list(fields)
+         if single_choice:
+             import strategy54
+-            purpose=prompts.MC+'\n'+strategy54.CITE
+-            history=strategy54.history(history)
++            import strategy55
++            purpose=prompts.MC+'\n'+strategy55.CITE
++            history=strategy55.concise_history(strategy54.history(history))
+             observations={k:strategy54.compact(v) for k,v in observations.items()}
+             for k in single_choice:
++                if strategy54.MANEUVER in destinations[k]:
++                    props=properties[k]['properties']
++                    props['views']=dict(type='integer',minimum=0)
++                    properties[k]['required']=list(props)
+                 displays[k]=strategy54.presentation(observations[k], properties[k])
++                observations[k]=strategy55.concise_observation(observations[k])
+             labels={n['id']:n['id'] for n in nodes}
+             # Accept exact legacy labels for archived responses only.
+             labels.update({n['id']+' | '+n['condition'][:55]+' → '+(n.get('goal') or n['claim'])[:75]:n['id'] for n in nodes})
+@@ -369,12 +375,13 @@
+                   '无法判断或被拦截选 wait。text 只写一句短目标，不复述整段观测。')
+     schema=dict(type='object',properties=properties,
+                 required=list(frames),additionalProperties=False)
+-    content=[dict(type='text',text=json.dumps(dict(game=game,history=history),ensure_ascii=False))]
++    separators=(',',':') if single_choice else None
++    content=[dict(type='text',text=json.dumps(dict(game=game,history=history),ensure_ascii=False,separators=separators))]
+     if web_library and destinations is None:
+         content.append(dict(type='text',text=json.dumps({'知识库参考':web_library},ensure_ascii=False)))
+     for k,f in frames.items():
+         image=base64.b64encode(Path(f).read_bytes()).decode()
+-        content.extend([dict(type='text',text=k+' '+json.dumps(observations.get(k),ensure_ascii=False)),
++        content.extend([dict(type='text',text=k+' '+json.dumps(observations.get(k),ensure_ascii=False,separators=separators)),
+                         dict(type='image_url',image_url=dict(url='data:image/png;base64,'+image))])
+     system=(POLICY if not single_choice else '只输出规定格式，不处理账号、付费、聊天和验证。')+purpose
+     body=dict(model=qwen.MODEL,temperature=.1,stream=False,
+--- a/mc_bridge.js
++++ b/mc_bridge.js
+@@ -346,6 +346,7 @@
+     const dx = e.position.x - p.x, dz = e.position.z - p.z;
+     if (Math.abs(dx) > 10 || Math.abs(dz) > 10) continue;
+     entities.push({ name: e.name || e.displayName || e.type || 'entity',
++                    bearing:bearing(bot.entity,e),range:Math.round(e.position.distanceTo(p)*10)/10,
+                     x: Math.round(dx), y: Math.round(e.position.y - base), z: Math.round(dz) });
+   }
+   return {
+@@ -366,6 +367,7 @@
+         inReach:bot.canDigBlock(block),onGround:bot.entity.onGround} : null;
+     })(),
+     options:interactions ? (offers=interactions.actions()) : [],
++    resourceSurvey:interactions?.resourceSurvey,
+     shoreStatus:interactions?.shoreStatus,
+     blocks, entities, held:held.slice(), timedOut:expired.slice(),
+     // Preserve empty slots, armor and off-hand separately from the legacy item list.
+--- a/mc_interactions.js
++++ b/mc_interactions.js
+@@ -273,6 +273,7 @@
+     return 'dry landing confirmed';
+   }
+
++  let resourceSurvey;
+   function actions() {
+     const now=Date.now();
+     for (const [key,until] of blocked) if (until<=now) blocked.delete(key);
+@@ -318,9 +319,16 @@
+       add(bot.blockAt(p.floored().offset(x,y,z)));
+     if (!resources || (!resources.spots.length && Date.now()-resources.time>1500) || p.distanceTo(resources.origin)>8 || Date.now()-resources.time>45000) {
+       const ids=bot.registry.blocksArray.filter(b=>/_(log|stem)$/.test(b.name)).map(b=>b.id);
+-      resources={origin:p.clone(),time:Date.now(),spots:bot.findBlocks({matching:ids,maxDistance:80,count:256})};
++      resources={origin:p.clone(),time:Date.now(),spots:bot.findBlocks({matching:ids,maxDistance:80,count:512})};
+     }
+     for (const at of resources.spots) add(bot.blockAt(at));
++    // Aggregate the read-only scan. A vertical column may hold several logs.
++    const all=[...alternatives.values()];
++    resourceSurvey={scanned:resources.spots.length,remote:all.length,
++      columns:new Set(all.map(o=>o.at.x+','+o.at.z)).size,
++      lowest:all.length?Math.min(...all.map(o=>o.at.y-Math.floor(p.y))):null,
++      nearestColumns:new Set(all.slice().sort((a,b)=>a.distance-b.distance).slice(0,20)
++        .map(o=>o.at.x+','+o.at.z)).size};
+     const melon=bot.registry.blocksByName?.melon;
+     if (melon && bot.food<20) {
+       if (!melons || now-melons.time>15000 || p.distanceTo(melons.origin)>6)
+@@ -331,7 +339,25 @@
+       }
+     }
+     if (alternatives.size && bot.game?.gameMode==='survival' && (bot.entity.onGround || bot.entity.isInWater)) {
+-      preferReachable(targets,[...alternatives.values()],now);
++      preferReachable(targets,all,now);
++      // The nearest segment may be well above the traversable terrain.
++      // Include a different column with a smaller vertical gap as an
++      // additional option. No effect on the original option or execution.
++      const level=new Map();
++      const gap=o=>Math.abs(o.at.y-p.y);
++      for(const o of all) {
++        const first=targets.get(o.name);
++        if (!first || first.visible || gap(o)>=gap(first) ||
++            (first.at.x===o.at.x && first.at.z===o.at.z)) continue;
++        const best=level.get(o.name);
++        if (!best || gap(o)<gap(best) || (gap(o)===gap(best) && o.distance<best.distance))
++          level.set(o.name,o);
++      }
++      for(const [name,o] of level) {
++        const search=resourceSurvey.search;
++        const status=['noPath','incomplete'].includes(search)?search:'unknown';
++        targets.set('alt:'+name,{...o,variant:'另一列',pathCheck:{status}});
++      }
+     }
+     for (const target of targets.values()) {
+       // Version-specific possible drops, not a guarantee of loot or pickup.
+@@ -365,6 +391,9 @@
+     // actual eye-to-centre distance and require an unobstructed first hit.
+     goal.isEnd=n=>{
+       if (n.x===at.x && n.z===at.z && n.y-1===at.y) return false;
++      // Reject distant cells before allocating vectors or calling raycast.
++      const dy=n.y+(bot.entity.eyeHeight||1.62)-at.y-.5;
++      if ((n.x-at.x)**2+dy*dy+(n.z-at.z)**2>16) return false;
+       const eye=at.scaled(0).offset(n.x+.5,n.y+(bot.entity.eyeHeight||1.62),n.z+.5);
+       const ray=at.offset(.5,.5,.5).minus(eye);
+       const length=ray.norm();
+@@ -413,7 +442,9 @@
+     // A read-only budgeted search. Retain the game's original visible options
+     // and never use a partial or timed-out result as proof of reachability.
+     const choices=options.filter(o=>!targets.get(o.name)?.visible)
+-      .sort((a,b)=>a.distance-b.distance).slice(0,20);
++      .sort((a,b)=>a.distance-b.distance);
++    // Inspect the entire bounded scan, not just segments of the nearest crown.
++    if(resourceSurvey) resourceSurvey.checked=choices.length;
+     if (!choices.length || (!bot.pathfinder && !bot.loadPlugin)) return;
+     const key=[keyOf(bot.entity.position.floored()),...choices.map(o=>o.name+keyOf(o.at))].join('|');
+     if (approachCache?.key!==key || now-approachCache.time>2500) {
+@@ -423,10 +454,21 @@
+       const {goals}=require('mineflayer-pathfinder');
+       const goalsByIndex=choices.map(o=>harvestGoal(o.at));
+       const multi=new goals.GoalCompositeAny(goalsByIndex);
++      // The stock composite enumerates array property names per visited node.
++      // Keep exactly the same goal tests and minimum cost with numeric loops.
++      multi.heuristic=node=>{
++        let best=Number.MAX_VALUE;
++        for(const goal of goalsByIndex) best=Math.min(best,goal.heuristic(node));
++        return best;
++      };
++      multi.isEnd=node=>{
++        for(const goal of goalsByIndex) if(goal.isEnd(node)) return true;
++        return false;
++      };
+       let r,explored,index=-1;
+       try {
+         const search=pf.getPathFromTo(pf.movements,bot.entity.position,multi,
+-            {optimizePath:false,timeout:80,tickTimeout:80,searchRadius:16});
++            {optimizePath:false,timeout:80,tickTimeout:80,searchRadius:32});
+         const batch=search.next().value;
+         r=batch?.result;
+         explored=exploredHeight(batch?.astarContext);
+@@ -442,6 +484,8 @@
+           ['partial','timeout'].includes(r?.status)?'incomplete':'unknown'};
+     }
+     const option=choices[approachCache.index];
++    if(resourceSurvey) Object.assign(resourceSurvey,{
++      search:approachCache.status,rank:option?approachCache.index+1:null});
+     if (option) {
+       option.pathCheck={status:'found',steps:approachCache.steps};
+       if(approachCache.explored) option.pathCheck.explored=approachCache.explored;
+@@ -741,5 +785,5 @@
+     if (bot.pathfinder) bot.pathfinder.setGoal(null);
+     if (bot.targetDigBlock) bot.stopDigging();
+   }
+-  return {actions,perform,table,cancel,threat,secure,sightlines,get shoreStatus(){return shoreStatus;}};
++  return {actions,perform,table,cancel,threat,secure,sightlines,get resourceSurvey(){return resourceSurvey;},get shoreStatus(){return shoreStatus;}};
+ };
+--- a/knowledge_prompts.py
++++ b/knowledge_prompts.py
+@@ -7,7 +7,7 @@
+ 先比上轮 verify 和实际变化。未执行时简化目标，受阻时换通路，达标后保留成果，只修复未完成的环节。无环境变化不重复失败方案。
+ 根据当前瓶颈选择能直接增加进展的一步。核对知识点的对象、版本、资源与例外。只有现场满足前提，且本步落实 goal 或已触发的 fallback 才引用。旧条目缺 goal 时只采信 claim 明示的机制。假设仅供低风险试验。没有匹配填 none，照常依据现场选择。
+ verify 只写下一次能核对的一项变化，输入回执不算达标。fallback 只写失败信号与另一项可行目标。没有可确认的替代目标就重新观察通路，等待须指明即将发生的外部变化。各限24字。禁止输出按键、脚本或固定坐标。"""
+-from strategy54 import PLAN as MC
++from strategy55 import PLAN as MC
+ FIELD="""text 是 Lumine2 看到的唯一目标。场内用一句短语写“相对方位＋可见对象＋一个动作”，限20字。禁止并列目标，不写原因、验收、编号、后续步骤。相对方位从自身算，focus 须保留参照物。已确认近敌才选 fight，受阻选 escape，接近或探索选 travel。目标消失或生命下降时重新判断。条形标记未必是敌人，经验变化不能单独证明击杀。
+ guide 为外部攻略序号，未用填0。node 为每人实际采用的知识编号。basis 简述现场依据，不复述攻略。"""
+ # Stage 2 deliberately has no live instructions, input vocabulary or actor state.
