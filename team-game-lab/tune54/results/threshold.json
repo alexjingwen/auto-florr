@@ -1,0 +1,22 @@
+[
+  {
+    "points": 17,
+    "evidence": "当前值 8.5 < 条件值 9，图标数未达九个，自动恢复不触发",
+    "applies": false
+  },
+  {
+    "points": 18,
+    "evidence": "当前饱食度图标数9 = 条件值9，前提成立",
+    "applies": true
+  },
+  {
+    "points": 16,
+    "evidence": "当前饱食度图标8个 < 条件值9个，自动恢复未触发",
+    "applies": false
+  },
+  {
+    "points": 19,
+    "evidence": "当前图标数9.5 ≥ 条件值9，自动恢复已生效",
+    "applies": true
+  }
+]

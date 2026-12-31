@@ -1,0 +1,68 @@
+{
+  "enemy-54g": {
+    "n": 5,
+    "cites": 1,
+    "seconds": 3.73,
+    "tokens": 2787
+  },
+  "enemy-base": {
+    "n": 5,
+    "cites": 0,
+    "seconds": 5.46,
+    "tokens": 4789
+  },
+  "enemy-brief": {
+    "n": 5,
+    "cites": 5,
+    "seconds": 5.52,
+    "tokens": 2421
+  },
+  "enemy-codes": {
+    "n": 5,
+    "cites": 2,
+    "seconds": 3.89,
+    "tokens": 2525
+  },
+  "other-54g": {
+    "n": 6,
+    "cites": 0,
+    "seconds": 3.92,
+    "tokens": 2785.5
+  },
+  "other-base": {
+    "n": 6,
+    "cites": 0,
+    "seconds": 7.06,
+    "tokens": 4914.0
+  },
+  "other-brief": {
+    "n": 6,
+    "cites": 0,
+    "seconds": 4.07,
+    "tokens": 2481.5
+  },
+  "other-cite": {
+    "n": 6,
+    "cites": 2,
+    "seconds": 8.79,
+    "tokens": 4943.0
+  },
+  "other-codes": {
+    "n": 6,
+    "cites": 0,
+    "seconds": 4.38,
+    "tokens": 2578.0
+  },
+  "other-first": {
+    "n": 6,
+    "cites": 1,
+    "seconds": 3.4,
+    "tokens": 2481.5
+  },
+  "other-short": {
+    "n": 6,
+    "cites": 0,
+    "seconds": 8.24,
+    "tokens": 4911.0
+  }
+}

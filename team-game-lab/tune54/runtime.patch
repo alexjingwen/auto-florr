@@ -1,0 +1,526 @@
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -13,6 +13,7 @@
+ import actor_priority
+ import game_knowledge
+ import strategy53
++import strategy54
+ import game_skill
+ from knowledge_prompts import outcome
+ import game_context
+@@ -423,7 +424,14 @@
+
+
+ def predict_step(slot, view, role, previous):
+-    """Use the actor's native movement vocabulary only for a verified corridor."""
++    """Give the actor the chosen intent and the most recent view."""
++    if role.get('delegated'):
++        risk=view['state'].get('safety') or {}
++        context=(f"敌人在{risk.get('enemyDirection')}方，距离{risk.get('enemyDistance')}格。"
++                 if risk.get('enemy') else "")
++        prompt=f"按住 WASD 中自己选择的移动键连续移动，避开威胁。{context}{role.get('verify','')}"
++        return team_vision.infer_step(slot,view['path'],prompt,
++            retry_prompt=f"根据新画面按住移动键通过空地，避免原地转头。{context}")
+     if role.get('urgent'):
+         # The same native packet vocabulary as normal play. The environment
+         # supplies observations, never a keyboard vector or mouse target.
+@@ -495,6 +503,7 @@
+     for k,view in views.items():
+         state = view.get('state') or {}
+         facts[k]['inventory']=stock_counts(state)
++        facts[k].update(strategy54.geometry(state))
+         seen={e['name'] for e in state.get('entities',[]) if isinstance(e,dict) and e.get('name')}
+         if seen: facts[k]['附近实体名称（不保证可达）']=sorted(seen)[:12]
+         if state.get('capacity') is not None:
+@@ -504,9 +513,14 @@
+                 facts[k]['容量提示']='新物品需要空格。比较可执行方案的净变化。优先寻找能继续使用且能释放容量的设施，核实实际用途和空格变化。无实际用途时保留物资。仅仅手持、能摆放或地面空旷没有收益。'
+         feedback=strategy53.prior_outcome(previous,k)
+         if feedback:facts[k]['近期执行反馈']=feedback
++        motion=strategy54.movement_feedback(previous,k,state)
++        if motion: facts[k]['最近连续观测']=motion
++        visits=strategy54.visit_counts(state,trail,k)
++        if visits: facts[k]['近期各相邻水平格的到访记录数（不区分高度）']=visits
+         if previous:
+             prev=previous[-1]
+             facts[k]['上步回执']=dict(目标=prev.get('roles',{}).get(k,{}).get('text'),
++                上步前空格=(prev.get('inventoryFree') or {}).get(k),
+                 输入=strategy53.sent(prev,k),水平位移=displacement(prev.get('start',{}).get(k),prev.get('end',{}).get(k)),
+                 当时威胁=prev.get('safety',{}).get(k))
+         if state.get('ground'): facts[k]['脚下实际方块']=state['ground']
+@@ -517,6 +531,9 @@
+         facts[k]['无进展方向'] = sorted(blocked)
+         routes[k] = routes_for(state,last_direction(previous,k),blocked)
+         routes[k] = explore_routes(state,k,trail,blocked,routes[k])
++        # Prior exploration heuristics may omit reversals, shorter passages
++        # and descents. Keep those actions available to the planner too.
++        routes[k].update(strategy54.walking_choices(facts[k]['近到远三格']))
+         offers=planning_offers(state)
+         offered=[state['options'][r['index']] for r in offers.values()]
+         if any(o.get('support') for o in offered):
+@@ -561,7 +578,7 @@
+         routes[k]={**{label:offers[label] for label in sorted(offers,key=priority)},**routes[k]}
+     choices = {k:list(options) for k,options in routes.items()}
+     for k in choices:
+-        choices[k]=choices[k]+['自由操作']
++        choices[k]=choices[k]+[strategy54.MANEUVER,'自由操作']
+         facts[k]['可选目的地']=choices[k]
+         products=sorted({r['name'] for r in routes[k].values() if r.get('kind')=='craft'})
+         if products:
+@@ -616,6 +633,8 @@
+                                   decisionStatus='recipe_mismatch')
+                     continue
+                 role['route']=chosen
++            elif text==strategy54.MANEUVER:
++                role['delegated']=True
+             elif text=='自由操作':
+                 context=dict(facts[k],本步依据=role.get('evidence',''))
+                 roles[k]=team_vision.assignments('minecraft',{k:views[k]['path']},{k:context},history,
+@@ -1024,13 +1043,13 @@
+                 if not same_walk(old,latest):
+                     prediction['rejected']='移动前位置或地形变化'
+                     return 0
+-            if action and roles[k].get('urgent'):
++            if action and (roles[k].get('urgent') or k in delegated):
+                 action=dict(action,urgent=True)
+             if not action: return 0
+             # Honor a held movement until the next observation. Only a model packet
+             # can start motion. The existing bridge releases held input on death.
+             bot=bots[k]
+-            bot.continuous=bool(roles[k].get("urgent"))
++            bot.continuous=bool(roles[k].get("urgent") or k in delegated)
+             try:
+                 sent=bot.apply(action)
+             finally:
+@@ -1065,6 +1084,7 @@
+         previous=recent_feedback(scope,slots,previous)
+         trail=visited(scope)
+         reuse = False
++        continuing=False
+         knowledge_stamp=None
+         for step in range(steps):
+             team_runtime.check_memory()
+@@ -1074,8 +1094,16 @@
+             states={k:v['state'] for k,v in views.items()}
+             local=new_emergency(states,prior)
+             interrupted=False
++            # Keep the existing turn budget. A held final slice asks for
++            # another inference on a new view, not another copy of the input.
++            observed_hold=continuing
++            if continuing and not local and any(r.get("urgent") for r in roles.values()):
++                local=emergency_roles(states,prior)
++                continuing=bool(local)
+             if local:
+                 roles,planning=local,None
++            elif continuing:
++                planning=None
+             elif not reuse or step % 2 == 0:
+                 progress('规划中',step+1)
+                 started=time.monotonic()
+@@ -1097,6 +1125,15 @@
+                 roles=emergency_roles({k:v['state'] for k,v in views.items()},prior) or {
+                     k:dict(task='wait',text='风险已解除，重新规划') for k in slots}
+             visual = {}
++            # A planner may have reasoned over an airborne frame. Refresh the
++            # actor's view before grounding the same intent. Never transfer an
++            # old choice across a respawn or turn a failed action into an input.
++            if planning is not None and not (local or interrupted):
++                walking=[k for k in slots if (roles[k].get('route') or {}).get('direction') in DIRECTION_KEYS]
++                if walking:
++                    fresh=team_runtime.parallel(walking,capture)
++                    views.update({k:v for k,v in fresh.items()
++                                  if states[k].get('life')==v['state'].get('life')})
+             if len(slots)==1 and not (local or interrupted):
+                 k=slots[0]
+                 if (roles[k].get('route') or {}).get('direction') in DIRECTION_KEYS:
+@@ -1116,6 +1153,13 @@
+                     views=team_runtime.parallel(slots,capture)
+                     roles=emergency_roles({k:v['state'] for k,v in views.items()},prior) or {
+                         k:dict(task='wait',text='风险已解除，重新规划') for k in slots}
++            # A delegated maneuver uses fresh perception after the planner's latency.
++            delegated=[k for k in slots if roles[k].get('delegated')]
++            if delegated and planning is not None:
++                fresh=team_runtime.parallel(delegated,capture)
++                # Keep the original life token on respawn for the existing stale-input check.
++                views.update({k:v for k,v in fresh.items()
++                              if states[k].get('life')==v['state'].get('life')})
+             before={k:views[k]['state'].get('inventory') for k in slots}
+             lives={k:views[k]['state'].get('life') for k in slots}
+             observed_states={k:v["state"] for k,v in views.items()}
+@@ -1125,8 +1169,11 @@
+             headings = {k:views[k]['state'].get('yaw') for k in slots}
+             progress('观察中',step+1)
+             views=team_runtime.parallel(slots,capture)
++            continuing=all(strategy54.continuing_intent(
++                roles[k],receipts[k],getattr(bots[k],'last_input',None),
++                lives[k],views[k]['state'].get('life')) for k in slots)
+             for k in slots:
+-                if roles[k].get('urgent') and (getattr(bots[k],'last_input',None) or {}).get('held'):
++                if (roles[k].get('urgent') or k in delegated) and (getattr(bots[k],'last_input',None) or {}).get('held'):
+                     bots[k].apply({})
+             landing=[k for k in slots if settling_step(
+                 starts[k],views[k]['state'],roles[k],receipts[k])]
+@@ -1176,13 +1223,18 @@
+             event = dict(health={k:views[k]['state'].get('health') for k in slots},
+                          food={k:views[k]['state'].get('food') for k in slots},
+                          safety={k:views[k]['state'].get('safety') for k in slots},roles=roles,inputs=receipts,start=starts,end=ends,heading=headings,
++                         observedRisk={k:{field:v.get(field) for field in ('health','food','safety')} for k,v in states.items()},
++                         inventoryFree={k:(states[k].get('capacity') or {}).get('free') for k in slots},
++                         packets={k:team_vision.packet(r.get('action')) for k,(r,_) in candidates.items()},
+                          results=results,inventory=inventory)
+-            previous = (previous + [event])[-3:]
++            previous = (previous + [dict(event,plannerSeconds=planning)])[-3:]
+             team_vision.log(dict(game='minecraft',scope=scope,plannerSeconds=planning,**event,
+                 urgent={k:roles[k].get('text') for k in slots if roles[k].get('urgent')},
+                 kbVersion=(knowledge_stamp if not (local or interrupted) else None),
+-                strategyVersion='prompt53h',
+-                inventoryFree={k:(states[k].get('capacity') or {}).get('free') for k in slots},
++                strategyVersion='prompt54o',actorHeld=continuing,
++                freshAfterHold=bool(observed_hold and planning is None),
++                pathChecks={k:strategy54.approach_info(v) for k,v in states.items()},
++                sightlines={k:v.get('sightlines') for k,v in states.items()},
+                 strategyNodes=[n.get('id') for n in (library or {}).get('nodes',[])] if planning is not None and not interrupted else [],
+                 skillVersion=(game_skill.load()[0] if planning is not None and not interrupted else None),
+                 authority={k:('terrain' if r.get('blocked') else 'lumine2' if r.get('urgent') else 'deferred' if (local or interrupted)
+@@ -1198,7 +1250,7 @@
+                 actorDiagnostics={k:{f:v for f,v in (r.get('diagnostics') or {}).items()
+                                  if f in ('selected','strength','gap','peak')} for k,(r,_) in candidates.items()},
+                 rejected={k:r['rejected'] for k,(r,_) in candidates.items() if r.get('rejected')},
+-                packets={k:team_vision.packet(r.get('action')) for k,(r,_) in candidates.items()}))
++                ))
+             for k,(r,first) in candidates.items():
+                 if receipts[k]==0:
+                     team_vision.review_sample('minecraft',k,roles[k],r,first,views[k]['path'],False)
+--- a/team_vision.py
++++ b/team_vision.py
+@@ -325,6 +325,7 @@
+             'text 用不超过18字的短祈使句，保留方向、对象和最近参照，禁止串联目标。'
+             'verify 只验收这一步。上次 inputs 为 false 表示未发出输入，立即缩小目标，'
+             '不要照抄上轮 text，也不要推断游戏机制失败。已通关选 wait。')
++    displays={}
+     single_choice=set()
+     if game=='minecraft' and destinations is not None:
+         import knowledge_prompts as prompts
+@@ -349,13 +350,17 @@
+                     fields['product']=dict(type='string',enum=['none',*products])
+                 extra=prompts.fields(nodes)
+                 fields.update(verify=extra['verify'],node=extra['node'],fallback=extra['fallback'])
+-                # Ground attribution in a readable option, not an opaque identifier.
+-                labels={n['id']+' | '+n['condition'][:55]+' → '+(n.get('goal') or n['claim'])[:75]:n['id'] for n in nodes}
+-                fields['node']['enum']=['none',*labels]
+                 definition['required']=list(fields)
+         if single_choice:
+-            import strategy53
+-            purpose+='\n'+strategy53.BASE+'\n'+strategy53.MC+'\n'+strategy53.FORMAT
++            import strategy54
++            purpose=prompts.MC+'\n'+strategy54.CITE
++            history=strategy54.history(history)
++            observations={k:strategy54.compact(v) for k,v in observations.items()}
++            for k in single_choice:
++                displays[k]=strategy54.presentation(observations[k], properties[k])
++            labels={n['id']:n['id'] for n in nodes}
++            # Accept exact legacy labels for archived responses only.
++            labels.update({n['id']+' | '+n['condition'][:55]+' → '+(n.get('goal') or n['claim'])[:75]:n['id'] for n in nodes})
+         else: purpose+=(' 存活角色的可行动作（含采集和补给）用 play，等待观察用 wait。'
+                   'evidence 限24字，说明所选 text 的直接预期结果，先核对材料名称和用途。若库存已有同类产物，比较替代配方的价值。')
+     if destinations is None:
+@@ -375,7 +380,7 @@
+     body=dict(model=qwen.MODEL,temperature=.1,stream=False,
+         max_tokens=(340 if single_choice or web_library is not None else 160)*len(frames)+120,enable_thinking=False,
+         response_format=dict(type='json_schema',json_schema=dict(name='roles',strict=True,schema=schema)),
+-        messages=[dict(role='system',content=game_skill.planning(system)),
++        messages=[dict(role='system',content=(system if single_choice else game_skill.planning(system))),
+                   dict(role='user',content=content)])
+     try:
+         if game=='minecraft' and (Path.home()/'.dsh/team-game/training/policy38/local_mc').is_file():
+@@ -386,14 +391,22 @@
+         # Feed the existing wait/invalid_response path. No previous action is reused.
+         log(dict(game=game,plannerError=str(exc),slots=list(frames)))
+         result={}
++    if single_choice:
++        log(dict(game='minecraft',plannerAudit=dict(
++            proposed={k:(r.get('node') if r.get('node') in labels or r.get('node')=='none' else 'invalid') for k,r in result.items() if k in single_choice and isinstance(r,dict)} if isinstance(result,dict) else {},
++            presented=[n['id'] for n in nodes],
++            textChars=len(system)+sum(len(x['text']) for x in content if x['type']=='text'))))
+     for k in single_choice:
+         item=result.get(k) if isinstance(result,dict) else None
+         if not isinstance(item,dict) or 'task' in item: continue
++        if isinstance(item.get('text'),str):
++            item['text']=displays[k].get(item['text'],item['text'])
+         if item.get('text')==wait_label:
+             item['task']='wait'
+         elif item.get('text') in destinations[k]:
+             item['task']='play'
+-        item['node']=labels.get(str(item.get('node')),'none')
++        reference=item.get('node')
++        item['node']=labels.get(reference,'none') if isinstance(reference,str) else 'none'
+     roles = validate_roles(frames,result,{'play','recover','wait'})
+     if destinations is None:
+         # A stale recovery instruction must never reach an active window.
+--- a/mc_bridge.js
++++ b/mc_bridge.js
+@@ -349,6 +349,7 @@
+                     x: Math.round(dx), y: Math.round(e.position.y - base), z: Math.round(dz) });
+   }
+   return {
++    sightlines:interactions?.sightlines?.() || [],
+     safety:safety(),life, pos: { x: p.x, y: p.y, z: p.z },
+     gameVersion: bot.version || null, worldName: bot.game?.worldName || null,
+     health: bot.health === undefined ? 0 : bot.health,
+@@ -395,11 +396,36 @@
+   return ['前','右前','右','右后','后','左后','左','左前'][index];
+ }
+ let acting=false, escaping=false;
++function projectedRanges(observer, enemy) {
++  const p=observer.position, q=enemy.position;
++  if (!Number.isFinite(observer.yaw)) return;
++  const start=Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);
++  const out={};
++  for (const [i,label] of ['前','右','后','左'].entries()) {
++    const a=observer.yaw-i*Math.PI/2;
++    const distance=Math.hypot(p.x-q.x-Math.sin(a),p.y-q.y,p.z-q.z-Math.cos(a));
++    out[label]=Math.round(10*(distance-start))/10;
++  }
++  return out;
++}
++
+ function safety() {
+   const enemy=interactions?.threat(10);
+   const enemyDistance=enemy?.position && bot.entity?.position ?
+     Math.round(10*enemy.position.distanceTo(bot.entity.position))/10 : null;
+-  return {escaping,enemy:enemy?.name||null,enemyDistance,enemyDirection:bearing(bot.entity,enemy),night:bot.time?.isDay===false,tick:bot.time?.timeOfDay,wet:!!bot.entity?.isInWater};
++  const geometry={};
++  if (enemy?.position && bot.entity?.position) {
++    geometry.enemyRangeDelta=projectedRanges(bot.entity,enemy);
++    geometry.enemyElevation=Math.round(10*(enemy.position.y-bot.entity.position.y))/10;
++    const eye=enemy.position.offset(0,1.5,0);
++    const ray=bot.entity.position.offset(0,1,0).minus(eye);
++    const length=ray.norm();
++    if (length && bot.world?.raycast) {
++      try { geometry.enemyRayBlocked=Boolean(bot.world.raycast(eye,ray.normalize(),length)); }
++      catch { /* unknown */ }
++    }
++  }
++  return {...geometry,escaping,enemy:enemy?.name||null,enemyDistance,enemyDirection:bearing(bot.entity,enemy),night:bot.time?.isDay===false,tick:bot.time?.timeOfDay,wet:!!bot.entity?.isInWater};
+ }
+ async function handle(msg) {
+   if (!interactions || !['input','perform','secure'].includes(msg.type)) return handleRequest(msg);
+--- a/mc_interactions.js
++++ b/mc_interactions.js
+@@ -84,6 +84,29 @@
+       const length=ray.norm();
+       return typeof bot.world?.raycast!=='function' || !bot.world.raycast(eye,ray.normalize(),length);
+     });
++  }
++
++  // Ray tests report geometry only. Neither a blocked ray nor a vacant cell
++  // establishes a safe step. Never propose a key, target or route here.
++  function sightlines() {
++    const p=bot.entity?.position, yaw=bot.entity?.yaw;
++    if (!p || !Number.isFinite(yaw) || !bot.world?.raycast) return [];
++    return Object.values(bot.entities || {}).filter(e=>ranged.has(e.name) && e.position)
++      .map(e=>({e,d:p.distanceTo(e.position)})).filter(({d})=>d<=16)
++      .sort((a,b)=>a.d-b.d).slice(0,2).map(({e,d})=>{
++        const eye=e.position.offset(0,1.5,0);
++        const occluded={};
++        for (const [i,label] of ['前','右','后','左','原地'].entries()) {
++          const a=yaw-i*Math.PI/2;
++          const dx=i===4?0:-Math.round(Math.sin(a)), dz=i===4?0:-Math.round(Math.cos(a));
++          const ray=p.offset(dx,1,dz).minus(eye);
++          const length=ray.norm();
++          if (!length) continue;
++          try { occluded[label]=Boolean(bot.world.raycast(eye,ray.normalize(),length)); }
++          catch { /* unloaded geometry is unknown */ }
++        }
++        return {name:e.name,range:Math.round(d*10)/10,occluded};
++      });
+   }
+
+   // For partial blocks the centre of a unit cube face may miss the shape.
+@@ -348,39 +371,90 @@
+       return length>0 && length<=4 && !!bot.world.raycast(eye,ray.normalize(),length)?.position.equals(at);
+     };
+     return goal;
++  }
++
++  // Summarize the existing search, including partial results. The explored
++  // envelope does not prove that the entire world is enclosed.
++  function exploredHeight(context) {
++    const closed=context?.closedDataSet;
++    if (!(closed instanceof Set) || !closed.size) return;
++    let count=0, low=Infinity, high=-Infinity;
++    const base=Math.floor(bot.entity.position.y);
++    for(const key of closed) {
++      if (typeof key!=='string') continue;
++      const xyz=key.split(',');
++      if (xyz.length!==3 || !xyz[1]) continue;
++      const height=Number(xyz[1])-base;
++      if (!Number.isFinite(height)) continue;
++      low=Math.min(low,height); high=Math.max(high,height);
++      count++;
++    }
++    if(count) return {count,low,high};
+   }
+
++  // Store only a few relative displacements, never retain the A* graph.
++  // Composite search may return a path prefix even when no goal was reached.
++  function pathPrefix(path) {
++    if (!Array.isArray(path) || !path.length) return;
++    const origin=bot.entity.position.floored();
++    const prefix=[];
++    let previous=origin;
++    for (const point of path.slice(0,4)) {
++      if (![point.x,point.y,point.z].every(Number.isFinite)) return;
++      prefix.push([point.x-previous.x,point.y-previous.y,point.z-previous.z]);
++      previous=point;
++    }
++    const dy=path.at(-1).y-origin.y;
++    if (Number.isFinite(dy)) return {prefix,dy,steps:path.length};
++  }
++
+   let approachCache;
+   function preferReachable(targets,options,now) {
+-    // One bounded, read-only search. Keep the original ranking for incomplete
+-    // searches. The model still selects an exact target before any movement.
++    // A read-only budgeted search. Retain the game's original visible options
++    // and never use a partial or timed-out result as proof of reachability.
+     const choices=options.filter(o=>!targets.get(o.name)?.visible)
+       .sort((a,b)=>a.distance-b.distance).slice(0,20);
+     if (!choices.length || (!bot.pathfinder && !bot.loadPlugin)) return;
+     const key=[keyOf(bot.entity.position.floored()),...choices.map(o=>o.name+keyOf(o.at))].join('|');
+-    if (approachCache?.key!==key || now-approachCache.time>8000) {
++    if (approachCache?.key!==key || now-approachCache.time>2500) {
+       configurePaths();
+       const pf=bot.pathfinder;
+       if (typeof pf?.getPathFromTo!=='function' || pf.goal || pf.isMoving?.()) return;
+       const {goals}=require('mineflayer-pathfinder');
+       const goalsByIndex=choices.map(o=>harvestGoal(o.at));
+       const multi=new goals.GoalCompositeAny(goalsByIndex);
+-      const search=pf.getPathFromTo(pf.movements,bot.entity.position,multi,
+-        {optimizePath:false,timeout:35,tickTimeout:35,searchRadius:16});
+-      let r;
+-      try { r=search.next().value?.result; }
+-      catch {
+-        // Chunk unloading can invalidate this optional ranking pass. Do not
+-        // cache a path or bypass normal target checks on a partial map.
+-        approachCache={key,time:now,index:-1};
+-        return;
+-      }
+-      const end=r?.path?.at(-1);
+-      const index=r?.status==='success' && end ? goalsByIndex.findIndex(g=>g.isEnd(end)) : -1;
+-      approachCache={key,time:now,index};
++      let r,explored,index=-1;
++      try {
++        const search=pf.getPathFromTo(pf.movements,bot.entity.position,multi,
++            {optimizePath:false,timeout:80,tickTimeout:80,searchRadius:16});
++        const batch=search.next().value;
++        r=batch?.result;
++        explored=exploredHeight(batch?.astarContext);
++        if(explored && Array.isArray(r?.path) && r.path.length) {
++          const preview=pathPrefix(r.path);
++          if(preview) explored.preview=preview;
++        }
++        const end=r?.path?.at(-1);
++        if (r?.status==='success' && end) index=goalsByIndex.findIndex(g=>g.isEnd(end));
++      } catch { r=null; }
++      approachCache={key,time:now,index,explored,steps:index>=0?r.path.length:null,
++        status:index>=0?'found':r?.status==='noPath'?'noPath':
++          ['partial','timeout'].includes(r?.status)?'incomplete':'unknown'};
+     }
+     const option=choices[approachCache.index];
+-    if (option) targets.set(option.name,option);
++    if (option) {
++      option.pathCheck={status:'found',steps:approachCache.steps};
++      if(approachCache.explored) option.pathCheck.explored=approachCache.explored;
++      targets.set(option.name,option);
++    }
++    // A composite search ends at the first successful goal. All other
++    // candidates remain unverified, not failed.
++    for(const o of targets.values()) {
++      if(o.visible || o===option || !o.at) continue;
++      const included=choices.some(c=>keyOf(c.at)===keyOf(o.at));
++      o.pathCheck={status:included && !option ? approachCache.status : 'unknown'};
++      if(included && approachCache.explored) o.pathCheck.explored=approachCache.explored;
++    }
+   }
+
+   async function approach(goal, pickup=null) {
+@@ -390,8 +464,13 @@
+     },100);
+     // A nearby drop can move or disappear while pathfinding. Return to the
+     // planner promptly instead of spending a full travel timeout on it.
+-    const timer=setTimeout(()=>bot.pathfinder.setGoal(null),pickup ? 2200 : 8500);
++    let expired=false;
++    const timer=setTimeout(()=>{expired=true;bot.pathfinder.setGoal(null);},pickup ? 2200 : 8500);
+     try { await bot.pathfinder.goto(goal); }
++    catch (error) {
++      if (expired) throw Error(pickup?'pickup time budget expired':'approach time budget expired');
++      throw error;
++    }
+     finally {
+       clearTimeout(timer);
+       clearInterval(interrupt);
+@@ -662,5 +741,5 @@
+     if (bot.pathfinder) bot.pathfinder.setGoal(null);
+     if (bot.targetDigBlock) bot.stopDigging();
+   }
+-  return {actions,perform,table,cancel,threat,secure,get shoreStatus(){return shoreStatus;}};
++  return {actions,perform,table,cancel,threat,secure,sightlines,get shoreStatus(){return shoreStatus;}};
+ };
+--- a/strategy53.py
++++ b/strategy53.py
+@@ -46,9 +46,21 @@
+             label
+             + " "
+             + str(risk["enemy"])
+-            + " 敌对生物 攻击 "
+-            + ("近身" if risk["enemy"] in ("zombie", "drowned") else "")
++            + " 敌对生物 攻击方式 距离 "
++            + str(risk.get("enemyDistance", "未知"))
+         )
++    if slot and previous:
++        last = ((previous[-1].get("roles") or {}).get(slot) or {})
++        # Query the observed intent instead of advertising both control modes
++        # on every successful walk. Node ids never enter the query.
++        if last.get("delegated") or (last.get("route") or {}).get("direction"):
++            needs.append(str(last.get("text") or "")[:64])
++    if state.get("sightlines") and risk.get("enemy") not in ("skeleton","stray","pillager","bogged","witch"):
++        needs.append("远程 射弹 掩护 遮挡")
++    opts = state.get('options') or []
++    remote=[o.get('name','') for o in opts if o.get('kind')=='gather' and o.get('visible') is False]
++    if remote:
++        needs.append("需接近 远距离采集 寻路 超时 回执 "+" ".join(remote))
+     if state.get("health") is not None and state["health"] < 20:
+         needs.append("生命值 恢复 饱食度 鸡腿图标")
+     if slot and previous and sent(previous[-1], slot) == 0:
+@@ -79,7 +91,6 @@
+         words.append("盾牌 防御")
+     if "wheat" in names:
+         words.append("小麦 面包")
+-    opts = state.get("options", [])
+     if any(
+         o.get("support") and (o.get("below") or {}).get("depth", 99) > 1 for o in opts
+     ):
+@@ -156,7 +167,11 @@
+             continue
+         detail = str(status.get("detail", "")).lower()
+         reason = "未执行成功"
+-        if "decide path" in detail or "path timeout" in detail:
++        if "approach time budget" in detail:
++            reason="接近耗时超出预算"
++        elif "goal was changed" in detail:
++            reason="目标变更"
++        elif "decide path" in detail or "path timeout" in detail:
+             reason = "寻路决策超时"
+         elif "not in reach" in detail:
+             reason = "超出当前操作距离"
+--- a/knowledge_prompts.py
++++ b/knowledge_prompts.py
+@@ -7,7 +7,7 @@
+ 先比上轮 verify 和实际变化。未执行时简化目标，受阻时换通路，达标后保留成果，只修复未完成的环节。无环境变化不重复失败方案。
+ 根据当前瓶颈选择能直接增加进展的一步。核对知识点的对象、版本、资源与例外。只有现场满足前提，且本步落实 goal 或已触发的 fallback 才引用。旧条目缺 goal 时只采信 claim 明示的机制。假设仅供低风险试验。没有匹配填 none，照常依据现场选择。
+ verify 只写下一次能核对的一项变化，输入回执不算达标。fallback 只写失败信号与另一项可行目标。没有可确认的替代目标就重新观察通路，等待须指明即将发生的外部变化。各限24字。禁止输出按键、脚本或固定坐标。"""
+-from strategy53 import MC
++from strategy54 import PLAN as MC
+ FIELD="""text 是 Lumine2 看到的唯一目标。场内用一句短语写“相对方位＋可见对象＋一个动作”，限20字。禁止并列目标，不写原因、验收、编号、后续步骤。相对方位从自身算，focus 须保留参照物。已确认近敌才选 fight，受阻选 escape，接近或探索选 travel。目标消失或生命下降时重新判断。条形标记未必是敌人，经验变化不能单独证明击杀。
+ guide 为外部攻略序号，未用填0。node 为每人实际采用的知识编号。basis 简述现场依据，不复述攻略。"""
+ # Stage 2 deliberately has no live instructions, input vocabulary or actor state.
