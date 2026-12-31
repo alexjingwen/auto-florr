@@ -1,0 +1,44 @@
+{
+  "all": {
+    "samples": 448,
+    "seconds": 8949.3,
+    "peak_load": 0.89,
+    "pressure_levels": [
+      1
+    ],
+    "peak_wired_gib": 191.95,
+    "swap_start_mib": 4453.12,
+    "swap_end_mib": 4437.12,
+    "swap_peak_mib": 4453.12,
+    "min_disk_gib": 121.56,
+    "max_replicas": 5
+  },
+  "training_tail": {
+    "samples": 220,
+    "seconds": 4384.8,
+    "peak_load": 0.89,
+    "pressure_levels": [
+      1
+    ],
+    "peak_wired_gib": 184.75,
+    "swap_start_mib": 4453.12,
+    "swap_end_mib": 4453.12,
+    "swap_peak_mib": 4453.12,
+    "min_disk_gib": 121.62,
+    "max_replicas": 5
+  },
+  "live": {
+    "samples": 180,
+    "seconds": 3583.5,
+    "peak_load": 0.8352,
+    "pressure_levels": [
+      1
+    ],
+    "peak_wired_gib": 182.65,
+    "swap_start_mib": 4453.12,
+    "swap_end_mib": 4437.12,
+    "swap_peak_mib": 4453.12,
+    "min_disk_gib": 121.64,
+    "max_replicas": 0
+  }
+}

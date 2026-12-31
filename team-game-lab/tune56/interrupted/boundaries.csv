@@ -1,0 +1,4 @@
+seconds,phase,left_s,left_tick,right_s,right_tick,logs_before,logs_after
+0.0,day,-7.999,23797,0.276,7,117,117
+651.371,night,649.524,12963,652.469,13022,82,82
+1200.122,day,690.12,13784,1235.417,707,81,80

@@ -1,0 +1,636 @@
+{
+  "A": {
+    "cycles": [
+      {
+        "adjacent_non_ok": {},
+        "below_tenth": 393,
+        "craft_success": [],
+        "far_full_post": 9,
+        "far_preflight": {
+          "incomplete": 8,
+          "unknown": 1
+        },
+        "far_steps": 9,
+        "far_targets": 6,
+        "furnace_actions": 0,
+        "measured_horizontal": 492,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 4,
+        "place_denied": {},
+        "steps": 495,
+        "urgent": 12
+      },
+      {
+        "adjacent_non_ok": {
+          "search_timeout": 2
+        },
+        "below_tenth": 509,
+        "craft_success": [],
+        "far_full_post": 40,
+        "far_preflight": {
+          "found": 4,
+          "incomplete": 16,
+          "noPath": 14,
+          "unknown": 6
+        },
+        "far_steps": 40,
+        "far_targets": 15,
+        "furnace_actions": 0,
+        "measured_horizontal": 688,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 4,
+        "place_denied": {},
+        "steps": 705,
+        "urgent": 143
+      },
+      {
+        "adjacent_non_ok": {
+          "action_timeout": 2,
+          "search_timeout": 1
+        },
+        "below_tenth": 397,
+        "craft_success": [],
+        "far_full_post": 31,
+        "far_preflight": {
+          "found": 3,
+          "incomplete": 9,
+          "noPath": 11,
+          "unknown": 8
+        },
+        "far_steps": 31,
+        "far_targets": 17,
+        "furnace_actions": 0,
+        "measured_horizontal": 591,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 12,
+        "place_denied": {},
+        "steps": 596,
+        "urgent": 26
+      }
+    ],
+    "total": {
+      "adjacent_non_ok": {
+        "action_timeout": 2,
+        "search_timeout": 3
+      },
+      "below_tenth": 1299,
+      "craft_success": [],
+      "far_full_post": 80,
+      "far_preflight": {
+        "found": 7,
+        "incomplete": 33,
+        "noPath": 25,
+        "unknown": 15
+      },
+      "far_steps": 80,
+      "far_targets": 27,
+      "furnace_actions": 0,
+      "measured_horizontal": 1771,
+      "near_after_failed_far": [],
+      "near_first_seen_far": 0,
+      "near_positive": 0,
+      "near_steps": 20,
+      "place_denied": {},
+      "steps": 1796,
+      "urgent": 181
+    }
+  },
+  "B": {
+    "cycles": [
+      {
+        "adjacent_non_ok": {},
+        "below_tenth": 856,
+        "craft_success": [],
+        "far_full_post": 0,
+        "far_preflight": {},
+        "far_steps": 0,
+        "far_targets": 0,
+        "furnace_actions": 0,
+        "measured_horizontal": 857,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 0,
+        "place_denied": {},
+        "steps": 857,
+        "urgent": 0
+      },
+      {
+        "adjacent_non_ok": {
+          "search_timeout": 1
+        },
+        "below_tenth": 503,
+        "craft_success": [
+          {
+            "item": "jungle_planks",
+            "step": 1087,
+            "tools_after": "stone_shovel stone_spear wooden_shovel wooden_spear"
+          }
+        ],
+        "far_full_post": 0,
+        "far_preflight": {
+          "found": 1,
+          "incomplete": 6,
+          "unknown": 4
+        },
+        "far_steps": 11,
+        "far_targets": 8,
+        "furnace_actions": 0,
+        "measured_horizontal": 607,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 5,
+        "near_steps": 8,
+        "place_denied": {
+          "cobblestone": 4
+        },
+        "steps": 613,
+        "urgent": 74
+      },
+      {
+        "adjacent_non_ok": {},
+        "below_tenth": 855,
+        "craft_success": [],
+        "far_full_post": 0,
+        "far_preflight": {
+          "incomplete": 3,
+          "unknown": 1
+        },
+        "far_steps": 4,
+        "far_targets": 3,
+        "furnace_actions": 0,
+        "measured_horizontal": 891,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 0,
+        "place_denied": {
+          "cobblestone": 1,
+          "cobblestone_slab": 1
+        },
+        "steps": 891,
+        "urgent": 0
+      }
+    ],
+    "total": {
+      "adjacent_non_ok": {
+        "search_timeout": 1
+      },
+      "below_tenth": 2214,
+      "craft_success": [
+        {
+          "item": "jungle_planks",
+          "step": 1087,
+          "tools_after": "stone_shovel stone_spear wooden_shovel wooden_spear"
+        }
+      ],
+      "far_full_post": 0,
+      "far_preflight": {
+        "found": 1,
+        "incomplete": 9,
+        "unknown": 5
+      },
+      "far_steps": 15,
+      "far_targets": 9,
+      "furnace_actions": 0,
+      "measured_horizontal": 2355,
+      "near_after_failed_far": [],
+      "near_first_seen_far": 0,
+      "near_positive": 5,
+      "near_steps": 8,
+      "place_denied": {
+        "cobblestone": 5,
+        "cobblestone_slab": 1
+      },
+      "steps": 2361,
+      "urgent": 74
+    }
+  },
+  "C": {
+    "cycles": [
+      {
+        "adjacent_non_ok": {
+          "failed": 1,
+          "server_refused": 4
+        },
+        "below_tenth": 247,
+        "craft_success": [
+          {
+            "item": "stone_axe",
+            "step": 88,
+            "tools_after": "stone_axe stone_shovel stone_spear wooden_shovel wooden_spear"
+          },
+          {
+            "item": "stick",
+            "step": 143,
+            "tools_after": "stone_axe stone_shovel stone_spear wooden_shovel wooden_spear"
+          },
+          {
+            "item": "stone_sword",
+            "step": 178,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+          },
+          {
+            "item": "polished_andesite",
+            "step": 187,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+          }
+        ],
+        "far_full_post": 0,
+        "far_preflight": {},
+        "far_steps": 0,
+        "far_targets": 0,
+        "furnace_actions": 0,
+        "measured_horizontal": 338,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 0,
+        "place_denied": {
+          "cobblestone_slab": 8
+        },
+        "steps": 343,
+        "urgent": 81
+      },
+      {
+        "adjacent_non_ok": {
+          "failed": 3,
+          "search_timeout": 1,
+          "server_refused": 106
+        },
+        "below_tenth": 178,
+        "craft_success": [
+          {
+            "item": "oak_planks",
+            "step": 403,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+          }
+        ],
+        "far_full_post": 0,
+        "far_preflight": {
+          "found": 1,
+          "unknown": 1
+        },
+        "far_steps": 2,
+        "far_targets": 1,
+        "furnace_actions": 0,
+        "measured_horizontal": 193,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 3,
+        "place_denied": {
+          "andesite_slab": 54,
+          "bamboo": 70,
+          "oak_slab": 1
+        },
+        "steps": 194,
+        "urgent": 22
+      },
+      {
+        "adjacent_non_ok": {
+          "server_refused": 26
+        },
+        "below_tenth": 413,
+        "craft_success": [],
+        "far_full_post": 0,
+        "far_preflight": {
+          "incomplete": 3
+        },
+        "far_steps": 3,
+        "far_targets": 2,
+        "furnace_actions": 0,
+        "measured_horizontal": 487,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 1,
+        "place_denied": {
+          "andesite_slab": 35,
+          "jungle_planks": 2
+        },
+        "steps": 490,
+        "urgent": 190
+      }
+    ],
+    "total": {
+      "adjacent_non_ok": {
+        "failed": 4,
+        "search_timeout": 1,
+        "server_refused": 137
+      },
+      "below_tenth": 838,
+      "craft_success": [
+        {
+          "item": "stone_axe",
+          "step": 88,
+          "tools_after": "stone_axe stone_shovel stone_spear wooden_shovel wooden_spear"
+        },
+        {
+          "item": "stick",
+          "step": 143,
+          "tools_after": "stone_axe stone_shovel stone_spear wooden_shovel wooden_spear"
+        },
+        {
+          "item": "stone_sword",
+          "step": 178,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+        },
+        {
+          "item": "polished_andesite",
+          "step": 187,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+        },
+        {
+          "item": "oak_planks",
+          "step": 403,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+        }
+      ],
+      "far_full_post": 0,
+      "far_preflight": {
+        "found": 1,
+        "incomplete": 3,
+        "unknown": 1
+      },
+      "far_steps": 5,
+      "far_targets": 3,
+      "furnace_actions": 0,
+      "measured_horizontal": 1018,
+      "near_after_failed_far": [],
+      "near_first_seen_far": 0,
+      "near_positive": 0,
+      "near_steps": 4,
+      "place_denied": {
+        "andesite_slab": 89,
+        "bamboo": 70,
+        "cobblestone_slab": 8,
+        "jungle_planks": 2,
+        "oak_slab": 1
+      },
+      "steps": 1027,
+      "urgent": 293
+    }
+  },
+  "D": {
+    "cycles": [
+      {
+        "adjacent_non_ok": {
+          "dig_aborted": 1
+        },
+        "below_tenth": 733,
+        "craft_success": [],
+        "far_full_post": 0,
+        "far_preflight": {
+          "incomplete": 1
+        },
+        "far_steps": 1,
+        "far_targets": 1,
+        "furnace_actions": 0,
+        "measured_horizontal": 870,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 0,
+        "place_denied": {},
+        "steps": 876,
+        "urgent": 582
+      },
+      {
+        "adjacent_non_ok": {
+          "server_refused": 7
+        },
+        "below_tenth": 303,
+        "craft_success": [
+          {
+            "item": "oak_planks",
+            "step": 1093,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+          },
+          {
+            "item": "crafting_table",
+            "step": 1097,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+          },
+          {
+            "item": "oak_planks",
+            "step": 1113,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+          },
+          {
+            "item": "crafting_table",
+            "step": 1135,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+          },
+          {
+            "item": "smoker",
+            "step": 1145,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+          },
+          {
+            "item": "wooden_sword",
+            "step": 1164,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear wooden_sword"
+          },
+          {
+            "item": "oak_planks",
+            "step": 1182,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear wooden_sword"
+          },
+          {
+            "item": "crafting_table",
+            "step": 1242,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear wooden_sword"
+          },
+          {
+            "item": "jungle_planks",
+            "step": 1263,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear wooden_sword"
+          },
+          {
+            "item": "wooden_pickaxe",
+            "step": 1264,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+          },
+          {
+            "item": "jungle_planks",
+            "step": 1275,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+          },
+          {
+            "item": "jungle_planks",
+            "step": 1279,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+          }
+        ],
+        "far_full_post": 2,
+        "far_preflight": {
+          "found": 2,
+          "incomplete": 3,
+          "unknown": 3
+        },
+        "far_steps": 8,
+        "far_targets": 8,
+        "furnace_actions": 0,
+        "measured_horizontal": 428,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 2,
+        "near_positive": 20,
+        "near_steps": 55,
+        "place_denied": {
+          "jungle_log": 9
+        },
+        "steps": 434,
+        "urgent": 164
+      },
+      {
+        "adjacent_non_ok": {
+          "dig_aborted": 2,
+          "out_of_reach": 18,
+          "search_timeout": 4,
+          "server_refused": 3
+        },
+        "below_tenth": 345,
+        "craft_success": [
+          {
+            "item": "jungle_planks",
+            "step": 1369,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+          },
+          {
+            "item": "bowl",
+            "step": 1433,
+            "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+          }
+        ],
+        "far_full_post": 57,
+        "far_preflight": {
+          "incomplete": 57
+        },
+        "far_steps": 57,
+        "far_targets": 10,
+        "furnace_actions": 0,
+        "measured_horizontal": 436,
+        "near_after_failed_far": [],
+        "near_first_seen_far": 0,
+        "near_positive": 0,
+        "near_steps": 22,
+        "place_denied": {
+          "bamboo": 1,
+          "jungle_log": 3,
+          "oak_sapling": 2
+        },
+        "steps": 441,
+        "urgent": 195
+      }
+    ],
+    "total": {
+      "adjacent_non_ok": {
+        "dig_aborted": 3,
+        "out_of_reach": 18,
+        "search_timeout": 4,
+        "server_refused": 10
+      },
+      "below_tenth": 1381,
+      "craft_success": [
+        {
+          "item": "oak_planks",
+          "step": 1093,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+        },
+        {
+          "item": "crafting_table",
+          "step": 1097,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+        },
+        {
+          "item": "oak_planks",
+          "step": 1113,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+        },
+        {
+          "item": "crafting_table",
+          "step": 1135,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+        },
+        {
+          "item": "smoker",
+          "step": 1145,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear"
+        },
+        {
+          "item": "wooden_sword",
+          "step": 1164,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear wooden_sword"
+        },
+        {
+          "item": "oak_planks",
+          "step": 1182,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear wooden_sword"
+        },
+        {
+          "item": "crafting_table",
+          "step": 1242,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear wooden_sword"
+        },
+        {
+          "item": "jungle_planks",
+          "step": 1263,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_shovel wooden_spear wooden_sword"
+        },
+        {
+          "item": "wooden_pickaxe",
+          "step": 1264,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+        },
+        {
+          "item": "jungle_planks",
+          "step": 1275,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+        },
+        {
+          "item": "jungle_planks",
+          "step": 1279,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+        },
+        {
+          "item": "jungle_planks",
+          "step": 1369,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+        },
+        {
+          "item": "bowl",
+          "step": 1433,
+          "tools_after": "stone_axe stone_shovel stone_spear stone_sword wooden_pickaxe wooden_shovel wooden_spear wooden_sword"
+        }
+      ],
+      "far_full_post": 59,
+      "far_preflight": {
+        "found": 2,
+        "incomplete": 61,
+        "unknown": 3
+      },
+      "far_steps": 66,
+      "far_targets": 17,
+      "furnace_actions": 0,
+      "measured_horizontal": 1734,
+      "near_after_failed_far": [],
+      "near_first_seen_far": 2,
+      "near_positive": 20,
+      "near_steps": 77,
+      "place_denied": {
+        "bamboo": 1,
+        "jungle_log": 12,
+        "oak_sapling": 2
+      },
+      "steps": 1751,
+      "urgent": 941
+    }
+  }
+}

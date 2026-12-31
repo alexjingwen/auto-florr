@@ -1,0 +1,3548 @@
+{
+  "groups": 56,
+  "different_first": 54,
+  "different_full": 55,
+  "different_mean": 49,
+  "same_plan_different_rewards": 3,
+  "data": [
+    {
+      "group": "q00-02",
+      "split": "train",
+      "state": 1,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "前方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            },
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "右方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "采集 jungle_log 距离13.2格需接近（背包已有64）"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q00-03",
+      "split": "train",
+      "state": 1,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "等待观察"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "右方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 dirt 距离4.9格可直接挖（背包已有547）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1（净空格变化上限-1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            }
+          ],
+          "mean": -0.025
+        }
+      ]
+    },
+    {
+      "group": "q00-05",
+      "split": "train",
+      "state": 1,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "前方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "左方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "手持 jungle_chest_boat（背包已有1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q01-00",
+      "split": "train",
+      "state": 2,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "手持 stone_shovel（背包已有1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1（净空格变化上限-1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            },
+            {
+              "arm": 4,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            }
+          ],
+          "mean": -0.025
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离19.9格需接近（另一列）（背包已有35）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q01-02",
+      "split": "train",
+      "state": 2,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1（净空格变化上限-1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            },
+            {
+              "arm": 2,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            }
+          ],
+          "mean": -0.025
+        },
+        {
+          "commands": [
+            "手持 stone_pickaxe（背包已有1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_leaves 距离2.7格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q01-05",
+      "split": "train",
+      "state": 2,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "合成 jungle_planks×4 消耗jungle_log×1（净空格变化上限-1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            }
+          ],
+          "mean": -0.025
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离19.9格需接近（另一列）（背包已有35）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            },
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q02-00",
+      "split": "train",
+      "state": 3,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "等待观察"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "放置 cobblestone_wall（背包已有2）（本次后余1不腾空格，累计成功放置2次可空一格）"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "合成 jungle_planks×4 消耗jungle_log×1（净空格变化上限-1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            }
+          ],
+          "mean": -0.025
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1（净空格变化上限-1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            }
+          ],
+          "mean": -0.025
+        }
+      ]
+    },
+    {
+      "group": "q02-01",
+      "split": "train",
+      "state": 3,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1（净空格变化上限-1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            }
+          ],
+          "mean": -0.025
+        },
+        {
+          "commands": [
+            "采集 jungle_log 距离24.4格需接近（另一列）（背包已有64）"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.160005
+            }
+          ],
+          "mean": -0.160005
+        },
+        {
+          "commands": [
+            "后方连续3格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            },
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        }
+      ]
+    },
+    {
+      "group": "q02-03",
+      "split": "train",
+      "state": 3,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "前方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "放置 oak_fence（背包已有3）（本次后余2不腾空格，累计成功放置3次可空一格）"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1（净空格变化上限-1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            }
+          ],
+          "mean": -0.025
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q02-04",
+      "split": "train",
+      "state": 3,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "放置 dirt（背包已有553）（不腾空格）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            },
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "放置 cobblestone_wall（背包已有2）（本次后余1不腾空格，累计成功放置2次可空一格）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q02-06",
+      "split": "train",
+      "state": 3,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "后方连续3格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "等待观察"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "放置 dirt（背包已有553）（不腾空格）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "放置 cobblestone_wall（背包已有2）（本次后余1不腾空格，累计成功放置2次可空一格）"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q03-00",
+      "split": "train",
+      "state": 4,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "手持 stone_spear（背包已有1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1（净空格变化上限-1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": -1,
+              "deaths": 1,
+              "return_arm": -1.025
+            }
+          ],
+          "mean": -1.025
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            },
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.5
+        }
+      ]
+    },
+    {
+      "group": "q03-01",
+      "split": "train",
+      "state": 4,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "手持 stone_spear（背包已有1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            },
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        },
+        {
+          "commands": [
+            "手持 cobblestone_wall（背包已有2）"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            }
+          ],
+          "mean": -3.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        }
+      ]
+    },
+    {
+      "group": "q03-04",
+      "split": "train",
+      "state": 4,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "手持 stone_spear（背包已有1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            },
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            },
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        }
+      ]
+    },
+    {
+      "group": "q03-06",
+      "split": "train",
+      "state": 4,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            },
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            },
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            },
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.75
+        }
+      ]
+    },
+    {
+      "group": "q04-00",
+      "split": "dev",
+      "state": 5,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "左方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 grass_block 距离3.3格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "右方连续1格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "前方连续2格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q04-02",
+      "split": "dev",
+      "state": 5,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "左方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "前方连续2格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "等待观察"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "右方连续1格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q04-05",
+      "split": "dev",
+      "state": 5,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "左方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            },
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "等待观察"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "q04-08",
+      "split": "dev",
+      "state": 5,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 oak_log 距离11.7格需接近（背包已有42）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 grass_block 距离3.3格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "手持 stone_pickaxe（背包已有1）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "右方连续1格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        }
+      ]
+    },
+    {
+      "group": "t01-08",
+      "split": "train",
+      "state": 2,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 dirt 距离0.5格可直接挖（脚下支撑，下方1格为dirt）",
+            "采集 jungle_log 距离4.5格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离5格需接近",
+            "采集 dirt 距离2.1格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.48
+            }
+          ],
+          "mean": -0.48
+        },
+        {
+          "commands": [
+            "采集 oak_leaves 距离2.7格可直接挖",
+            "采集 oak_leaves 距离3.2格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 jungle_log 距离3.8格需接近",
+            "采集 oak_log 距离4.4格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        }
+      ]
+    },
+    {
+      "group": "t03-07",
+      "split": "train",
+      "state": 4,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "等待观察",
+            "手持 stone_spear"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "手持 stone_pickaxe"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "左方连续2格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "左方低一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        }
+      ]
+    },
+    {
+      "group": "t04-03",
+      "split": "dev",
+      "state": 5,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "右方连续1格空地",
+            "右方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            },
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            },
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "前方连续2格空地",
+            "放置 jungle_log"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.12
+            }
+          ],
+          "mean": -0.12
+        }
+      ]
+    },
+    {
+      "group": "t05-02",
+      "split": "dev",
+      "state": 6,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 oak_log 距离8.3格需接近（另一列）",
+            "采集 jungle_log 距离19.1格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离8.3格需接近（另一列）",
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离5.4格需接近",
+            "采集 jungle_log 距离10.9格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离8.3格需接近（另一列）",
+            "采集 dirt 距离2.2格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "t07-01",
+      "split": "dev",
+      "state": 7,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "采集 grass_block 距离0.5格可直接挖（脚下支撑，下方1格为dirt）",
+            "左方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "左方连续3格空地",
+            "左方连续2格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            },
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 dirt 距离1.8格可直接挖",
+            "合成 oak_planks×4 消耗oak_log×1 空格≤-1"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.025
+            }
+          ],
+          "mean": -0.025
+        }
+      ]
+    },
+    {
+      "group": "t10-01",
+      "split": "train",
+      "state": 8,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "放置 cobblestone_slab",
+            "等待观察"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.175005
+            }
+          ],
+          "mean": -1.175005
+        },
+        {
+          "commands": [
+            "后方连续3格空地",
+            "右方低一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            }
+          ],
+          "mean": -3.0
+        },
+        {
+          "commands": [
+            "左方连续1格空地",
+            "左方连续3格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.212505
+            }
+          ],
+          "mean": -1.212505
+        },
+        {
+          "commands": [
+            "手持 jungle_chest_boat",
+            "手持 stone_spear"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        }
+      ]
+    },
+    {
+      "group": "t11-00",
+      "split": "train",
+      "state": 9,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "左方连续1格空地",
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -1.9
+            }
+          ],
+          "mean": -1.9
+        },
+        {
+          "commands": [
+            "左方连续1格空地",
+            "右方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            }
+          ],
+          "mean": -3.0
+        },
+        {
+          "commands": [
+            "前方连续1格空地",
+            "前方连续1格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            }
+          ],
+          "mean": -3.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "右方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            }
+          ],
+          "mean": -3.0
+        }
+      ]
+    },
+    {
+      "group": "t12-01",
+      "split": "train",
+      "state": 10,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "放置 cobblestone_wall",
+            "左方连续2格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "右方高一格平台",
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "左方连续2格空地",
+            "采集 jungle_log 距离19.5格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.197505
+            }
+          ],
+          "mean": -0.197505
+        },
+        {
+          "commands": [
+            "手持 stone_spear",
+            "右方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        }
+      ]
+    },
+    {
+      "group": "t13-01",
+      "split": "train",
+      "state": 11,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "左方低一格平台",
+            "后方低一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        },
+        {
+          "commands": [
+            "放置 jungle_log",
+            "左方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": -1,
+              "deaths": 3,
+              "return_arm": -3.12
+            }
+          ],
+          "mean": -3.12
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "后方低一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        },
+        {
+          "commands": [
+            "左方低一格平台",
+            "后方连续3格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            }
+          ],
+          "mean": -3.0
+        }
+      ]
+    },
+    {
+      "group": "t14-00",
+      "split": "train",
+      "state": 12,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "放置 cobblestone_wall",
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.147495
+            }
+          ],
+          "mean": -2.147495
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "后方连续3格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            }
+          ],
+          "mean": -3.0
+        },
+        {
+          "commands": [
+            "手持 stone_spear",
+            "采集 oak_log 距离31.8格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "手持 stone_spear"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            }
+          ],
+          "mean": -3.0
+        }
+      ]
+    },
+    {
+      "group": "t20-02",
+      "split": "train",
+      "state": 13,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 dirt 距离2.5格可直接挖",
+            "采集 dirt 距离1.1格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "采集 spruce_log 距离3.4格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "前方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "采集 spruce_leaves 距离3.5格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "t20-05",
+      "split": "train",
+      "state": 13,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 dirt 距离2.5格可直接挖",
+            "采集 spruce_log 距离18格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.42
+            }
+          ],
+          "mean": 0.42
+        },
+        {
+          "commands": [
+            "采集 grass_block 距离1.1格可直接挖",
+            "采集 spruce_log 距离18.4格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "采集 spruce_log 距离27.7格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 2,
+              "deaths": 0,
+              "return_arm": 0.84
+            }
+          ],
+          "mean": 0.84
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "采集 spruce_log 距离4.3格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 2,
+              "deaths": 0,
+              "return_arm": 0.62
+            }
+          ],
+          "mean": 0.62
+        }
+      ]
+    },
+    {
+      "group": "t20-08",
+      "split": "train",
+      "state": 13,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "采集 spruce_log 距离28.3格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 2,
+              "deaths": 0,
+              "return_arm": 0.84
+            }
+          ],
+          "mean": 0.84
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "采集 spruce_log 距离27.4格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 2,
+              "deaths": 0,
+              "return_arm": 0.84
+            }
+          ],
+          "mean": 0.84
+        },
+        {
+          "commands": [
+            "采集 dirt 距离2.5格可直接挖",
+            "采集 dirt 距离1.1格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.18
+            }
+          ],
+          "mean": 0.18
+        }
+      ]
+    },
+    {
+      "group": "t21-02",
+      "split": "train",
+      "state": 14,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 oak_leaves 距离0.5格可直接挖（脚下支撑，下方1格为oak_leaves）",
+            "采集 oak_log 距离2.7格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离3.4格需接近",
+            "采集 oak_log 距离3.8格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离3.4格需接近",
+            "采集 birch_log 距离8.4格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            },
+            {
+              "arm": 4,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        }
+      ]
+    },
+    {
+      "group": "t23-02",
+      "split": "train",
+      "state": 15,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 mangrove_log 距离3.2格需接近（另一列）",
+            "采集 mangrove_log 距离15.7格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 mangrove_leaves 距离1.1格可直接挖",
+            "采集 mangrove_log 距离3.2格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 mangrove_leaves 距离0.5格可直接挖（脚下支撑，下方1格为mangrove_leaves）",
+            "采集 mangrove_leaves 距离1.1格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 mangrove_leaves 距离0.5格可直接挖（脚下支撑，下方1格为mangrove_leaves）",
+            "采集 mangrove_log 距离3.2格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        }
+      ]
+    },
+    {
+      "group": "t24-02",
+      "split": "train",
+      "state": 16,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 oak_log 距离11.8格需接近",
+            "采集 acacia_leaves 距离0.6格可直接挖（脚下支撑，下方8格为grass_block）"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "后方连续2格空地",
+            "采集 acacia_leaves 距离1格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离22.6格需接近（另一列）",
+            "左方连续2格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离11.8格需接近",
+            "采集 acacia_leaves 距离1.1格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        }
+      ]
+    },
+    {
+      "group": "t28-02",
+      "split": "train",
+      "state": 17,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 oak_log 距离10.1格需接近（另一列）",
+            "采集 birch_log 距离19.1格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.42
+            }
+          ],
+          "mean": 0.42
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离7.6格需接近",
+            "采集 dirt 距离1.9格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离7.6格需接近",
+            "采集 oak_log 距离2.7格需接近（另一列）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": -0.04
+            }
+          ],
+          "mean": -0.04
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离7.6格需接近",
+            "采集 oak_leaves 距离1.9格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "u01-12",
+      "split": "train",
+      "state": 2,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "后方低一格平台",
+            "合成 oak_wood×3 消耗oak_log×4 空格≤-1"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": -4,
+              "deaths": 0,
+              "return_arm": -0.12
+            }
+          ],
+          "mean": -0.12
+        },
+        {
+          "commands": [
+            "自由操作",
+            "自由操作"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.48
+            }
+          ],
+          "mean": -0.48
+        },
+        {
+          "commands": [
+            "放置 jungle_log",
+            "合成 jungle_planks×4 消耗jungle_log×1 空格≤-1"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": -2,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "合成 oak_wood×3 消耗oak_log×4 空格≤-1",
+            "自由操作"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": -4,
+              "deaths": 0,
+              "return_arm": -0.36
+            }
+          ],
+          "mean": -0.36
+        }
+      ]
+    },
+    {
+      "group": "u02-12",
+      "split": "train",
+      "state": 3,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "手持 stone_pickaxe"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "放置 dirt",
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1 空格≤-1",
+            "合成 oak_planks×4 消耗oak_log×1 空格≤-1"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": -2,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1 空格≤-1",
+            "采集 jungle_log 距离24.4格需接近（另一列）"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.12
+            }
+          ],
+          "mean": -0.12
+        }
+      ]
+    },
+    {
+      "group": "u03-10",
+      "split": "train",
+      "state": 4,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "等待观察"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "右方低一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        },
+        {
+          "commands": [
+            "合成 jungle_planks×4 消耗jungle_log×1 空格≤-1",
+            "手持 stone_spear"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": -1,
+              "deaths": 2,
+              "return_arm": -2.12
+            }
+          ],
+          "mean": -2.12
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "左方连续1格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        }
+      ]
+    },
+    {
+      "group": "u04-09",
+      "split": "dev",
+      "state": 5,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "放置 cobblestone_slab",
+            "合成 oak_wood×3 消耗oak_log×4 空格≤-1"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": -4,
+              "deaths": 0,
+              "return_arm": -0.12
+            }
+          ],
+          "mean": -0.12
+        },
+        {
+          "commands": [
+            "自由操作",
+            "自由操作"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离11.7格需接近",
+            "合成 oak_wood×3 消耗oak_log×4 空格≤-1"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": -4,
+              "deaths": 0,
+              "return_arm": -0.12
+            }
+          ],
+          "mean": -0.12
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1 空格≤-1",
+            "自由操作"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.12
+            }
+          ],
+          "mean": -0.12
+        }
+      ]
+    },
+    {
+      "group": "u05-11",
+      "split": "dev",
+      "state": 6,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 oak_log 距离8.3格需接近（另一列）",
+            "采集 oak_leaves 距离2.1格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "采集 oak_log 距离4.8格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.015
+            }
+          ],
+          "mean": -0.015
+        },
+        {
+          "commands": [
+            "采集 podzol 距离0.5格可直接挖（脚下支撑，下方1格为dirt）",
+            "采集 oak_log 距离8.6格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "等待观察",
+            "采集 jungle_log 距离12.9格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "u07-10",
+      "split": "dev",
+      "state": 7,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "左方连续3格空地",
+            "左方连续2格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 grass_block 距离0.5格可直接挖（脚下支撑，下方1格为dirt）",
+            "放置 cobblestone_wall"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "放置 cobblestone_wall"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            },
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        }
+      ]
+    },
+    {
+      "group": "u20-11",
+      "split": "train",
+      "state": 13,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "采集 spruce_log 距离23.8格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.42
+            }
+          ],
+          "mean": 0.42
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "采集 spruce_log 距离28.4格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 2,
+              "deaths": 0,
+              "return_arm": 0.84
+            }
+          ],
+          "mean": 0.84
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.18
+            }
+          ],
+          "mean": 0.18
+        },
+        {
+          "commands": [
+            "等待观察",
+            "采集 spruce_log 距离18.4格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "u21-11",
+      "split": "train",
+      "state": 14,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 oak_leaves 距离1.1格可直接挖",
+            "左方连续3格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离3.4格需接近",
+            "采集 birch_log 距离8.4格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            },
+            {
+              "arm": 4,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        },
+        {
+          "commands": [
+            "采集 birch_log 距离6.4格需接近",
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "u28-11",
+      "split": "train",
+      "state": 17,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 grass_block 距离0.5格可直接挖（脚下支撑，下方1格为dirt）",
+            "采集 oak_log 距离7.2格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离7.6格需接近",
+            "采集 oak_leaves 距离2.6格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        },
+        {
+          "commands": [
+            "采集 grass_block 距离1.1格可直接挖",
+            "采集 oak_log 距离10格需接近（另一列）"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.42
+            }
+          ],
+          "mean": 0.42
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离7.6格需接近",
+            "采集 gravel 距离3.7格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        }
+      ]
+    },
+    {
+      "group": "v02-12",
+      "split": "train",
+      "state": 3,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "清障 前脚边 stone（不获得掉落，约7.5秒）",
+            "手持 oak_fence"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "放置 cobblestone 空格不变，第2次+1",
+            "放置 cobblestone_wall 空格不变，第2次+1"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1 空格≤-1",
+            "放置 furnace 空格不变，第2次+1"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.12
+            }
+          ],
+          "mean": -0.12
+        },
+        {
+          "commands": [
+            "放置 cobblestone 空格不变，第2次+1",
+            "清障 前脚边 cobblestone（不获得掉落，约10秒）"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        }
+      ]
+    },
+    {
+      "group": "v03-13",
+      "split": "train",
+      "state": 4,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "手持 stone_spear",
+            "左方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 2,
+              "return_arm": -2.0
+            }
+          ],
+          "mean": -2.0
+        },
+        {
+          "commands": [
+            "手持 oak_chest_boat",
+            "手持 cobblestone_wall"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 3,
+              "return_arm": -3.0
+            }
+          ],
+          "mean": -3.0
+        },
+        {
+          "commands": [
+            "等待观察",
+            "手持 bone"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.250005
+            }
+          ],
+          "mean": -1.250005
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "合成 jungle_planks×4 消耗jungle_log×1 空格≤-1"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": -1,
+              "deaths": 2,
+              "return_arm": -2.12
+            }
+          ],
+          "mean": -2.12
+        }
+      ]
+    },
+    {
+      "group": "v04-12",
+      "split": "dev",
+      "state": 5,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 jungle_log 距离20.4格需接近",
+            "放置 cobblestone_wall 空格不变，第2次+1"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "放置 cobblestone 空格不变，第2次+1",
+            "放置 sugar_cane 空格不变，第2次+1"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离11.7格需接近",
+            "左方连续3格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "合成 oak_planks×4 消耗oak_log×1 空格≤-1",
+            "放置 cobblestone_slab 空格不变，第3次+1"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": -1,
+              "deaths": 0,
+              "return_arm": -0.12
+            }
+          ],
+          "mean": -0.12
+        }
+      ]
+    },
+    {
+      "group": "v07-13",
+      "split": "dev",
+      "state": 7,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "左方连续3格空地",
+            "采集 dirt 距离2.2格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "左方连续3格空地",
+            "放置 oak_sapling 空格不变，第22次+1"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "手持 dirt",
+            "手持 jungle_log"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "手持 stone_hoe",
+            "左方连续3格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "v125-03",
+      "split": "train",
+      "state": 18,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "等待观察",
+            "自由操作"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "采集 jungle_log 距离20.3格需接近",
+            "等待观察"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        },
+        {
+          "commands": [
+            "合成 oak_button×1 消耗oak_planks×1 空格≤-1",
+            "手持 bamboo"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "Lumine2自主短时机动"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "group": "v126-03",
+      "split": "train",
+      "state": 19,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "手持 stick",
+            "合成 wooden_sword×1 消耗oak_planks×2,stick×1 空格≤+0"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "合成 wooden_hoe×1 消耗oak_planks×2,stick×2 空格≤+0",
+            "前方高一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.102495
+            }
+          ],
+          "mean": -0.102495
+        },
+        {
+          "commands": [
+            "采集 oak_slab 距离2.2格可直接挖",
+            "合成 wooden_sword×1 消耗oak_planks×2,stick×1 空格≤+0"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "合成 oak_pressure_plate×1 消耗oak_planks×2 空格≤+0",
+            "采集 oak_log 距离32.1格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.154995
+            }
+          ],
+          "mean": -0.154995
+        }
+      ]
+    },
+    {
+      "group": "v127-12",
+      "split": "dev",
+      "state": 20,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "左方连续3格空地",
+            "手持 dirt"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.075
+            }
+          ],
+          "mean": -1.075
+        },
+        {
+          "commands": [
+            "等待观察",
+            "右方连续1格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.045
+            }
+          ],
+          "mean": -0.045
+        },
+        {
+          "commands": [
+            "合成 oak_button×1 消耗oak_planks×1 空格≤-1",
+            "左方低一格平台"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        },
+        {
+          "commands": [
+            "Lumine2自主短时机动",
+            "左方连续1格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 1,
+              "return_arm": -1.0
+            }
+          ],
+          "mean": -1.0
+        }
+      ]
+    },
+    {
+      "group": "v128-04",
+      "split": "train",
+      "state": 21,
+      "night": true,
+      "plans": [
+        {
+          "commands": [
+            "手持 stone_spear",
+            "前方连续1格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.192495
+            }
+          ],
+          "mean": -0.192495
+        },
+        {
+          "commands": [
+            "手持 stone_spear",
+            "手持 stone_sword"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.152505
+            }
+          ],
+          "mean": -0.152505
+        },
+        {
+          "commands": [
+            "前方连续1格空地",
+            "采集 oak_slab 距离2.1格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.027495
+            }
+          ],
+          "mean": -0.027495
+        },
+        {
+          "commands": [
+            "放置 bamboo",
+            "后方连续2格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.0075
+            }
+          ],
+          "mean": -0.0075
+        }
+      ]
+    },
+    {
+      "group": "v20-14",
+      "split": "train",
+      "state": 13,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "等待观察",
+            "采集 spruce_log 距离18.4格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.42
+            }
+          ],
+          "mean": 0.42
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "采集 spruce_log 距离27.7格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.42
+            },
+            {
+              "arm": 4,
+              "net": 2,
+              "deaths": 0,
+              "return_arm": 0.84
+            }
+          ],
+          "mean": 0.63
+        },
+        {
+          "commands": [
+            "采集 spruce_log 距离18.4格需接近",
+            "放置 spruce_log"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.3
+            }
+          ],
+          "mean": 0.3
+        }
+      ]
+    },
+    {
+      "group": "v21-14",
+      "split": "train",
+      "state": 14,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 oak_log 距离3.4格需接近",
+            "采集 birch_log 距离8.4格需接近"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            },
+            {
+              "arm": 3,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            },
+            {
+              "arm": 4,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离3.4格需接近",
+            "采集 oak_log 距离3.8格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        }
+      ]
+    },
+    {
+      "group": "v28-14",
+      "split": "train",
+      "state": 17,
+      "night": false,
+      "plans": [
+        {
+          "commands": [
+            "采集 oak_log 距离10.1格需接近（另一列）",
+            "采集 oak_log 距离1.8格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 1,
+              "net": 1,
+              "deaths": 0,
+              "return_arm": 0.2
+            }
+          ],
+          "mean": 0.2
+        },
+        {
+          "commands": [
+            "采集 oak_log 距离7.6格需接近",
+            "采集 oak_log 距离2.7格需接近（另一列）"
+          ],
+          "outcomes": [
+            {
+              "arm": 2,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": -0.24
+            }
+          ],
+          "mean": -0.24
+        },
+        {
+          "commands": [
+            "采集 birch_log 距离19.7格需接近（另一列）",
+            "采集 oak_log 距离2.3格可直接挖"
+          ],
+          "outcomes": [
+            {
+              "arm": 3,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        },
+        {
+          "commands": [
+            "右方连续1格空地",
+            "左方连续1格空地"
+          ],
+          "outcomes": [
+            {
+              "arm": 4,
+              "net": 0,
+              "deaths": 0,
+              "return_arm": 0.0
+            }
+          ],
+          "mean": 0.0
+        }
+      ]
+    }
+  ]
+}

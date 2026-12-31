@@ -1,0 +1,608 @@
+{
+  "original": {
+    "n": 8,
+    "free_increased": 0,
+    "space_at_any_step": 0,
+    "deaths": 1,
+    "gain": 0,
+    "far": 6,
+    "confirmed": 0,
+    "stagnant": 7
+  },
+  "variant": {
+    "n": 8,
+    "free_increased": 3,
+    "space_at_any_step": 3,
+    "deaths": 2,
+    "gain": 0,
+    "far": 0,
+    "confirmed": 0,
+    "stagnant": 2
+  },
+  "pairs": [
+    {
+      "state": "68fcc49cfe1dba",
+      "tick": 2515,
+      "arms": [
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "采集 jungle_log 距离10.4格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离10.5格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.175005,
+              "confirmed": false,
+              "far": true,
+              "stagnant": false,
+              "move": 3.04,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "放置 cobblestone（背包已有15）（本次后余14不腾空格，累计成功放置15次可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "放置 crafting_table（背包已有1）（放置后余0，可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 1,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "放置 cobblestone（背包已有15）（本次后余14不腾空格，累计成功放置15次可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "放置 crafting_table（背包已有1）（放置后余0，可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 1,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "采集 jungle_log 距离10.4格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离10.5格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "state": "b5339084b14eb7",
+      "tick": 8515,
+      "arms": [
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "放置 crafting_table（背包已有1）（放置后余0，可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "放置 smoker（背包已有1）（放置后余0，可空一格）",
+              "kind": "place",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": false,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "放置 crafting_table（背包已有1）（放置后余0，可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "放置 smoker（背包已有1）（放置后余0，可空一格）",
+              "kind": "place",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": false,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "左方高一格平台",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.92,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离14.7格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "左方高一格平台",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.92,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离14.7格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "state": "9e522165cb6aa5",
+      "tick": 14515,
+      "arms": [
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "采集 oak_log 距离4.6格需接近（另一列）",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": false,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 6.72,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "放置 cobblestone（背包已有15）（本次后余14不腾空格，累计成功放置15次可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "放置 cobblestone（背包已有14）（本次后余13不腾空格，累计成功放置14次可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "放置 cobblestone（背包已有15）（本次后余14不腾空格，累计成功放置15次可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "放置 crafting_table（背包已有1）（放置后余0，可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 1,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "采集 oak_log 距离4.6格需接近（另一列）",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": false,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 6.72,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "state": "3463ae3b9837ca",
+      "tick": 20515,
+      "arms": [
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "放置 jungle_planks（背包已有4）（本次后余3不腾空格，累计成功放置4次可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 1,
+              "score": -1.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 19.43,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "放置 oak_fence（背包已有3）（本次后余2不腾空格，累计成功放置3次可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.070005,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "放置 jungle_planks（背包已有4）（本次后余3不腾空格，累计成功放置4次可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 1,
+              "score": -1.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 19.8,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "放置 oak_fence（背包已有3）（本次后余2不腾空格，累计成功放置3次可空一格）",
+              "kind": "place",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.14751,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.84,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 1,
+              "score": -1.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 15.65,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.84,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

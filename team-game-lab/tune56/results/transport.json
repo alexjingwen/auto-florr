@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "state": "61b4e0f9407163",
+    "choice": "采集 spruce_log 距离18.4格需接近",
+    "detail": "Digging aborted {\"old\":{\"ms\":15000,\"ground\":false,\"water\":false},\"now\":{\"ms\":15000,\"ground\":false,\"water\":false}}",
+    "seconds": 15.09,
+    "wood": 0
+  },
+  "candidate": {
+    "state": "61b4e0f9407163",
+    "choice": "采集 spruce_log 距离18.4格需接近",
+    "detail": "wood collected {\"old\":{\"ms\":15000,\"ground\":false,\"water\":false},\"now\":{\"ms\":3000,\"ground\":true,\"water\":false}}",
+    "seconds": 10.71,
+    "wood": 1
+  }
+}

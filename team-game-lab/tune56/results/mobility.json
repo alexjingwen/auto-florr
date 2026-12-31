@@ -1,0 +1,107 @@
+{
+  "steps": 1796,
+  "immediate_placement": 1645,
+  "summaries": [
+    {
+      "cycle": 1,
+      "span_seconds": 1199.89,
+      "longest": 133.57,
+      "stationary_sum": 379.5,
+      "count": 4
+    },
+    {
+      "cycle": 2,
+      "span_seconds": 1201.26,
+      "longest": 83.138,
+      "stationary_sum": 158.6,
+      "count": 2
+    },
+    {
+      "cycle": 3,
+      "span_seconds": 1199.04,
+      "longest": 59.896,
+      "stationary_sum": 0,
+      "count": 0
+    }
+  ],
+  "episodes": [
+    {
+      "cycle": 1,
+      "first": 97,
+      "last": 111,
+      "seconds": 65.281,
+      "max_radius": 0.815,
+      "steps": 15,
+      "with_input": 10,
+      "blocked_sight": 0,
+      "delegated": 0,
+      "min_hp": 8.83,
+      "max_hp": 8.83
+    },
+    {
+      "cycle": 1,
+      "first": 184,
+      "last": 195,
+      "seconds": 61.363,
+      "max_radius": 1.0,
+      "steps": 12,
+      "with_input": 12,
+      "blocked_sight": 0,
+      "delegated": 0,
+      "min_hp": 8.83,
+      "max_hp": 8.83
+    },
+    {
+      "cycle": 1,
+      "first": 197,
+      "last": 252,
+      "seconds": 119.284,
+      "max_radius": 1.0,
+      "steps": 56,
+      "with_input": 24,
+      "blocked_sight": 0,
+      "delegated": 12,
+      "min_hp": 8.83,
+      "max_hp": 8.83
+    },
+    {
+      "cycle": 1,
+      "first": 417,
+      "last": 495,
+      "seconds": 133.57,
+      "max_radius": 0.0,
+      "steps": 79,
+      "with_input": 8,
+      "blocked_sight": 0,
+      "delegated": 0,
+      "min_hp": 20,
+      "max_hp": 20
+    },
+    {
+      "cycle": 2,
+      "first": 717,
+      "last": 770,
+      "seconds": 75.466,
+      "max_radius": 0.4702,
+      "steps": 54,
+      "with_input": 52,
+      "blocked_sight": 0,
+      "delegated": 46,
+      "min_hp": 14.33,
+      "max_hp": 14.33
+    },
+    {
+      "cycle": 2,
+      "first": 965,
+      "last": 1062,
+      "seconds": 83.138,
+      "max_radius": 0.2,
+      "steps": 98,
+      "with_input": 93,
+      "blocked_sight": 97,
+      "delegated": 31,
+      "min_hp": 20,
+      "max_hp": 20
+    }
+  ]
+}

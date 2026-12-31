@@ -1,0 +1,300 @@
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -303,6 +303,14 @@
+                           right=round(dx*math.cos(yaw)-dz*math.sin(yaw),1),
+                           height=round(tree['y']-pos['y'],1),distance=round(math.hypot(dx,dz),1)))
+     return sorted(hints,key=lambda x:x['distance'])[:3]
++
++
++def craft_receipt(status, delta):
++    """Check the final inventory snapshot too. Client slot updates can be transient."""
++    if (isinstance(status,dict) and status.get('kind')=='craft' and status.get('ok')
++            and (delta or {}).get(status.get('name'),0)<=0):
++        return dict(status,ok=False,detail='craft output unconfirmed: no net product')
++    return status
+
+
+ def inventory_delta(before, after):
+@@ -336,10 +344,13 @@
+             and math.floor(pos['y'])-dest['y'] in (0,1))
+
+
++FURNACE={'inspect':'查看熔炉','smeltInput':'向熔炉放原料','smeltFuel':'向熔炉加燃料',
++         'takeInput':'取回熔炉原料','takeFuel':'取回熔炉燃料','takeOutput':'取出熔炉产物'}
++
+ def interactions(state):
+     actions = {}
+     stock=stock_counts(state)
+-    verbs={'place':'放置','equip':'手持','wear':'穿戴','eat':'食用'}
++    verbs={**FURNACE,'place':'放置','equip':'手持','wear':'穿戴','eat':'食用'}
+     for index, option in enumerate(state.get('options', [])):
+         if option.get('kind')=='shore':
+             if shore_ready(state,option):
+@@ -363,6 +374,10 @@
+                 label+='（脚下支撑，下方'+(f"{lower['depth']}格为{lower['name']}" if lower else '深度未知')+'）'
+         else:
+             label = verbs[option['kind']]+' '+name
++            if option['kind']=='smeltInput':
++                label+=f"×1 可炼{option.get('out')}，需燃料与时间"
++            if option['kind']=='smeltFuel':
++                label+='×1'
+         if name in stock:
+             label+=f'（背包已有{stock[name]}）'
+             if option['kind']=='place' and (state.get('capacity') or {}).get('free')==0:
+@@ -505,6 +520,9 @@
+             facts[k]['近20分钟内同材料采集样本[同名入包次数,有回执次数,最远入包起距]'] = local_evidence
+         facts[k]['昼夜与遇敌实测']=strategy55.pressure(state,previous,k)
+         facts[k]['inventory']=stock_counts(state)
++        facts[k]['已装备槽']=state.get('gear',{})
++        facts[k]['上次查看熔炉的内容及距今秒数']=state.get('furnace')
++        facts[k]['可见而手持不符的方块及包中适用工具']=state.get('mining')
+         effects = strategy55.stack_effects(state)
+         if effects:
+             facts[k]['单次放置预估 [首堆数量, 成功释放格数]'] = effects
+@@ -630,9 +648,35 @@
+                   '接着写用途，text 必须选同名配方。有 verify 时只写同一英文标识和入包变化。'
+                   '所需成品不在可选清单时先补材料或设施，不得用其他产物代替。'
+                   'recipe_mismatch 表示上轮成品不一致，未消耗材料。')
++    fallback=None
++    root=Path.home()/'.dsh/team-game/training/grpo56'
++    if (len(views)==1 and (root/'enabled').is_file() and os.getenv('AUTOPLAY_QWEN_GRPO')!='0'
++            and os.getenv('AUTOPLAY_QWEN','1')!='0'):
++        k=next(iter(views))
++        try:
++            import policy56
++            current=views[k]['state']
++            state=dict(current,resourceEvidence56=strategy55.evidence_table(samples,current,k),
++                       pressure56=strategy55.pressure(current,previous,k))
++            prior=[]
++            for row in previous[-4:]:
++                role=(row.get('roles') or {}).get(k) or {}
++                receipt=(row.get('results') or {}).get(k) or {}
++                if not isinstance(role,dict) or not isinstance(receipt,dict):continue
++                prior.append([str(role.get('text',''))[:46],receipt.get('status') or receipt.get('ok'),
++                              str(receipt.get('detail') or '')[:60],receipt.get('delta'),
++                              displacement((row.get('start')or{}).get(k),(row.get('end')or{}).get(k))])
++            answer=policy56.decide(root,state,routes[k],mission,passages(state),stock_counts(state),
++                                    strategy55.offer_table(state),knowledge,prior,strategy54.MANEUVER)
++            answer['policyStats']['sampleCount']=sum(v[1] for vals in state['resourceEvidence56'].values()
++                                                       for v in vals.values())
++            return {k:answer}
++        except (ValueError,TypeError,KeyError,IndexError,ImportError,OSError,RuntimeError) as err:
++            fallback=type(err).__name__
+     roles = team_vision.assignments('minecraft',{k:v['path'] for k,v in views.items()},facts,history,
+             purpose,destinations=choices)
+     for k, role in roles.items():
++        if fallback:role['policyFallback']=fallback
+         if role['task']=='play':
+             text=role['text']
+             if text in routes[k]:
+@@ -672,7 +716,7 @@
+     route=role.get('route',{})
+     kind,name=route.get('kind'),route.get('name','')
+     return role.get('task')=='play' and (
+-        kind in ('gather','secure') or (kind=='shore' and name=='dry_land')
++        (kind in FURNACE and type(route.get('index')) is int and route['index']>=0) or kind in ('gather','secure') or (kind=='shore' and name=='dry_land')
+         or (kind in ('eat','equip','wear') and type(route.get('index')) is int and route['index']>=0)
+         or (kind=='place' and (name=='crafting_table' or (type(route.get('index')) is int and route['index']>=0)))
+         or (kind=='craft' and (type(route.get('index')) is int or name.endswith('_planks') or name in
+@@ -743,6 +787,7 @@
+     if (fresh.get('gameMode')!='survival' or (fresh.get('health') or 0)<=0
+             or fresh.get('life')!=state.get('life')):
+         return None
++    if target['kind'] in FURNACE and not target.get('at'):return None
+     if target['kind'] in ('equip','wear','eat'):
+         name=target['name']
+         if not stock_counts(state).get(name) or not stock_counts(fresh).get(name):
+@@ -762,7 +807,7 @@
+                 or name==fresh.get('workstation')):
+             return None
+     matches=[i for i,o in enumerate(fresh.get('options',[])) if all(
+-        o.get(key)==target.get(key) for key in ('kind','name','at','cost','count','table','slot','support','below'))]
++        o.get(key)==target.get(key) for key in ('kind','name','at','cost','count','table','slot','support','below','out'))]
+     if len(matches)!=1:
+         return None
+     if target['kind']=='shore':
+@@ -1129,7 +1174,8 @@
+                     team_vision.log(dict(game='minecraft',guide={k:guide[k] for k in
+                         ('selector','topic','query','reference','outcome')},queries=guide.get('queries',[]),hits=guide['hits']))
+                 frozen=dict(views)
+-                library=game_knowledge.context('minecraft',query='\n'.join(strategy53.describe(s,previous,k) for k,s in states.items()))
++                import retrieve56
++                library=retrieve56.library(states,previous,strategy55.objective())
+                 knowledge_stamp={k:library[k] for k in ('version','digest') if k in library}
+                 completed_samples=tuple(samples)
+                 roles=responsive_plan(lambda:plan(frozen,previous,trail,guide,knowledge=library,
+@@ -1224,7 +1270,7 @@
+                     continue
+                 if k in results or inventory[k]!=before[k]:
+                     delta=inventory_delta(before[k],inventory[k]) if None not in (before[k],inventory[k]) else None
+-                    status=results.get(k)
++                    status=craft_receipt(results.get(k),delta)
+                     results[k]=dict(status=status,delta=delta)
+                     if (status and status.get('kind')=='gather' and not status.get('ok')
+                             and (delta or {}).get(status['name'],0)>0):
+@@ -1254,7 +1300,7 @@
+                          inventoryFree={k:(states[k].get('capacity') or {}).get('free') for k in slots},
+                          chosenResource={k:strategy55.selected_offer(roles[k],v) for k,v in states.items()},
+                          packets={k:team_vision.packet(r.get('action')) for k,(r,_) in candidates.items()},
+-                         results=results,inventory=inventory)
++                         results=results,inventory=inventory,gear={k:views[k]['state'].get('gear') for k in slots})
+             for k in slots:
+                 entry=strategy55.sample(dict(event,time=time.time()),k)
+                 if entry:
+@@ -1263,7 +1309,7 @@
+             team_vision.log(dict(game='minecraft',scope=scope,plannerSeconds=planning,**event,
+                 urgent={k:roles[k].get('text') for k in slots if roles[k].get('urgent')},
+                 kbVersion=(knowledge_stamp if not (local or interrupted) else None),
+-                strategyVersion='prompt55p',actorHeld=held_next,
++                strategyVersion='prompt56',actorHeld=held_next,
+                 delegatedFrame=view_number if delegated else None,
+                 freshAfterHold=bool(observed_hold and planning is None),
+                 preInventory={k:stock_counts(v) for k,v in states.items()},
+--- a/mc_bridge.js
++++ b/mc_bridge.js
+@@ -203,6 +203,19 @@
+   if (/^key[wasd]$/.test(k)) return k.slice(3);
+   return k==='lmb'?'lb':k==='rmb'?'rb':k==='mmb'?'mb':k;
+ }
++// Mirrors the 26.1 server's handleAttack packet validity check. Mineflayer's
++// ray caster also returns dropped objects, XP and arrow entities. Preserve the
++// click as an arm swing, never look past the hit or select another target.
++function acceptsAttackPacket(entity) {
++  if (!entity || entity === bot.entity || entity.isValid === false) return false;
++  if (entity.id != null && entity.id === bot.entity.id) return false;
++  if (bot.entities && entity.id != null && bot.entities[entity.id] !== entity) return false;
++  const name = String(entity.name || bot.registry?.entities?.[entity.entityType]?.name || '').replace(/^minecraft:/, '');
++  if (entity.type === 'orb' || ['item','item_stack','experience_orb'].includes(name)) return false;
++  // None of 26.1's AbstractArrow subclasses is tagged redirectable_projectile.
++  // Don't discard valid hits on fireballs, wind charges or non-hostile entities.
++  return !['arrow','spectral_arrow','trident'].includes(name);
++}
+ async function execute(a) {
+   const before=held.slice(), timedOut=expired;
+   expired=[];
+@@ -257,7 +270,10 @@
+       if(keys.has('lb')&&!left){
+         const entity=bot.entityAtCursor(3);
+         const block=bot.blockAtCursor(4.5);
+-        if(entity) {bot.attack(entity);applied.push({i,lb:'attack'});}
++        if(entity && !acceptsAttackPacket(entity)) {
++          bot.swingArm();
++          applied.push({i,lb:'swing',reason:'invalid_attack_packet'});
++        } else if(entity) {bot.attack(entity);applied.push({i,lb:'attack'});}
+         else if(block && bot.canDigBlock(block)){
+           digging=true;
+           bot.dig(block,'ignore').catch(e=>{if(digging) ignored.add(errText(e));});
+@@ -367,6 +383,7 @@
+         inReach:bot.canDigBlock(block),onGround:bot.entity.onGround} : null;
+     })(),
+     options:interactions ? (offers=interactions.actions()) : [],
++    gear:require('./furnace56').gear(bot),mining:interactions?.mining,furnace:interactions?.furnace,
+     resourceSurvey:interactions?.resourceSurvey,
+     shoreStatus:interactions?.shoreStatus,
+     blocks, entities, held:held.slice(), timedOut:expired.slice(),
+--- a/mc_interactions.js
++++ b/mc_interactions.js
+@@ -2,6 +2,7 @@
+
+ // One model-selected interaction per request. No background policy.
+ module.exports = function interactions(bot) {
++  const furnace=require("./furnace56").build(bot);
+   let recipeCache, resources, melons;
+   const blocked=new Map();
+   const keyOf=at=>[at.x,at.y,at.z].join(',');
+@@ -274,7 +275,9 @@
+   }
+
+   let resourceSurvey;
++  let mining=[];
+   function actions() {
++    const requirements=new Map();
+     const now=Date.now();
+     for (const [key,until] of blocked) if (until<=now) blocked.delete(key);
+     const p=bot.entity.position;
+@@ -283,7 +286,15 @@
+       e.position.distanceTo(p)<40);
+     function add(block) {
+       if (/chest|barrel|shulker_box|hopper|furnace|spawner/.test(block?.name)) return;
+-      if (!block?.diggable || block.boundingBox!=='block' || !block.canHarvest(bot.heldItem?.type ?? null)) return;
++      if (!block?.diggable || block.boundingBox!=='block') return;
++      if (!block.canHarvest(bot.heldItem?.type ?? null)) {
++        const needed=bot.registry.blocksByName?.[block.name]?.harvestTools;
++        if (needed && !requirements.has(block.name) && p.distanceTo(block.position)<5 && bot.canSeeBlock(block)) {
++          const tools=bot.inventory.items().filter(i=>needed[i.type]).map(i=>i.name);
++          requirements.set(block.name,[block.name,[...new Set(tools)]]);
++        }
++        return;
++      }
+       const at=block.position;
+       if (blocked.has(keyOf(at))) return;
+       const support=p.floored().offset(0,-1,0).equals(at);
+@@ -364,7 +375,8 @@
+       const ids=bot.registry.blocksByName?.[target.name]?.drops || [];
+       target.drops=ids.map(id=>bot.registry.items[id]?.name).filter(Boolean);
+     }
+-    return [...craftOptions(),...targets.values(),...itemOptions(),...shoreOptions()];
++    mining=[...requirements.values()];
++    return [...furnace.options(),...craftOptions(),...targets.values(),...itemOptions(),...shoreOptions()];
+   }
+
+   function configurePaths() {
+@@ -533,6 +545,8 @@
+     }
+     checkCurrent();
+
++    if (['inspect','smeltInput','smeltFuel','takeInput','takeFuel','takeOutput'].includes(kind))
++      return furnace.perform(option,valid);
+     if (kind==='shore') return crossShore(option,valid);
+     if (['place','equip','wear','eat'].includes(kind)) {
+       const item=bot.inventory.items().find(i=>i.name===name);
+@@ -575,16 +589,20 @@
+       await bot.craft(recipe,1,recipe.requiresTable ? station : null);
+       // The recipe can resolve before the server publishes the output stack.
+       // Poll the inventory only. Never submit the recipe twice.
+-      for (let i=0;i<10 && quantity()<=before;i++) {
++      const expected=recipe.result?.count ?? option.count ?? 1;
++      for (let i=0;i<10 && quantity()-before<expected;i++) {
+         checkCurrent();
+         await bot.waitForTicks(1);
+       }
+       checkCurrent();
++      const gained=quantity()-before;
++      if (gained<expected) throw Error('craft output unconfirmed: '+name+' '+gained+'/'+expected);
+       return 'crafted';
+     }
+     let block=bot.blockAt(at);
+     if (block?.name!==name) throw Error('target changed');
+-    if (!reachable(block)) {
++    const approached=!reachable(block);
++    if (approached) {
+       const goal=harvestGoal(at);
+       try { await approach(goal); }
+       catch (err) {
+@@ -609,6 +627,19 @@
+           throw Error('target changed while equipping');
+       }
+     }
++    // Path completion can precede landing. Dig time is sampled by Mineflayer
++    // at dispatch. Observe settling without adding any input or retrying.
++    if (approached && bot.entity.onGround===false && !bot.entity.isInWater) {
++      for (let i=0;i<8 && !bot.entity.onGround && !bot.entity.isInWater;i++) {
++        checkCurrent();
++        await bot.waitForTicks(1);
++      }
++      checkCurrent();
++      block=bot.blockAt(at);
++      if (block?.name!==name || !reachable(block)) throw Error('target changed while settling');
++      if (bot.entity.position.floored().offset(0,-1,0).equals(at)!==!!option.support)
++        throw Error('support position changed');
++    }
+     const validityTimer=setInterval(()=>{
+       if (bot.targetDigBlock && !valid()) bot.stopDigging();
+     },200);
+@@ -785,5 +816,5 @@
+     if (bot.pathfinder) bot.pathfinder.setGoal(null);
+     if (bot.targetDigBlock) bot.stopDigging();
+   }
+-  return {actions,perform,table,cancel,threat,secure,sightlines,get resourceSurvey(){return resourceSurvey;},get shoreStatus(){return shoreStatus;}};
++  return {actions,perform,table,cancel,get mining(){return mining;},get furnace(){return furnace.status;},threat,secure,sightlines,get resourceSurvey(){return resourceSurvey;},get shoreStatus(){return shoreStatus;}};
+ };

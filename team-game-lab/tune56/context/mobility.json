@@ -1,0 +1,172 @@
+{
+  "steps": 1751,
+  "immediate_placement": 40,
+  "summaries": [
+    {
+      "cycle": 1,
+      "span_seconds": 1199.9,
+      "longest": 264.362,
+      "stationary_sum": 653.82,
+      "count": 6
+    },
+    {
+      "cycle": 2,
+      "span_seconds": 1199.94,
+      "longest": 149.179,
+      "stationary_sum": 237.56,
+      "count": 2
+    },
+    {
+      "cycle": 3,
+      "span_seconds": 1200.05,
+      "longest": 102.814,
+      "stationary_sum": 249.2,
+      "count": 3
+    }
+  ],
+  "episodes": [
+    {
+      "cycle": 1,
+      "first": 30,
+      "last": 69,
+      "seconds": 86.895,
+      "max_radius": 0.4802,
+      "steps": 40,
+      "with_input": 40,
+      "blocked_sight": 40,
+      "delegated": 2,
+      "min_hp": 20,
+      "max_hp": 20
+    },
+    {
+      "cycle": 1,
+      "first": 71,
+      "last": 109,
+      "seconds": 264.362,
+      "max_radius": 0.918,
+      "steps": 39,
+      "with_input": 27,
+      "blocked_sight": 39,
+      "delegated": 17,
+      "min_hp": 20,
+      "max_hp": 20
+    },
+    {
+      "cycle": 1,
+      "first": 203,
+      "last": 274,
+      "seconds": 76.537,
+      "max_radius": 0.8876,
+      "steps": 72,
+      "with_input": 71,
+      "blocked_sight": 20,
+      "delegated": 1,
+      "min_hp": 20,
+      "max_hp": 20
+    },
+    {
+      "cycle": 1,
+      "first": 275,
+      "last": 375,
+      "seconds": 78.127,
+      "max_radius": 0.5939,
+      "steps": 101,
+      "with_input": 100,
+      "blocked_sight": 101,
+      "delegated": 0,
+      "min_hp": 20,
+      "max_hp": 20
+    },
+    {
+      "cycle": 1,
+      "first": 376,
+      "last": 473,
+      "seconds": 77.858,
+      "max_radius": 0.9501,
+      "steps": 98,
+      "with_input": 98,
+      "blocked_sight": 49,
+      "delegated": 14,
+      "min_hp": 20,
+      "max_hp": 20
+    },
+    {
+      "cycle": 1,
+      "first": 776,
+      "last": 876,
+      "seconds": 70.045,
+      "max_radius": 0.2,
+      "steps": 101,
+      "with_input": 100,
+      "blocked_sight": 2,
+      "delegated": 4,
+      "min_hp": 15.67,
+      "max_hp": 20
+    },
+    {
+      "cycle": 2,
+      "first": 962,
+      "last": 1079,
+      "seconds": 88.377,
+      "max_radius": 0.9619,
+      "steps": 118,
+      "with_input": 117,
+      "blocked_sight": 118,
+      "delegated": 8,
+      "min_hp": 20,
+      "max_hp": 20
+    },
+    {
+      "cycle": 2,
+      "first": 1277,
+      "last": 1298,
+      "seconds": 149.179,
+      "max_radius": 0.0,
+      "steps": 22,
+      "with_input": 10,
+      "blocked_sight": 0,
+      "delegated": 0,
+      "min_hp": 20,
+      "max_hp": 20
+    },
+    {
+      "cycle": 3,
+      "first": 1356,
+      "last": 1369,
+      "seconds": 66.119,
+      "max_radius": 0.0,
+      "steps": 14,
+      "with_input": 4,
+      "blocked_sight": 0,
+      "delegated": 0,
+      "min_hp": 16.1,
+      "max_hp": 16.1
+    },
+    {
+      "cycle": 3,
+      "first": 1619,
+      "last": 1639,
+      "seconds": 80.265,
+      "max_radius": 0.4,
+      "steps": 21,
+      "with_input": 18,
+      "blocked_sight": 20,
+      "delegated": 14,
+      "min_hp": 14.33,
+      "max_hp": 20
+    },
+    {
+      "cycle": 3,
+      "first": 1663,
+      "last": 1705,
+      "seconds": 102.814,
+      "max_radius": 0.6288,
+      "steps": 43,
+      "with_input": 8,
+      "blocked_sight": 43,
+      "delegated": 19,
+      "min_hp": 20,
+      "max_hp": 20
+    }
+  ]
+}

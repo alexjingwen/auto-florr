@@ -1,0 +1,462 @@
+{
+  "original": {
+    "n": 6,
+    "free_increased": 0,
+    "space_at_any_step": 0,
+    "deaths": 0,
+    "gain": 0,
+    "far": 5,
+    "confirmed": 0,
+    "stagnant": 7
+  },
+  "variant": {
+    "n": 6,
+    "free_increased": 0,
+    "space_at_any_step": 0,
+    "deaths": 0,
+    "gain": 0,
+    "far": 6,
+    "confirmed": 0,
+    "stagnant": 8
+  },
+  "pairs": [
+    {
+      "state": "68fcc49cfe1dba",
+      "tick": 2515,
+      "arms": [
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "采集 jungle_log 距离10.4格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离10.5格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "采集 jungle_log 距离10.4格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离10.5格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "采集 jungle_log 距离10.4格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离10.5格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "采集 jungle_log 距离10.4格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离10.5格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "state": "b5339084b14eb7",
+      "tick": 8515,
+      "arms": [
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "采集 bamboo 距离2.9格可直接挖",
+              "kind": "gather",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.2,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离15.3格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "采集 bamboo 距离2.9格可直接挖",
+              "kind": "gather",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.2,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离15.3格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "左方高一格平台",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.81,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 podzol 距离1.1格可直接挖",
+              "kind": "gather",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.39,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "左方高一格平台",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 0.81,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "采集 jungle_log 距离14.6格需接近",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": true,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "state": "9e522165cb6aa5",
+      "tick": 14515,
+      "arms": [
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "采集 oak_log 距离4.6格需接近（另一列）",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": false,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 6.71,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "采集 oak_log 距离4.6格需接近（另一列）",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": false,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 6.69,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "variant",
+          "steps": [
+            {
+              "label": "采集 oak_log 距离4.6格需接近（另一列）",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": false,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 6.72,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        },
+        {
+          "policy": "original",
+          "steps": [
+            {
+              "label": "采集 oak_log 距离4.6格需接近（另一列）",
+              "kind": "gather",
+              "ok": false,
+              "gain": 0,
+              "deaths": 0,
+              "score": -0.24,
+              "confirmed": false,
+              "far": false,
+              "stagnant": true,
+              "move": 0.0,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            },
+            {
+              "label": "Lumine2自主短时机动",
+              "kind": "play",
+              "ok": true,
+              "gain": 0,
+              "deaths": 0,
+              "score": 0.0,
+              "confirmed": false,
+              "far": false,
+              "stagnant": false,
+              "move": 6.72,
+              "free0": 0,
+              "free1": 0,
+              "product": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

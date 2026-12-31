@@ -1,0 +1,11 @@
+{
+  "adapter_sha256": "eacc25d15dcd2c563b4ce63eb1871d438a70fd5cec2b2f20aff42111e0405914",
+  "trunk": "Qwen4-35B-A3B-UD-Q4_K_XL",
+  "rank": 8,
+  "scale": 0.02,
+  "parameters": "output.weight",
+  "shape": [
+    248320,
+    2048
+  ]
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "id": 32,
+    "source": "https://www.minecraft.net/en-us/article/taking-inventory-pickaxe",
+    "condition": "使用石镐时",
+    "fact": "石镐能够开采铁矿石",
+    "check": "观察铁矿石是否被成功采集掉落"
+  },
+  {
+    "id": 33,
+    "source": "https://www.minecraft.net/en-us/article/block-week-furnace",
+    "condition": "熔炉中放入待冶炼物品和燃料",
+    "fact": "冶炼时会出现进度条，完成后产出新物品",
+    "check": "观察进度条是否推进并产出新物品"
+  },
+  {
+    "id": 34,
+    "source": "https://www.minecraft.net/en-us/article/taking-inventory--shield",
+    "condition": "拥有六块木板和一个铁锭时",
+    "fact": "木板按Y形排列并在顶部放置铁锭可合成盾牌",
+    "check": "合成栏中出现盾牌即为成功"
+  },
+  {
+    "id": 35,
+    "source": "https://www.minecraft.net/en-us/article/taking-inventory--chestplate",
+    "condition": "拥有八块皮革、金锭、铁锭或钻石",
+    "fact": "胸甲可用上述任一材料在3×3合成格中合成，顶部中间留空",
+    "check": "合成格中出现胸甲成品即成功"
+  },
+  {
+    "id": 36,
+    "source": "https://www.minecraft.net/en-us/article/trial-chambers-weapons-and-armor",
+    "condition": "拥有一定时间的铁矿采集积累",
+    "fact": "全套铁护甲可在防护、耐久和易合成之间取得良好平衡，且能使用较长时间",
+    "check": "穿戴铁护甲后观察防护与耐久表现"
+  },
+  {
+    "id": 37,
+    "source": "https://www.minecraft.net/en-us/article/taking-inventory-pickaxe",
+    "condition": "使用铁镐进行开采时",
+    "fact": "铁镐能够开采钻石矿石",
+    "check": "钻石矿石被成功开采并掉落物品"
+  },
+  {
+    "id": 38,
+    "source": "https://www.minecraft.net/en-us/article/trial-chambers-weapons-and-armor",
+    "condition": "在地下深处找到钻石矿并采集足够钻石",
+    "fact": "钻石护甲是下界传送门之前可获得的最强且最耐久的防护装备",
+    "check": "采集到钻石后观察能否合成钻石护甲"
+  },
+  {
+    "id": 39,
+    "source": "https://www.minecraft.net/en-us/article/smithing-table",
+    "condition": "已拥有钻石装备且需要升级至下界合金装备",
+    "fact": "锻造台可将钻石装备升级为下界合金装备",
+    "check": "观察钻石装备是否变为下界合金装备"
+  },
+  {
+    "id": 40,
+    "source": "https://www.minecraft.net/en-us/article/caves---cliffs--part-i-out-today-java",
+    "condition": "开采可熔炼的矿石方块时",
+    "fact": "掉落的不再是矿石方块本身，而是对应的原始物品形态",
+    "check": "观察矿石被开采后掉落物是否为原始物品而非矿石方块"
+  },
+  {
+    "id": 41,
+    "source": "https://www.minecraft.net/en-us/article/block-week-furnace",
+    "condition": "使用熔炉冶炼时，煤炭或木炭是常见的燃料选择",
+    "fact": "不同燃料的燃烧效率存在差异，部分燃料效率更高",
+    "check": "观察相同数量待冶炼物品在不同燃料下是否全部完成"
+  },
+  {
+    "id": 42,
+    "source": "Java 26.1 local recipe",
+    "condition": "本机配方记录中存在以raw_iron为输入的铁锭冶炼配方",
+    "fact": "raw_iron可通过smelting工艺冶炼为iron_ingot，冶炼耗时200刻，产出经验0.7",
+    "check": "将raw_iron放入冶炼炉后观察产出是否为iron_ingot"
+  },
+  {
+    "id": 43,
+    "source": "Java 26.1 local recipe",
+    "condition": "本机26.1版本，拥有圆石、黑石或深板岩圆石及木棍",
+    "fact": "石镐可用上述任一材料按三横两竖排列在合成格中合成",
+    "check": "合成栏中出现石镐成品即为成功"
+  },
+  {
+    "id": 44,
+    "source": "Java 26.1 local recipe",
+    "condition": "本机26.1配方记录，原料标签展开为铁锭",
+    "fact": "铁镐以三横铁锭加两竖木棍的排列在合成格中合成",
+    "check": "合成结果出现铁镐即配方生效"
+  },
+  {
+    "id": 45,
+    "source": "Java 26.1 local recipe",
+    "condition": "本机Java 26.1配方解析中iron_chestplate的合成配方",
+    "fact": "iron_chestplate由8个iron_ingot经crafting_shaped工艺合成",
+    "check": "合成界面中iron_chestplate配方是否显示需要8个iron_ingot"
+  },
+  {
+    "id": 46,
+    "source": "Java 26.1 local recipe",
+    "condition": "在锻造台中以钻石镐为基底进行 smithing_transform 操作",
+    "fact": "需下界合金升级锻造模板、钻石镐和下界合金锭作为材料，产出下界合金镐",
+    "check": "观察锻造台产出是否变为下界合金镐"
+  }
+]
