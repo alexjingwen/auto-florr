@@ -1,0 +1,57 @@
+--- a/mc_interactions.js
++++ b/mc_interactions.js
+@@ -40,8 +40,13 @@
+       top:Math.max(0,...(floor.shapes||[]).map(box=>box[4])),
+       relativeHeight:floor.position.y-Math.floor(bot.entity.position.y)} : undefined;
+     for (const name of new Set(bot.inventory.items().map(item=>item.name))) {
+-      if (floor && bot.registry.blocksByName[name])
+-        options.push({kind:'place',name,at:floor.position});
++      if (floor && bot.registry.blocksByName[name]) {
++        const option={kind:'place',name,at:floor.position,baseBlock:floor.name};
++        options.push(option);
++        // Keep ordinary use available. Only the model can request secondary use.
++        if (typeof bot.setControlState==='function' && typeof bot.getControlState==='function')
++          options.push({...option,sneak:true});
++      }
+       const food=bot.registry.foodsByName?.[name];
+       if (food) options.push({kind:'eat',name,foodPoints:food.foodPoints});
+       if (bot.heldItem?.name!==name) options.push({kind:'equip',name});
+@@ -613,7 +618,17 @@
+       if (kind==='place') {
+         if (intersectsBody(at.offset(0,1,0)) || bot.blockAt(at.offset(0,1,0))?.name!=='air')
+           throw Error('placement space changed');
+-        await bot.placeBlock(bot.blockAt(at),at.scaled(0).offset(0,1,0));
++        const base=bot.blockAt(at);
++        if (!base || (option.baseBlock && base.name!==option.baseBlock))
++          throw Error('placement support changed');
++        const modifier=option.sneak===true && !bot.getControlState('sneak');
++        try {
++          if (modifier) bot.setControlState('sneak',true);
++          checkCurrent();
++          await bot.placeBlock(base,at.scaled(0).offset(0,1,0));
++        } finally {
++          if (modifier) bot.setControlState('sneak',false);
++        }
+         await bot.waitForTicks(5);
+         if (bot.blockAt(at.offset(0,1,0))?.name!==name)
+           throw Error('placement unconfirmed');
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -398,6 +398,8 @@
+                 label+='（脚下支撑，下方'+(f"{lower['depth']}格为{lower['name']}" if lower else '深度未知')+'）'
+         else:
+             label = verbs[option['kind']]+' '+name
++            if option['kind']=='place' and option.get('sneak') is True:
++                label = '潜行放置 '+name+'（避免触发支撑块交互）'
+             if option['kind']=='smeltInput':
+                 label+=f"×1 可炼{option.get('out')}，需燃料与时间"
+             if option['kind']=='smeltFuel':
+@@ -831,7 +833,7 @@
+         if not affordable(target,stock) or name==fresh.get('workstation'):
+             return None
+     matches=[i for i,o in enumerate(fresh.get('options',[])) if all(
+-        o.get(key)==target.get(key) for key in ('kind','name','at','cost','count','table','slot','support','below','out','side','level','token','amount'))]
++        o.get(key)==target.get(key) for key in ('kind','name','at','cost','count','table','slot','support','below','out','side','level','token','amount','sneak','baseBlock'))]
+     if len(matches)!=1:
+         return None
+     if target['kind']=='shore':

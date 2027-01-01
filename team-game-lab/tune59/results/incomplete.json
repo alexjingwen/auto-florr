@@ -1,0 +1,61 @@
+[
+  {
+    "scenario": "a",
+    "model": "qwen3.8-flash-next",
+    "seed": "48607d5bd7571ff19de734fbf1392bd65e04fb14298349c7d553ed73a2654f8f",
+    "start": "8f7056700c049dd04028f03366b89fa52702d06e3878ea1635ddd687fbbe4575",
+    "reason": "port_reuse",
+    "span": 3268,
+    "goal": 72000,
+    "requests": 13,
+    "first_stone_pick": null,
+    "pick_receipts": [],
+    "failures": {
+      "OSError": 3
+    }
+  },
+  {
+    "scenario": "a",
+    "model": "qwen3.8-flash-next",
+    "seed": "48607d5bd7571ff19de734fbf1392bd65e04fb14298349c7d553ed73a2654f8f",
+    "start": "8f7056700c049dd04028f03366b89fa52702d06e3878ea1635ddd687fbbe4575",
+    "reason": "memory_gate",
+    "span": 40922,
+    "goal": 72000,
+    "requests": 100,
+    "first_stone_pick": [
+      89,
+      1610.95
+    ],
+    "pick_receipts": [
+      {
+        "step": 89,
+        "item": "stone_pickaxe",
+        "quantity": 1,
+        "until": 32219,
+        "cost": {
+          "cobblestone": 3,
+          "stick": 2
+        },
+        "before": {
+          "cobblestone": 31,
+          "stick": 6,
+          "stone_pickaxe": 0
+        },
+        "after": {
+          "cobblestone": 28,
+          "stick": 4,
+          "stone_pickaxe": 1
+        },
+        "exact_cost": true,
+        "ack": true,
+        "same_life": true,
+        "verified": true
+      }
+    ],
+    "failures": {
+      "HTTPError": 1,
+      "TimeoutError": 2
+    }
+  }
+]

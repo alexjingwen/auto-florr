@@ -1,0 +1,1565 @@
+{
+  "requests": 181,
+  "answered": 180,
+  "thinking": 180,
+  "valid": 180,
+  "executed": 178,
+  "statuses": {
+    "executed": 178,
+    "stale": 2,
+    "invalid": 1
+  },
+  "commands": {
+    "move": 17,
+    "gather": 52,
+    "craft": 25,
+    "place": 5,
+    "equip": 4,
+    "delegate": 29,
+    "play": 6,
+    "wait": 40
+  },
+  "completion_tokens": [
+    222.0,
+    253
+  ],
+  "response_s": [
+    14.869,
+    45.054
+  ],
+  "submit_s": [
+    14.964,
+    46.531
+  ],
+  "cycle_s": [
+    16.803,
+    45.777
+  ],
+  "gate_s": 0,
+  "opportunities": 181,
+  "far_selected": 0,
+  "far": 0,
+  "far_sent": 0,
+  "far_targets": 0,
+  "far_confirmed": 0,
+  "far_units": 0,
+  "far_later": 0,
+  "far_failed": {},
+  "farthest": 8.5,
+  "wood_attempts": 24,
+  "wood_receipts": 21,
+  "wood": 22,
+  "crafted": {
+    "oak_planks": 9,
+    "crafting_table": 5,
+    "birch_planks": 3,
+    "stick": 4,
+    "wooden_pickaxe": 2,
+    "stone_pickaxe": 1,
+    "furnace": 1
+  },
+  "placed": {
+    "crafting_table": 5
+  },
+  "iron_offers": 0,
+  "productive": 70,
+  "held_max": [
+    "stone_pickaxe",
+    "wooden_pickaxe"
+  ],
+  "worn_max": 0,
+  "empty_or_no_change": 53,
+  "idle_visits": 47,
+  "no_dispatch": 48,
+  "waited": 40,
+  "gated": 0,
+  "end_stock": {
+    "furnace": 1,
+    "oak_log": 7,
+    "stick": 5,
+    "oak_planks": 13,
+    "dirt": 6,
+    "leaf_litter": 7,
+    "wooden_pickaxe": 1,
+    "stone_pickaxe": 1,
+    "cobblestone": 2
+  },
+  "end_gear": {},
+  "arm": "flash",
+  "span": 72009,
+  "seconds": 3600.516,
+  "clock_samples": 1648,
+  "start_tick": 49,
+  "end_tick": 58,
+  "censored": 1,
+  "deaths": 1,
+  "night_deaths": 1,
+  "death_events": [
+    {
+      "span": 14616,
+      "night": true
+    }
+  ],
+  "last_life": 1,
+  "cycles": [
+    {
+      "day": 1,
+      "deaths": 1,
+      "night_deaths": 1,
+      "requests": 68,
+      "answered": 68,
+      "thinking": 68,
+      "valid": 68,
+      "executed": 66,
+      "statuses": {
+        "executed": 66,
+        "stale": 2
+      },
+      "commands": {
+        "move": 16,
+        "gather": 15,
+        "craft": 9,
+        "place": 1,
+        "equip": 1,
+        "delegate": 11,
+        "play": 3,
+        "wait": 10
+      },
+      "completion_tokens": [
+        222.5,
+        241
+      ],
+      "response_s": [
+        13.449,
+        41.985
+      ],
+      "submit_s": [
+        13.231,
+        42.19
+      ],
+      "cycle_s": [
+        15.208,
+        44.709
+      ],
+      "gate_s": 0,
+      "opportunities": 68,
+      "far_selected": 0,
+      "far": 0,
+      "far_sent": 0,
+      "far_targets": 0,
+      "far_confirmed": 0,
+      "far_units": 0,
+      "far_later": 0,
+      "far_failed": {},
+      "farthest": 8,
+      "wood_attempts": 9,
+      "wood_receipts": 8,
+      "wood": 8,
+      "crafted": {
+        "oak_planks": 2,
+        "crafting_table": 2,
+        "birch_planks": 2,
+        "stick": 2,
+        "wooden_pickaxe": 1
+      },
+      "placed": {
+        "crafting_table": 1
+      },
+      "iron_offers": 0,
+      "productive": 19,
+      "held_max": [
+        "wooden_pickaxe"
+      ],
+      "worn_max": 0,
+      "empty_or_no_change": 30,
+      "idle_visits": 26,
+      "no_dispatch": 26,
+      "waited": 10,
+      "gated": 0,
+      "end_stock": {
+        "crafting_table": 1,
+        "stick": 1,
+        "oak_log": 1
+      },
+      "end_gear": {}
+    },
+    {
+      "day": 2,
+      "deaths": 0,
+      "night_deaths": 0,
+      "requests": 54,
+      "answered": 54,
+      "thinking": 54,
+      "valid": 54,
+      "executed": 54,
+      "statuses": {
+        "executed": 54
+      },
+      "commands": {
+        "wait": 13,
+        "delegate": 12,
+        "gather": 14,
+        "equip": 1,
+        "place": 3,
+        "craft": 11
+      },
+      "completion_tokens": [
+        225.0,
+        261
+      ],
+      "response_s": [
+        16.631,
+        47.247
+      ],
+      "submit_s": [
+        16.757,
+        47.437
+      ],
+      "cycle_s": [
+        19.081,
+        51.902
+      ],
+      "gate_s": 0,
+      "opportunities": 54,
+      "far_selected": 0,
+      "far": 0,
+      "far_sent": 0,
+      "far_targets": 0,
+      "far_confirmed": 0,
+      "far_units": 0,
+      "far_later": 0,
+      "far_failed": {},
+      "farthest": 8.5,
+      "wood_attempts": 12,
+      "wood_receipts": 11,
+      "wood": 12,
+      "crafted": {
+        "oak_planks": 7,
+        "stick": 1,
+        "wooden_pickaxe": 1,
+        "crafting_table": 2
+      },
+      "placed": {
+        "crafting_table": 3
+      },
+      "iron_offers": 0,
+      "productive": 25,
+      "held_max": [],
+      "worn_max": 0,
+      "empty_or_no_change": 12,
+      "idle_visits": 11,
+      "no_dispatch": 11,
+      "waited": 13,
+      "gated": 0,
+      "end_stock": {
+        "stick": 3,
+        "oak_log": 6,
+        "wooden_pickaxe": 1,
+        "oak_planks": 15
+      },
+      "end_gear": {}
+    },
+    {
+      "day": 3,
+      "deaths": 0,
+      "night_deaths": 0,
+      "requests": 59,
+      "answered": 58,
+      "thinking": 58,
+      "valid": 58,
+      "executed": 58,
+      "statuses": {
+        "executed": 58,
+        "invalid": 1
+      },
+      "commands": {
+        "wait": 17,
+        "gather": 23,
+        "delegate": 6,
+        "play": 3,
+        "craft": 5,
+        "equip": 2,
+        "place": 1,
+        "move": 1
+      },
+      "completion_tokens": [
+        222.0,
+        246
+      ],
+      "response_s": [
+        15.306,
+        43.429
+      ],
+      "submit_s": [
+        15.476,
+        43.645
+      ],
+      "cycle_s": [
+        17.594,
+        45.777
+      ],
+      "gate_s": 0,
+      "opportunities": 59,
+      "far_selected": 0,
+      "far": 0,
+      "far_sent": 0,
+      "far_targets": 0,
+      "far_confirmed": 0,
+      "far_units": 0,
+      "far_later": 0,
+      "far_failed": {},
+      "farthest": 8.2,
+      "wood_attempts": 3,
+      "wood_receipts": 2,
+      "wood": 2,
+      "crafted": {
+        "birch_planks": 1,
+        "crafting_table": 1,
+        "stone_pickaxe": 1,
+        "stick": 1,
+        "furnace": 1
+      },
+      "placed": {
+        "crafting_table": 1
+      },
+      "iron_offers": 0,
+      "productive": 26,
+      "held_max": [
+        "stone_pickaxe",
+        "wooden_pickaxe"
+      ],
+      "worn_max": 0,
+      "empty_or_no_change": 11,
+      "idle_visits": 10,
+      "no_dispatch": 11,
+      "waited": 17,
+      "gated": 0,
+      "end_stock": {
+        "furnace": 1,
+        "oak_log": 7,
+        "stick": 5,
+        "oak_planks": 13,
+        "dirt": 6,
+        "leaf_litter": 7,
+        "wooden_pickaxe": 1,
+        "stone_pickaxe": 1,
+        "cobblestone": 2
+      },
+      "end_gear": {}
+    }
+  ],
+  "loops": [
+    {
+      "first": 1,
+      "last": 9,
+      "n": 9,
+      "kind": "move",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 26,
+      "last": 28,
+      "n": 3,
+      "kind": "delegate",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 32,
+      "last": 35,
+      "n": 4,
+      "kind": "delegate",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 53,
+      "last": 55,
+      "n": 3,
+      "kind": "play",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 70,
+      "last": 74,
+      "n": 5,
+      "kind": "delegate",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 90,
+      "last": 92,
+      "n": 3,
+      "kind": "delegate",
+      "item": "",
+      "outcome": "gain",
+      "next_gain": 93
+    },
+    {
+      "first": 126,
+      "last": 130,
+      "n": 5,
+      "kind": "delegate",
+      "item": "",
+      "outcome": "gain",
+      "next_gain": 131
+    },
+    {
+      "first": 132,
+      "last": 134,
+      "n": 3,
+      "kind": "play",
+      "item": "",
+      "outcome": "gain",
+      "next_gain": 136
+    }
+  ],
+  "stalls": [
+    {
+      "first": 1,
+      "last": 10,
+      "n": 10,
+      "seconds": 169.1,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 25,
+      "last": 42,
+      "n": 18,
+      "seconds": 333.8,
+      "wait": 1,
+      "expired": 1
+    },
+    {
+      "first": 53,
+      "last": 60,
+      "n": 8,
+      "seconds": 126.6,
+      "wait": 3,
+      "expired": 0
+    },
+    {
+      "first": 62,
+      "last": 78,
+      "n": 17,
+      "seconds": 364.1,
+      "wait": 9,
+      "expired": 0
+    },
+    {
+      "first": 107,
+      "last": 117,
+      "n": 11,
+      "seconds": 241.5,
+      "wait": 9,
+      "expired": 0
+    },
+    {
+      "first": 125,
+      "last": 130,
+      "n": 6,
+      "seconds": 133.0,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 156,
+      "last": 169,
+      "n": 14,
+      "seconds": 265.3,
+      "wait": 13,
+      "expired": 0
+    }
+  ],
+  "milestones": [
+    {
+      "step": 11,
+      "span": 3655,
+      "life": 0,
+      "event": "near_log"
+    },
+    {
+      "step": 14,
+      "span": 4555,
+      "life": 0,
+      "event": "craft:oak_planks"
+    },
+    {
+      "step": 15,
+      "span": 4761,
+      "life": 0,
+      "event": "craft:crafting_table"
+    },
+    {
+      "step": 15,
+      "span": 4761,
+      "life": 0,
+      "event": "inventory:crafting_table"
+    },
+    {
+      "step": 16,
+      "span": 5003,
+      "life": 0,
+      "event": "place:crafting_table"
+    },
+    {
+      "step": 17,
+      "span": 5239,
+      "life": 0,
+      "event": "craft:birch_planks"
+    },
+    {
+      "step": 18,
+      "span": 5436,
+      "life": 0,
+      "event": "craft:stick"
+    },
+    {
+      "step": 24,
+      "span": 7682,
+      "life": 0,
+      "event": "craft:wooden_pickaxe"
+    },
+    {
+      "step": 24,
+      "span": 7682,
+      "life": 0,
+      "event": "inventory:wooden_pickaxe"
+    },
+    {
+      "step": 25,
+      "span": 7935,
+      "life": 0,
+      "event": "held:wooden_pickaxe"
+    },
+    {
+      "step": 145,
+      "span": 57055,
+      "life": 1,
+      "event": "inventory:cobblestone"
+    },
+    {
+      "step": 155,
+      "span": 60828,
+      "life": 1,
+      "event": "craft:stone_pickaxe"
+    },
+    {
+      "step": 155,
+      "span": 60828,
+      "life": 1,
+      "event": "inventory:stone_pickaxe"
+    },
+    {
+      "step": 171,
+      "span": 66955,
+      "life": 1,
+      "event": "held:stone_pickaxe"
+    },
+    {
+      "step": 177,
+      "span": 69909,
+      "life": 1,
+      "event": "craft:furnace"
+    },
+    {
+      "step": 177,
+      "span": 69909,
+      "life": 1,
+      "event": "inventory:furnace"
+    }
+  ],
+  "frames": 232,
+  "urgent_frames": 12,
+  "view_modes": {
+    "offscreen": 232
+  },
+  "idle_frames": 216,
+  "frame_time": [
+    0.592,
+    0.772
+  ],
+  "memory": {
+    "n": 1198,
+    "peak": 0.8236,
+    "pressure": 1,
+    "wired": 166.84,
+    "disk_min": 123.81,
+    "swap_start": 3819.88,
+    "swap_peak": 3819.88,
+    "swap_end": 3819.88
+  },
+  "resource_waits": 0,
+  "sampled_tps": 20.0,
+  "wraps": 3,
+  "max_gap_s": 7.366,
+  "life_at_end": 1,
+  "final_unfinished": [
+    {
+      "i": 182,
+      "think": true,
+      "ms": 14497
+    }
+  ],
+  "identity": {
+    "scenario": "b",
+    "keep": false,
+    "effort": "high",
+    "budget": 144,
+    "arm": "flash",
+    "goal": 72000,
+    "app": "ac217ca33bebad13c300e3e5e80339f7d25bbfad20e962dac4d186ec3c24a342",
+    "code": "de8402f1e5fd4ab67c9ad47dd9401360522465b06578c4f0196ed63bedacfc49",
+    "model": "qwen3.8-flash-next",
+    "start": "6b12bd2f21d5c5afb434aa7cc21c0862a50781e1f8d7650cc7d0c26398ae92ae",
+    "tick": 49,
+    "mission": "4ccd0d8af85dbc1daa17d128a81315689ca803738d54991005e5e38a6522b3fe",
+    "knowledge": "a3023e5091f49bf01a6d18dc6ab01d7c6b247543be2ca2cdf554a5762277402f",
+    "seed": "4f67f30913b21c4061318b8573d322e58b126a6ce8210a3a0faf4dec350de8ca",
+    "kb": 46,
+    "nodes": 7,
+    "options": 12,
+    "prompt_hash": "ee2a99e644d1498d94d40a4c8a05d78c8852521fe1f4a15b58d569dad57857f4"
+  },
+  "stages": {
+    "table_place_attempts": 5,
+    "table_place_ack": 5,
+    "table_place_debit": 5,
+    "first_wood_held": [
+      25,
+      396.75
+    ],
+    "first_cobble": [
+      145,
+      2852.75
+    ],
+    "stone_gathers": 13,
+    "cobble_receipts": 12,
+    "cobble_gathered": 13,
+    "wood_available": 181,
+    "wood_selected": 24,
+    "visual": 52,
+    "visual_no_input": 47,
+    "visual_move_1": 0,
+    "dirt_gravel": 2,
+    "table_offers": 35,
+    "station_obs": 90,
+    "wood_pick_offers": 42,
+    "furnace_access": 0,
+    "iron_input_offers": 0,
+    "iron_resource_obs": 0,
+    "iron_in_bag": 0,
+    "made": {
+      "oak_planks": 9,
+      "crafting_table": 5,
+      "birch_planks": 3,
+      "stick": 4,
+      "wooden_pickaxe": 2,
+      "stone_pickaxe": 1,
+      "furnace": 1
+    },
+    "first_wood_pick": [
+      24,
+      384.1
+    ],
+    "first_stone_pick": [
+      155,
+      3041.4
+    ],
+    "first_stone_held": [
+      171,
+      3347.75
+    ],
+    "first_furnace": [
+      177,
+      3495.45
+    ],
+    "first_use_stone": [
+      174,
+      3426.0
+    ],
+    "stone_pick_offers": 8,
+    "stone_held": 11,
+    "iron_mine_offers": 0,
+    "iron_tool_gaps": 0,
+    "metal_offers": 0,
+    "raw_gains": 0,
+    "ingot_gains": 0,
+    "iron_crafted": [],
+    "iron_worn": 0,
+    "furnace_placed": 0,
+    "smelt_actions": 0,
+    "recraft": 9,
+    "recraft_stick": 3,
+    "verified_craft": 25,
+    "gross_verified": [
+      14.869,
+      45.054
+    ],
+    "backend_verified": [
+      14.095,
+      21.825
+    ],
+    "host_wait_s": 565.32,
+    "host_wait_turns": 20
+  },
+  "recovery": [
+    {
+      "life": 1,
+      "observed_s": 2869.2,
+      "wood_s": 168.45,
+      "crafted_pick_s": 884.15,
+      "held_pick_s": 2076.05
+    }
+  ],
+  "craft_evidence": [
+    {
+      "step": 14,
+      "item": "oak_planks",
+      "quantity": 4,
+      "until": 4555,
+      "cost": {
+        "oak_log": 1
+      },
+      "before": {
+        "oak_log": 1,
+        "oak_planks": 0
+      },
+      "after": {
+        "oak_log": 0,
+        "oak_planks": 4
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 15,
+      "item": "crafting_table",
+      "quantity": 1,
+      "until": 4761,
+      "cost": {
+        "oak_planks": 4
+      },
+      "before": {
+        "crafting_table": 0,
+        "oak_planks": 4
+      },
+      "after": {
+        "crafting_table": 1,
+        "oak_planks": 0
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 17,
+      "item": "birch_planks",
+      "quantity": 4,
+      "until": 5239,
+      "cost": {
+        "birch_log": 1
+      },
+      "before": {
+        "birch_log": 2,
+        "birch_planks": 0
+      },
+      "after": {
+        "birch_log": 1,
+        "birch_planks": 4
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 18,
+      "item": "stick",
+      "quantity": 4,
+      "until": 5436,
+      "cost": {
+        "birch_planks": 2
+      },
+      "before": {
+        "birch_planks": 4,
+        "stick": 0
+      },
+      "after": {
+        "birch_planks": 2,
+        "stick": 4
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 19,
+      "item": "stick",
+      "quantity": 4,
+      "until": 5754,
+      "cost": {
+        "birch_planks": 2
+      },
+      "before": {
+        "birch_planks": 2,
+        "stick": 4
+      },
+      "after": {
+        "birch_planks": 0,
+        "stick": 8
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 23,
+      "item": "birch_planks",
+      "quantity": 4,
+      "until": 7435,
+      "cost": {
+        "birch_log": 1
+      },
+      "before": {
+        "birch_log": 4,
+        "birch_planks": 0
+      },
+      "after": {
+        "birch_log": 3,
+        "birch_planks": 4
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 24,
+      "item": "wooden_pickaxe",
+      "quantity": 1,
+      "until": 7682,
+      "cost": {
+        "birch_planks": 3,
+        "stick": 2
+      },
+      "before": {
+        "birch_planks": 4,
+        "stick": 8,
+        "wooden_pickaxe": 0
+      },
+      "after": {
+        "birch_planks": 1,
+        "stick": 6,
+        "wooden_pickaxe": 1
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 51,
+      "item": "oak_planks",
+      "quantity": 4,
+      "until": 18333,
+      "cost": {
+        "oak_log": 1
+      },
+      "before": {
+        "oak_log": 1,
+        "oak_planks": 0
+      },
+      "after": {
+        "oak_log": 0,
+        "oak_planks": 4
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 52,
+      "item": "crafting_table",
+      "quantity": 1,
+      "until": 18648,
+      "cost": {
+        "oak_planks": 4
+      },
+      "before": {
+        "crafting_table": 0,
+        "oak_planks": 4
+      },
+      "after": {
+        "crafting_table": 1,
+        "oak_planks": 0
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 80,
+      "item": "oak_planks",
+      "quantity": 4,
+      "until": 29370,
+      "cost": {
+        "oak_log": 1
+      },
+      "before": {
+        "oak_log": 1,
+        "oak_planks": 0
+      },
+      "after": {
+        "oak_log": 0,
+        "oak_planks": 4
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 85,
+      "item": "oak_planks",
+      "quantity": 4,
+      "until": 30788,
+      "cost": {
+        "oak_log": 1
+      },
+      "before": {
+        "oak_log": 4,
+        "oak_planks": 4
+      },
+      "after": {
+        "oak_log": 3,
+        "oak_planks": 8
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 87,
+      "item": "stick",
+      "quantity": 4,
+      "until": 32046,
+      "cost": {
+        "oak_planks": 2
+      },
+      "before": {
+        "oak_planks": 8,
+        "stick": 1
+      },
+      "after": {
+        "oak_planks": 6,
+        "stick": 5
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 88,
+      "item": "wooden_pickaxe",
+      "quantity": 1,
+      "until": 32299,
+      "cost": {
+        "oak_planks": 3,
+        "stick": 2
+      },
+      "before": {
+        "oak_planks": 6,
+        "stick": 5,
+        "wooden_pickaxe": 0
+      },
+      "after": {
+        "oak_planks": 3,
+        "stick": 3,
+        "wooden_pickaxe": 1
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 95,
+      "item": "oak_planks",
+      "quantity": 4,
+      "until": 35398,
+      "cost": {
+        "oak_log": 1
+      },
+      "before": {
+        "oak_log": 7,
+        "oak_planks": 3
+      },
+      "after": {
+        "oak_log": 6,
+        "oak_planks": 7
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 96,
+      "item": "crafting_table",
+      "quantity": 1,
+      "until": 35789,
+      "cost": {
+        "oak_planks": 4
+      },
+      "before": {
+        "crafting_table": 0,
+        "oak_planks": 7
+      },
+      "after": {
+        "crafting_table": 1,
+        "oak_planks": 3
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 103,
+      "item": "oak_planks",
+      "quantity": 4,
+      "until": 39374,
+      "cost": {
+        "oak_log": 1
+      },
+      "before": {
+        "oak_log": 9,
+        "oak_planks": 3
+      },
+      "after": {
+        "oak_log": 8,
+        "oak_planks": 7
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 104,
+      "item": "oak_planks",
+      "quantity": 4,
+      "until": 39693,
+      "cost": {
+        "oak_log": 1
+      },
+      "before": {
+        "oak_log": 8,
+        "oak_planks": 7
+      },
+      "after": {
+        "oak_log": 7,
+        "oak_planks": 11
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 105,
+      "item": "oak_planks",
+      "quantity": 4,
+      "until": 40075,
+      "cost": {
+        "oak_log": 1
+      },
+      "before": {
+        "oak_log": 7,
+        "oak_planks": 11
+      },
+      "after": {
+        "oak_log": 6,
+        "oak_planks": 15
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 106,
+      "item": "oak_planks",
+      "quantity": 4,
+      "until": 40401,
+      "cost": {
+        "oak_log": 1
+      },
+      "before": {
+        "oak_log": 6,
+        "oak_planks": 15
+      },
+      "after": {
+        "oak_log": 5,
+        "oak_planks": 19
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 119,
+      "item": "crafting_table",
+      "quantity": 1,
+      "until": 46662,
+      "cost": {
+        "oak_planks": 4
+      },
+      "before": {
+        "crafting_table": 0,
+        "oak_planks": 19
+      },
+      "after": {
+        "crafting_table": 1,
+        "oak_planks": 15
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 136,
+      "item": "birch_planks",
+      "quantity": 4,
+      "until": 53604,
+      "cost": {
+        "birch_log": 1
+      },
+      "before": {
+        "birch_log": 1,
+        "birch_planks": 0
+      },
+      "after": {
+        "birch_log": 0,
+        "birch_planks": 4
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 152,
+      "item": "crafting_table",
+      "quantity": 1,
+      "until": 59413,
+      "cost": {
+        "birch_planks": 4
+      },
+      "before": {
+        "birch_planks": 4,
+        "crafting_table": 0
+      },
+      "after": {
+        "birch_planks": 0,
+        "crafting_table": 1
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 155,
+      "item": "stone_pickaxe",
+      "quantity": 1,
+      "until": 60828,
+      "cost": {
+        "cobblestone": 3,
+        "stick": 2
+      },
+      "before": {
+        "cobblestone": 8,
+        "stick": 3,
+        "stone_pickaxe": 0
+      },
+      "after": {
+        "cobblestone": 5,
+        "stick": 1,
+        "stone_pickaxe": 1
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 170,
+      "item": "stick",
+      "quantity": 4,
+      "until": 66502,
+      "cost": {
+        "oak_planks": 2
+      },
+      "before": {
+        "oak_planks": 15,
+        "stick": 1
+      },
+      "after": {
+        "oak_planks": 0,
+        "stick": 5
+      },
+      "exact_cost": false,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 177,
+      "item": "furnace",
+      "quantity": 1,
+      "until": 69909,
+      "cost": {
+        "cobblestone": 8
+      },
+      "before": {
+        "cobblestone": 8,
+        "furnace": 0
+      },
+      "after": {
+        "cobblestone": 0,
+        "furnace": 1
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    }
+  ],
+  "stages_per_cycle": [
+    {
+      "table_place_attempts": 1,
+      "table_place_ack": 1,
+      "table_place_debit": 1,
+      "first_wood_held": [
+        25,
+        396.75
+      ],
+      "first_cobble": null,
+      "stone_gathers": 0,
+      "cobble_receipts": 0,
+      "cobble_gathered": 0,
+      "wood_available": 68,
+      "wood_selected": 9,
+      "visual": 30,
+      "visual_no_input": 26,
+      "visual_move_1": 0,
+      "dirt_gravel": 0,
+      "table_offers": 2,
+      "station_obs": 25,
+      "wood_pick_offers": 1,
+      "furnace_access": 0,
+      "iron_input_offers": 0,
+      "iron_resource_obs": 0,
+      "iron_in_bag": 0,
+      "made": {
+        "oak_planks": 2,
+        "crafting_table": 2,
+        "birch_planks": 2,
+        "stick": 2,
+        "wooden_pickaxe": 1
+      },
+      "first_wood_pick": [
+        24,
+        384.1
+      ],
+      "first_stone_pick": null,
+      "first_stone_held": null,
+      "first_furnace": null,
+      "first_use_stone": null,
+      "stone_pick_offers": 0,
+      "stone_held": 0,
+      "iron_mine_offers": 0,
+      "iron_tool_gaps": 0,
+      "metal_offers": 0,
+      "raw_gains": 0,
+      "ingot_gains": 0,
+      "iron_crafted": [],
+      "iron_worn": 0,
+      "furnace_placed": 0,
+      "smelt_actions": 0,
+      "recraft": 1,
+      "recraft_stick": 1,
+      "verified_craft": 9,
+      "gross_verified": [
+        13.449,
+        41.985
+      ],
+      "backend_verified": [
+        12.515,
+        20.535
+      ],
+      "host_wait_s": 175.72,
+      "host_wait_turns": 6
+    },
+    {
+      "table_place_attempts": 3,
+      "table_place_ack": 3,
+      "table_place_debit": 3,
+      "first_wood_held": null,
+      "first_cobble": null,
+      "stone_gathers": 0,
+      "cobble_receipts": 0,
+      "cobble_gathered": 0,
+      "wood_available": 54,
+      "wood_selected": 12,
+      "visual": 12,
+      "visual_no_input": 11,
+      "visual_move_1": 0,
+      "dirt_gravel": 0,
+      "table_offers": 18,
+      "station_obs": 21,
+      "wood_pick_offers": 13,
+      "furnace_access": 0,
+      "iron_input_offers": 0,
+      "iron_resource_obs": 0,
+      "iron_in_bag": 0,
+      "made": {
+        "oak_planks": 7,
+        "stick": 1,
+        "wooden_pickaxe": 1,
+        "crafting_table": 2
+      },
+      "first_wood_pick": [
+        88,
+        1614.95
+      ],
+      "first_stone_pick": null,
+      "first_stone_held": null,
+      "first_furnace": null,
+      "first_use_stone": null,
+      "stone_pick_offers": 0,
+      "stone_held": 0,
+      "iron_mine_offers": 0,
+      "iron_tool_gaps": 0,
+      "metal_offers": 0,
+      "raw_gains": 0,
+      "ingot_gains": 0,
+      "iron_crafted": [],
+      "iron_worn": 0,
+      "furnace_placed": 0,
+      "smelt_actions": 0,
+      "recraft": 7,
+      "recraft_stick": 1,
+      "verified_craft": 11,
+      "gross_verified": [
+        16.631,
+        47.247
+      ],
+      "backend_verified": [
+        15.531,
+        20.641
+      ],
+      "host_wait_s": 216.71,
+      "host_wait_turns": 7
+    },
+    {
+      "table_place_attempts": 1,
+      "table_place_ack": 1,
+      "table_place_debit": 1,
+      "first_wood_held": [
+        144,
+        2806.85
+      ],
+      "first_cobble": [
+        145,
+        2852.75
+      ],
+      "stone_gathers": 13,
+      "cobble_receipts": 12,
+      "cobble_gathered": 13,
+      "wood_available": 59,
+      "wood_selected": 3,
+      "visual": 10,
+      "visual_no_input": 10,
+      "visual_move_1": 0,
+      "dirt_gravel": 2,
+      "table_offers": 15,
+      "station_obs": 44,
+      "wood_pick_offers": 28,
+      "furnace_access": 0,
+      "iron_input_offers": 0,
+      "iron_resource_obs": 0,
+      "iron_in_bag": 0,
+      "made": {
+        "birch_planks": 1,
+        "crafting_table": 1,
+        "stone_pickaxe": 1,
+        "stick": 1,
+        "furnace": 1
+      },
+      "first_wood_pick": null,
+      "first_stone_pick": [
+        155,
+        3041.4
+      ],
+      "first_stone_held": [
+        171,
+        3347.75
+      ],
+      "first_furnace": [
+        177,
+        3495.45
+      ],
+      "first_use_stone": [
+        174,
+        3426.0
+      ],
+      "stone_pick_offers": 8,
+      "stone_held": 11,
+      "iron_mine_offers": 0,
+      "iron_tool_gaps": 0,
+      "metal_offers": 0,
+      "raw_gains": 0,
+      "ingot_gains": 0,
+      "iron_crafted": [],
+      "iron_worn": 0,
+      "furnace_placed": 0,
+      "smelt_actions": 0,
+      "recraft": 1,
+      "recraft_stick": 1,
+      "verified_craft": 5,
+      "gross_verified": [
+        15.306,
+        43.429
+      ],
+      "backend_verified": [
+        14.914,
+        22.365
+      ],
+      "host_wait_s": 172.9,
+      "host_wait_turns": 7
+    }
+  ],
+  "initial_stock": {},
+  "initial_gear": {},
+  "initial_health": 20,
+  "initial_food": 20,
+  "initial_free": 36,
+  "preexisting_pick": 0,
+  "host_events": {
+    "launch": 21,
+    "ready": 21,
+    "reserve": 19,
+    "yield": 1,
+    "exit": 1
+  },
+  "verified_response_s": [
+    14.869,
+    45.054
+  ],
+  "missing_think": {
+    "HTTPError": 1
+  },
+  "vision_choices": 52,
+  "longest_no_gain_s": 477.75,
+  "final_no_gain_s": 20.9,
+  "last_wood_s": 2573.4,
+  "longest_no_wood_s": 1026.6,
+  "far_steps": [],
+  "loop_outcomes": {
+    "no_gain": 5,
+    "gain": 3
+  },
+  "max_stall_s": 364.1,
+  "resource_alerts": {},
+  "work_by_day": [
+    {
+      "day": 1,
+      "equip_pick_available": 1,
+      "equip_pick_selected": 1,
+      "stone_material_offers": 0,
+      "held_tools": [
+        "wooden_pickaxe"
+      ],
+      "final_inventory": {
+        "crafting_table": 1,
+        "stick": 1,
+        "oak_log": 1
+      },
+      "gear": {},
+      "verified_s": [
+        13.449,
+        41.985
+      ],
+      "active_far_chances": 66
+    },
+    {
+      "day": 2,
+      "equip_pick_available": 34,
+      "equip_pick_selected": 0,
+      "stone_material_offers": 0,
+      "held_tools": [],
+      "final_inventory": {
+        "stick": 3,
+        "oak_log": 6,
+        "wooden_pickaxe": 1,
+        "oak_planks": 15
+      },
+      "gear": {},
+      "verified_s": [
+        16.631,
+        47.247
+      ],
+      "active_far_chances": 54
+    },
+    {
+      "day": 3,
+      "equip_pick_available": 49,
+      "equip_pick_selected": 2,
+      "stone_material_offers": 20,
+      "held_tools": [
+        "stone_pickaxe",
+        "wooden_pickaxe"
+      ],
+      "final_inventory": {
+        "furnace": 1,
+        "oak_log": 7,
+        "stick": 5,
+        "oak_planks": 13,
+        "dirt": 6,
+        "leaf_litter": 7,
+        "wooden_pickaxe": 1,
+        "stone_pickaxe": 1,
+        "cobblestone": 2
+      },
+      "gear": {},
+      "verified_s": [
+        15.306,
+        43.429
+      ],
+      "active_far_chances": 58
+    }
+  ]
+}

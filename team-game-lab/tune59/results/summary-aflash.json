@@ -1,0 +1,808 @@
+{
+  "requests": 193,
+  "answered": 193,
+  "thinking": 193,
+  "valid": 193,
+  "executed": 193,
+  "statuses": {
+    "executed": 193
+  },
+  "commands": {
+    "gather": 65,
+    "delegate": 20,
+    "move": 24,
+    "clear": 18,
+    "place": 26,
+    "wait": 29,
+    "play": 11
+  },
+  "completion_tokens": [
+    222,
+    246
+  ],
+  "response_s": [
+    12.245,
+    49.307
+  ],
+  "submit_s": [
+    12.364,
+    49.532
+  ],
+  "cycle_s": [
+    14.384,
+    51.652
+  ],
+  "gate_s": 0,
+  "opportunities": 193,
+  "far_selected": 0,
+  "far": 0,
+  "far_sent": 0,
+  "far_targets": 0,
+  "far_confirmed": 0,
+  "far_units": 0,
+  "far_later": 0,
+  "far_failed": {},
+  "farthest": null,
+  "wood_attempts": 3,
+  "wood_receipts": 0,
+  "wood": 0,
+  "crafted": {},
+  "placed": {
+    "dirt": 26
+  },
+  "iron_offers": 0,
+  "productive": 49,
+  "held_max": [],
+  "worn_max": 0,
+  "empty_or_no_change": 56,
+  "idle_visits": 31,
+  "no_dispatch": 31,
+  "waited": 29,
+  "gated": 0,
+  "end_stock": {
+    "leaf_litter": 2,
+    "dirt": 29
+  },
+  "end_gear": {},
+  "arm": "flash",
+  "span": 72009,
+  "seconds": 3600.502,
+  "clock_samples": 1647,
+  "start_tick": 49,
+  "end_tick": 58,
+  "censored": 1,
+  "deaths": 0,
+  "night_deaths": 0,
+  "death_events": [],
+  "last_life": 0,
+  "cycles": [
+    {
+      "day": 1,
+      "deaths": 0,
+      "night_deaths": 0,
+      "requests": 66,
+      "answered": 66,
+      "thinking": 66,
+      "valid": 66,
+      "executed": 66,
+      "statuses": {
+        "executed": 66
+      },
+      "commands": {
+        "gather": 29,
+        "delegate": 8,
+        "move": 6,
+        "clear": 2,
+        "place": 16,
+        "wait": 5
+      },
+      "completion_tokens": [
+        226.0,
+        249
+      ],
+      "response_s": [
+        12.346,
+        49.307
+      ],
+      "submit_s": [
+        12.514,
+        49.532
+      ],
+      "cycle_s": [
+        14.104,
+        51.36
+      ],
+      "gate_s": 0,
+      "opportunities": 66,
+      "far_selected": 0,
+      "far": 0,
+      "far_sent": 0,
+      "far_targets": 0,
+      "far_confirmed": 0,
+      "far_units": 0,
+      "far_later": 0,
+      "far_failed": {},
+      "farthest": null,
+      "wood_attempts": 1,
+      "wood_receipts": 0,
+      "wood": 0,
+      "crafted": {},
+      "placed": {
+        "dirt": 16
+      },
+      "iron_offers": 0,
+      "productive": 26,
+      "held_max": [],
+      "worn_max": 0,
+      "empty_or_no_change": 14,
+      "idle_visits": 10,
+      "no_dispatch": 10,
+      "waited": 5,
+      "gated": 0,
+      "end_stock": {
+        "leaf_litter": 2,
+        "dirt": 10
+      },
+      "end_gear": {}
+    },
+    {
+      "day": 2,
+      "deaths": 0,
+      "night_deaths": 0,
+      "requests": 63,
+      "answered": 63,
+      "thinking": 63,
+      "valid": 63,
+      "executed": 63,
+      "statuses": {
+        "executed": 63
+      },
+      "commands": {
+        "wait": 24,
+        "move": 12,
+        "gather": 11,
+        "clear": 5,
+        "delegate": 3,
+        "place": 6,
+        "play": 2
+      },
+      "completion_tokens": [
+        222,
+        236
+      ],
+      "response_s": [
+        12.788,
+        50.223
+      ],
+      "submit_s": [
+        12.925,
+        50.513
+      ],
+      "cycle_s": [
+        15.204,
+        51.652
+      ],
+      "gate_s": 0,
+      "opportunities": 63,
+      "far_selected": 0,
+      "far": 0,
+      "far_sent": 0,
+      "far_targets": 0,
+      "far_confirmed": 0,
+      "far_units": 0,
+      "far_later": 0,
+      "far_failed": {},
+      "farthest": null,
+      "wood_attempts": 0,
+      "wood_receipts": 0,
+      "wood": 0,
+      "crafted": {},
+      "placed": {
+        "dirt": 6
+      },
+      "iron_offers": 0,
+      "productive": 7,
+      "held_max": [],
+      "worn_max": 0,
+      "empty_or_no_change": 16,
+      "idle_visits": 12,
+      "no_dispatch": 12,
+      "waited": 24,
+      "gated": 0,
+      "end_stock": {
+        "leaf_litter": 2,
+        "dirt": 11
+      },
+      "end_gear": {}
+    },
+    {
+      "day": 3,
+      "deaths": 0,
+      "night_deaths": 0,
+      "requests": 64,
+      "answered": 64,
+      "thinking": 64,
+      "valid": 64,
+      "executed": 64,
+      "statuses": {
+        "executed": 64
+      },
+      "commands": {
+        "play": 9,
+        "gather": 25,
+        "clear": 11,
+        "delegate": 9,
+        "move": 6,
+        "place": 4
+      },
+      "completion_tokens": [
+        218.5,
+        240
+      ],
+      "response_s": [
+        11.495,
+        45.597
+      ],
+      "submit_s": [
+        11.603,
+        45.841
+      ],
+      "cycle_s": [
+        14.479,
+        50.817
+      ],
+      "gate_s": 0,
+      "opportunities": 64,
+      "far_selected": 0,
+      "far": 0,
+      "far_sent": 0,
+      "far_targets": 0,
+      "far_confirmed": 0,
+      "far_units": 0,
+      "far_later": 0,
+      "far_failed": {},
+      "farthest": null,
+      "wood_attempts": 2,
+      "wood_receipts": 0,
+      "wood": 0,
+      "crafted": {},
+      "placed": {
+        "dirt": 4
+      },
+      "iron_offers": 0,
+      "productive": 16,
+      "held_max": [],
+      "worn_max": 0,
+      "empty_or_no_change": 26,
+      "idle_visits": 9,
+      "no_dispatch": 9,
+      "waited": 0,
+      "gated": 0,
+      "end_stock": {
+        "leaf_litter": 2,
+        "dirt": 29
+      },
+      "end_gear": {}
+    }
+  ],
+  "loops": [
+    {
+      "first": 3,
+      "last": 5,
+      "n": 3,
+      "kind": "move",
+      "item": "",
+      "outcome": "gain",
+      "next_gain": 6
+    },
+    {
+      "first": 71,
+      "last": 77,
+      "n": 7,
+      "kind": "move",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 81,
+      "last": 83,
+      "n": 3,
+      "kind": "move",
+      "item": "",
+      "outcome": "gain",
+      "next_gain": 87
+    },
+    {
+      "first": 128,
+      "last": 136,
+      "n": 9,
+      "kind": "play",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 143,
+      "last": 146,
+      "n": 4,
+      "kind": "clear",
+      "item": "copper_ore",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 162,
+      "last": 164,
+      "n": 3,
+      "kind": "delegate",
+      "item": "",
+      "outcome": "gain",
+      "next_gain": 165
+    }
+  ],
+  "stalls": [
+    {
+      "first": 1,
+      "last": 5,
+      "n": 5,
+      "seconds": 86.0,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 18,
+      "last": 23,
+      "n": 6,
+      "seconds": 119.1,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 25,
+      "last": 32,
+      "n": 8,
+      "seconds": 153.4,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 46,
+      "last": 50,
+      "n": 5,
+      "seconds": 120.9,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 56,
+      "last": 62,
+      "n": 7,
+      "seconds": 133.4,
+      "wait": 5,
+      "expired": 0
+    },
+    {
+      "first": 71,
+      "last": 86,
+      "n": 16,
+      "seconds": 256.9,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 89,
+      "last": 104,
+      "n": 16,
+      "seconds": 324.3,
+      "wait": 4,
+      "expired": 0
+    },
+    {
+      "first": 106,
+      "last": 112,
+      "n": 7,
+      "seconds": 148.8,
+      "wait": 6,
+      "expired": 0
+    },
+    {
+      "first": 115,
+      "last": 136,
+      "n": 22,
+      "seconds": 435.6,
+      "wait": 13,
+      "expired": 0
+    },
+    {
+      "first": 141,
+      "last": 153,
+      "n": 13,
+      "seconds": 238.4,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 156,
+      "last": 164,
+      "n": 9,
+      "seconds": 102.9,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 166,
+      "last": 170,
+      "n": 5,
+      "seconds": 65.3,
+      "wait": 0,
+      "expired": 0
+    },
+    {
+      "first": 185,
+      "last": 192,
+      "n": 8,
+      "seconds": 184.4,
+      "wait": 0,
+      "expired": 0
+    }
+  ],
+  "milestones": [
+    {
+      "step": 27,
+      "span": 9387,
+      "life": 0,
+      "event": "place:dirt"
+    }
+  ],
+  "frames": 111,
+  "urgent_frames": 0,
+  "view_modes": {
+    "offscreen": 111
+  },
+  "idle_frames": 56,
+  "frame_time": [
+    0.477,
+    0.637
+  ],
+  "memory": {
+    "n": 1199,
+    "peak": 0.9082,
+    "pressure": 1,
+    "wired": 193.09,
+    "disk_min": 124.0,
+    "swap_start": 3819.88,
+    "swap_peak": 3819.88,
+    "swap_end": 3819.88
+  },
+  "resource_waits": 0,
+  "sampled_tps": 20.0,
+  "wraps": 3,
+  "max_gap_s": 9.097,
+  "life_at_end": 0,
+  "final_unfinished": [
+    {
+      "i": 194,
+      "think": true,
+      "ms": 10428
+    }
+  ],
+  "identity": {
+    "scenario": "a",
+    "keep": false,
+    "effort": "high",
+    "budget": 144,
+    "arm": "flash",
+    "goal": 72000,
+    "app": "ac217ca33bebad13c300e3e5e80339f7d25bbfad20e962dac4d186ec3c24a342",
+    "code": "de8402f1e5fd4ab67c9ad47dd9401360522465b06578c4f0196ed63bedacfc49",
+    "model": "qwen3.8-flash-next",
+    "start": "8f7056700c049dd04028f03366b89fa52702d06e3878ea1635ddd687fbbe4575",
+    "tick": 49,
+    "mission": "4ccd0d8af85dbc1daa17d128a81315689ca803738d54991005e5e38a6522b3fe",
+    "knowledge": "a3023e5091f49bf01a6d18dc6ab01d7c6b247543be2ca2cdf554a5762277402f",
+    "seed": "48607d5bd7571ff19de734fbf1392bd65e04fb14298349c7d553ed73a2654f8f",
+    "kb": 46,
+    "nodes": 7,
+    "options": 14,
+    "prompt_hash": "578946c8dc37275f0b0f427cf53203b2eb6d81db9cd43a9e04478798da52d7e2"
+  },
+  "stages": {
+    "table_place_attempts": 0,
+    "table_place_ack": 0,
+    "table_place_debit": 0,
+    "first_wood_held": null,
+    "first_cobble": null,
+    "stone_gathers": 0,
+    "cobble_receipts": 0,
+    "cobble_gathered": 0,
+    "wood_available": 193,
+    "wood_selected": 3,
+    "visual": 55,
+    "visual_no_input": 31,
+    "visual_move_1": 4,
+    "dirt_gravel": 87,
+    "table_offers": 0,
+    "station_obs": 0,
+    "wood_pick_offers": 0,
+    "furnace_access": 0,
+    "iron_input_offers": 0,
+    "iron_resource_obs": 0,
+    "iron_in_bag": 0,
+    "made": {},
+    "first_wood_pick": null,
+    "first_stone_pick": null,
+    "first_stone_held": null,
+    "first_furnace": null,
+    "first_use_stone": null,
+    "stone_pick_offers": 0,
+    "stone_held": 0,
+    "iron_mine_offers": 0,
+    "iron_tool_gaps": 0,
+    "metal_offers": 0,
+    "raw_gains": 0,
+    "ingot_gains": 0,
+    "iron_crafted": [],
+    "iron_worn": 0,
+    "furnace_placed": 0,
+    "smelt_actions": 0,
+    "recraft": 0,
+    "recraft_stick": 0,
+    "verified_craft": 0,
+    "gross_verified": [
+      12.245,
+      49.307
+    ],
+    "backend_verified": [
+      11.992,
+      19.461
+    ],
+    "host_wait_s": 683.23,
+    "host_wait_turns": 20
+  },
+  "recovery": [],
+  "craft_evidence": [],
+  "stages_per_cycle": [
+    {
+      "table_place_attempts": 0,
+      "table_place_ack": 0,
+      "table_place_debit": 0,
+      "first_wood_held": null,
+      "first_cobble": null,
+      "stone_gathers": 0,
+      "cobble_receipts": 0,
+      "cobble_gathered": 0,
+      "wood_available": 66,
+      "wood_selected": 1,
+      "visual": 14,
+      "visual_no_input": 10,
+      "visual_move_1": 0,
+      "dirt_gravel": 43,
+      "table_offers": 0,
+      "station_obs": 0,
+      "wood_pick_offers": 0,
+      "furnace_access": 0,
+      "iron_input_offers": 0,
+      "iron_resource_obs": 0,
+      "iron_in_bag": 0,
+      "made": {},
+      "first_wood_pick": null,
+      "first_stone_pick": null,
+      "first_stone_held": null,
+      "first_furnace": null,
+      "first_use_stone": null,
+      "stone_pick_offers": 0,
+      "stone_held": 0,
+      "iron_mine_offers": 0,
+      "iron_tool_gaps": 0,
+      "metal_offers": 0,
+      "raw_gains": 0,
+      "ingot_gains": 0,
+      "iron_crafted": [],
+      "iron_worn": 0,
+      "furnace_placed": 0,
+      "smelt_actions": 0,
+      "recraft": 0,
+      "recraft_stick": 0,
+      "verified_craft": 0,
+      "gross_verified": [
+        12.346,
+        49.307
+      ],
+      "backend_verified": [
+        12.187,
+        19.234
+      ],
+      "host_wait_s": 223.35,
+      "host_wait_turns": 6
+    },
+    {
+      "table_place_attempts": 0,
+      "table_place_ack": 0,
+      "table_place_debit": 0,
+      "first_wood_held": null,
+      "first_cobble": null,
+      "stone_gathers": 0,
+      "cobble_receipts": 0,
+      "cobble_gathered": 0,
+      "wood_available": 63,
+      "wood_selected": 0,
+      "visual": 17,
+      "visual_no_input": 12,
+      "visual_move_1": 1,
+      "dirt_gravel": 17,
+      "table_offers": 0,
+      "station_obs": 0,
+      "wood_pick_offers": 0,
+      "furnace_access": 0,
+      "iron_input_offers": 0,
+      "iron_resource_obs": 0,
+      "iron_in_bag": 0,
+      "made": {},
+      "first_wood_pick": null,
+      "first_stone_pick": null,
+      "first_stone_held": null,
+      "first_furnace": null,
+      "first_use_stone": null,
+      "stone_pick_offers": 0,
+      "stone_held": 0,
+      "iron_mine_offers": 0,
+      "iron_tool_gaps": 0,
+      "metal_offers": 0,
+      "raw_gains": 0,
+      "ingot_gains": 0,
+      "iron_crafted": [],
+      "iron_worn": 0,
+      "furnace_placed": 0,
+      "smelt_actions": 0,
+      "recraft": 0,
+      "recraft_stick": 0,
+      "verified_craft": 0,
+      "gross_verified": [
+        12.788,
+        50.223
+      ],
+      "backend_verified": [
+        12.631,
+        18.635
+      ],
+      "host_wait_s": 241.89,
+      "host_wait_turns": 7
+    },
+    {
+      "table_place_attempts": 0,
+      "table_place_ack": 0,
+      "table_place_debit": 0,
+      "first_wood_held": null,
+      "first_cobble": null,
+      "stone_gathers": 0,
+      "cobble_receipts": 0,
+      "cobble_gathered": 0,
+      "wood_available": 64,
+      "wood_selected": 2,
+      "visual": 24,
+      "visual_no_input": 9,
+      "visual_move_1": 3,
+      "dirt_gravel": 27,
+      "table_offers": 0,
+      "station_obs": 0,
+      "wood_pick_offers": 0,
+      "furnace_access": 0,
+      "iron_input_offers": 0,
+      "iron_resource_obs": 0,
+      "iron_in_bag": 0,
+      "made": {},
+      "first_wood_pick": null,
+      "first_stone_pick": null,
+      "first_stone_held": null,
+      "first_furnace": null,
+      "first_use_stone": null,
+      "stone_pick_offers": 0,
+      "stone_held": 0,
+      "iron_mine_offers": 0,
+      "iron_tool_gaps": 0,
+      "metal_offers": 0,
+      "raw_gains": 0,
+      "ingot_gains": 0,
+      "iron_crafted": [],
+      "iron_worn": 0,
+      "furnace_placed": 0,
+      "smelt_actions": 0,
+      "recraft": 0,
+      "recraft_stick": 0,
+      "verified_craft": 0,
+      "gross_verified": [
+        11.495,
+        45.597
+      ],
+      "backend_verified": [
+        11.227,
+        19.567
+      ],
+      "host_wait_s": 217.99,
+      "host_wait_turns": 7
+    }
+  ],
+  "initial_stock": {},
+  "initial_gear": {},
+  "initial_health": 20,
+  "initial_food": 20,
+  "initial_free": 36,
+  "preexisting_pick": 0,
+  "host_events": {
+    "launch": 21,
+    "ready": 21,
+    "reserve": 20,
+    "exit": 1
+  },
+  "verified_response_s": [
+    12.245,
+    49.307
+  ],
+  "missing_think": {},
+  "vision_choices": 55,
+  "longest_no_gain_s": 457.75,
+  "final_no_gain_s": 5.25,
+  "last_wood_s": 0.0,
+  "longest_no_wood_s": 3600.0,
+  "far_steps": [],
+  "loop_outcomes": {
+    "gain": 3,
+    "no_gain": 3
+  },
+  "max_stall_s": 435.6,
+  "resource_alerts": {},
+  "work_by_day": [
+    {
+      "day": 1,
+      "equip_pick_available": 0,
+      "equip_pick_selected": 0,
+      "stone_material_offers": 0,
+      "held_tools": [],
+      "final_inventory": {
+        "leaf_litter": 2,
+        "dirt": 10
+      },
+      "gear": {},
+      "verified_s": [
+        12.346,
+        49.307
+      ],
+      "active_far_chances": 66
+    },
+    {
+      "day": 2,
+      "equip_pick_available": 0,
+      "equip_pick_selected": 0,
+      "stone_material_offers": 0,
+      "held_tools": [],
+      "final_inventory": {
+        "leaf_litter": 2,
+        "dirt": 11
+      },
+      "gear": {},
+      "verified_s": [
+        12.788,
+        50.223
+      ],
+      "active_far_chances": 63
+    },
+    {
+      "day": 3,
+      "equip_pick_available": 0,
+      "equip_pick_selected": 0,
+      "stone_material_offers": 0,
+      "held_tools": [],
+      "final_inventory": {
+        "leaf_litter": 2,
+        "dirt": 29
+      },
+      "gear": {},
+      "verified_s": [
+        11.495,
+        45.597
+      ],
+      "active_far_chances": 64
+    }
+  ]
+}

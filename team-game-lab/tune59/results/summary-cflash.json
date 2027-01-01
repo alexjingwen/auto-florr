@@ -1,0 +1,1137 @@
+{
+  "requests": 168,
+  "answered": 168,
+  "thinking": 168,
+  "valid": 168,
+  "executed": 168,
+  "statuses": {
+    "executed": 168
+  },
+  "commands": {
+    "delegate": 32,
+    "wait": 42,
+    "craft": 7,
+    "place": 48,
+    "clear": 19,
+    "play": 11,
+    "move": 6,
+    "equip": 3
+  },
+  "completion_tokens": [
+    222.0,
+    245
+  ],
+  "response_s": [
+    15.947,
+    48.316
+  ],
+  "submit_s": [
+    16.15,
+    48.627
+  ],
+  "cycle_s": [
+    17.313,
+    50.609
+  ],
+  "gate_s": 0,
+  "opportunities": 168,
+  "far_selected": 0,
+  "far": 0,
+  "far_sent": 0,
+  "far_targets": 0,
+  "far_confirmed": 0,
+  "far_units": 0,
+  "far_later": 0,
+  "far_failed": {},
+  "farthest": null,
+  "wood_attempts": 0,
+  "wood_receipts": 0,
+  "wood": 0,
+  "crafted": {
+    "stick": 1
+  },
+  "placed": {},
+  "iron_offers": 0,
+  "productive": 1,
+  "held_max": [
+    "stone_shovel"
+  ],
+  "worn_max": 0,
+  "empty_or_no_change": 106,
+  "idle_visits": 44,
+  "no_dispatch": 44,
+  "waited": 42,
+  "gated": 0,
+  "end_stock": {
+    "dirt": 640,
+    "jungle_planks": 2,
+    "andesite_slab": 6,
+    "oak_fence": 3,
+    "furnace": 1,
+    "cobblestone_slab": 1,
+    "jungle_chest_boat": 1,
+    "andesite": 3,
+    "sugar_cane": 2,
+    "oak_slab": 6,
+    "wooden_shovel": 1,
+    "jungle_slab": 6,
+    "bone": 20,
+    "oak_sapling": 22,
+    "jungle_fence": 3,
+    "sugar": 1,
+    "bone_meal": 2,
+    "white_dye": 1,
+    "stone_hoe": 1,
+    "oak_boat": 1,
+    "crafting_table": 2,
+    "stone_shovel": 1,
+    "cobblestone": 17,
+    "oak_chest_boat": 1,
+    "stone_spear": 1,
+    "stick": 6
+  },
+  "end_gear": {},
+  "arm": "flash",
+  "span": 72031,
+  "seconds": 3601.61,
+  "clock_samples": 1583,
+  "start_tick": 2515,
+  "end_tick": 2546,
+  "censored": 1,
+  "deaths": 0,
+  "night_deaths": 0,
+  "death_events": [],
+  "last_life": 0,
+  "cycles": [
+    {
+      "day": 1,
+      "deaths": 0,
+      "night_deaths": 0,
+      "requests": 54,
+      "answered": 54,
+      "thinking": 54,
+      "valid": 54,
+      "executed": 54,
+      "statuses": {
+        "executed": 54
+      },
+      "commands": {
+        "delegate": 8,
+        "wait": 19,
+        "craft": 1,
+        "place": 14,
+        "clear": 8,
+        "play": 4
+      },
+      "completion_tokens": [
+        221.0,
+        238
+      ],
+      "response_s": [
+        15.751,
+        49.866
+      ],
+      "submit_s": [
+        16.021,
+        50.183
+      ],
+      "cycle_s": [
+        17.35,
+        52.279
+      ],
+      "gate_s": 0,
+      "opportunities": 54,
+      "far_selected": 0,
+      "far": 0,
+      "far_sent": 0,
+      "far_targets": 0,
+      "far_confirmed": 0,
+      "far_units": 0,
+      "far_later": 0,
+      "far_failed": {},
+      "farthest": null,
+      "wood_attempts": 0,
+      "wood_receipts": 0,
+      "wood": 0,
+      "crafted": {
+        "stick": 1
+      },
+      "placed": {},
+      "iron_offers": 0,
+      "productive": 1,
+      "held_max": [
+        "stone_shovel"
+      ],
+      "worn_max": 0,
+      "empty_or_no_change": 27,
+      "idle_visits": 12,
+      "no_dispatch": 12,
+      "waited": 19,
+      "gated": 0,
+      "end_stock": {
+        "dirt": 576,
+        "jungle_planks": 2,
+        "andesite_slab": 6,
+        "oak_fence": 3,
+        "furnace": 1,
+        "cobblestone_slab": 1,
+        "jungle_chest_boat": 1,
+        "andesite": 3,
+        "sugar_cane": 2,
+        "oak_slab": 6,
+        "wooden_shovel": 1,
+        "stick": 12,
+        "jungle_slab": 6,
+        "bone": 20,
+        "oak_sapling": 22,
+        "jungle_fence": 3,
+        "sugar": 1,
+        "bone_meal": 2,
+        "white_dye": 1,
+        "stone_hoe": 1,
+        "oak_boat": 1,
+        "crafting_table": 2,
+        "stone_shovel": 1,
+        "cobblestone": 17,
+        "oak_chest_boat": 1,
+        "stone_spear": 1
+      },
+      "end_gear": {}
+    },
+    {
+      "day": 2,
+      "deaths": 0,
+      "night_deaths": 0,
+      "requests": 53,
+      "answered": 53,
+      "thinking": 53,
+      "valid": 53,
+      "executed": 53,
+      "statuses": {
+        "executed": 53
+      },
+      "commands": {
+        "delegate": 12,
+        "place": 15,
+        "clear": 6,
+        "move": 4,
+        "wait": 15,
+        "equip": 1
+      },
+      "completion_tokens": [
+        222,
+        252
+      ],
+      "response_s": [
+        17.215,
+        51.347
+      ],
+      "submit_s": [
+        17.506,
+        51.624
+      ],
+      "cycle_s": [
+        19.91,
+        53.142
+      ],
+      "gate_s": 0,
+      "opportunities": 53,
+      "far_selected": 0,
+      "far": 0,
+      "far_sent": 0,
+      "far_targets": 0,
+      "far_confirmed": 0,
+      "far_units": 0,
+      "far_later": 0,
+      "far_failed": {},
+      "farthest": null,
+      "wood_attempts": 0,
+      "wood_receipts": 0,
+      "wood": 0,
+      "crafted": {},
+      "placed": {},
+      "iron_offers": 0,
+      "productive": 0,
+      "held_max": [],
+      "worn_max": 0,
+      "empty_or_no_change": 32,
+      "idle_visits": 11,
+      "no_dispatch": 11,
+      "waited": 15,
+      "gated": 0,
+      "end_stock": {
+        "dirt": 640,
+        "jungle_planks": 2,
+        "andesite_slab": 6,
+        "oak_fence": 3,
+        "furnace": 1,
+        "cobblestone_slab": 1,
+        "jungle_chest_boat": 1,
+        "andesite": 3,
+        "sugar_cane": 2,
+        "oak_slab": 6,
+        "wooden_shovel": 1,
+        "jungle_slab": 6,
+        "bone": 20,
+        "oak_sapling": 22,
+        "jungle_fence": 3,
+        "sugar": 1,
+        "bone_meal": 2,
+        "white_dye": 1,
+        "stone_hoe": 1,
+        "oak_boat": 1,
+        "crafting_table": 2,
+        "stone_shovel": 1,
+        "cobblestone": 17,
+        "oak_chest_boat": 1,
+        "stone_spear": 1,
+        "stick": 6
+      },
+      "end_gear": {}
+    },
+    {
+      "day": 3,
+      "deaths": 0,
+      "night_deaths": 0,
+      "requests": 61,
+      "answered": 61,
+      "thinking": 61,
+      "valid": 61,
+      "executed": 61,
+      "statuses": {
+        "executed": 61
+      },
+      "commands": {
+        "equip": 2,
+        "delegate": 12,
+        "craft": 6,
+        "play": 7,
+        "wait": 8,
+        "place": 19,
+        "clear": 5,
+        "move": 2
+      },
+      "completion_tokens": [
+        222,
+        245
+      ],
+      "response_s": [
+        14.909,
+        45.013
+      ],
+      "submit_s": [
+        15.18,
+        45.293
+      ],
+      "cycle_s": [
+        16.265,
+        46.023
+      ],
+      "gate_s": 0,
+      "opportunities": 61,
+      "far_selected": 0,
+      "far": 0,
+      "far_sent": 0,
+      "far_targets": 0,
+      "far_confirmed": 0,
+      "far_units": 0,
+      "far_later": 0,
+      "far_failed": {},
+      "farthest": null,
+      "wood_attempts": 0,
+      "wood_receipts": 0,
+      "wood": 0,
+      "crafted": {},
+      "placed": {},
+      "iron_offers": 0,
+      "productive": 0,
+      "held_max": [],
+      "worn_max": 0,
+      "empty_or_no_change": 47,
+      "idle_visits": 21,
+      "no_dispatch": 21,
+      "waited": 8,
+      "gated": 0,
+      "end_stock": {
+        "dirt": 640,
+        "jungle_planks": 2,
+        "andesite_slab": 6,
+        "oak_fence": 3,
+        "furnace": 1,
+        "cobblestone_slab": 1,
+        "jungle_chest_boat": 1,
+        "andesite": 3,
+        "sugar_cane": 2,
+        "oak_slab": 6,
+        "wooden_shovel": 1,
+        "jungle_slab": 6,
+        "bone": 20,
+        "oak_sapling": 22,
+        "jungle_fence": 3,
+        "sugar": 1,
+        "bone_meal": 2,
+        "white_dye": 1,
+        "stone_hoe": 1,
+        "oak_boat": 1,
+        "crafting_table": 2,
+        "stone_shovel": 1,
+        "cobblestone": 17,
+        "oak_chest_boat": 1,
+        "stone_spear": 1,
+        "stick": 6
+      },
+      "end_gear": {}
+    }
+  ],
+  "loops": [
+    {
+      "first": 11,
+      "last": 13,
+      "n": 3,
+      "kind": "clear",
+      "item": "smoker",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 55,
+      "last": 57,
+      "n": 3,
+      "kind": "delegate",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 64,
+      "last": 67,
+      "n": 4,
+      "kind": "delegate",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 72,
+      "last": 75,
+      "n": 4,
+      "kind": "move",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 86,
+      "last": 88,
+      "n": 3,
+      "kind": "place",
+      "item": "crafting_table",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 147,
+      "last": 151,
+      "n": 5,
+      "kind": "place",
+      "item": "crafting_table",
+      "outcome": "no_gain",
+      "next_gain": null
+    },
+    {
+      "first": 154,
+      "last": 157,
+      "n": 4,
+      "kind": "delegate",
+      "item": "",
+      "outcome": "no_gain",
+      "next_gain": null
+    }
+  ],
+  "stalls": [
+    {
+      "first": 1,
+      "last": 5,
+      "n": 5,
+      "seconds": 109.8,
+      "wait": 3,
+      "expired": 0
+    },
+    {
+      "first": 7,
+      "last": 168,
+      "n": 162,
+      "seconds": 3473.0,
+      "wait": 39,
+      "expired": 0
+    }
+  ],
+  "milestones": [
+    {
+      "step": 1,
+      "span": 268,
+      "life": 0,
+      "event": "inventory:furnace"
+    },
+    {
+      "step": 1,
+      "span": 268,
+      "life": 0,
+      "event": "inventory:crafting_table"
+    },
+    {
+      "step": 1,
+      "span": 268,
+      "life": 0,
+      "event": "inventory:wooden_shovel"
+    },
+    {
+      "step": 1,
+      "span": 268,
+      "life": 0,
+      "event": "inventory:stone_hoe"
+    },
+    {
+      "step": 1,
+      "span": 268,
+      "life": 0,
+      "event": "inventory:stone_shovel"
+    },
+    {
+      "step": 1,
+      "span": 268,
+      "life": 0,
+      "event": "inventory:cobblestone"
+    },
+    {
+      "step": 6,
+      "span": 2501,
+      "life": 0,
+      "event": "craft:stick"
+    },
+    {
+      "step": 14,
+      "span": 6316,
+      "life": 0,
+      "event": "held:stone_shovel"
+    }
+  ],
+  "frames": 166,
+  "urgent_frames": 0,
+  "view_modes": {
+    "offscreen": 166
+  },
+  "idle_frames": 151,
+  "frame_time": [
+    0.54,
+    0.737
+  ],
+  "memory": {
+    "n": 1201,
+    "peak": 0.8332,
+    "pressure": 1,
+    "wired": 166.82,
+    "disk_min": 121.4,
+    "swap_start": 3819.88,
+    "swap_peak": 3819.88,
+    "swap_end": 3819.88
+  },
+  "resource_waits": 0,
+  "sampled_tps": 20.0,
+  "wraps": 3,
+  "max_gap_s": 9.127,
+  "life_at_end": 0,
+  "final_unfinished": [
+    {
+      "i": 169,
+      "think": true,
+      "ms": 16359
+    }
+  ],
+  "identity": {
+    "scenario": "c",
+    "keep": true,
+    "effort": "high",
+    "budget": 144,
+    "arm": "flash",
+    "goal": 72000,
+    "app": "ac217ca33bebad13c300e3e5e80339f7d25bbfad20e962dac4d186ec3c24a342",
+    "code": "de8402f1e5fd4ab67c9ad47dd9401360522465b06578c4f0196ed63bedacfc49",
+    "model": "qwen3.8-flash-next",
+    "start": "faaf9e958b4a2db78e1f0e9b55f89a87e4ea2114b86642c9fcd7bd6ea5e11792",
+    "tick": 2515,
+    "mission": "4ccd0d8af85dbc1daa17d128a81315689ca803738d54991005e5e38a6522b3fe",
+    "knowledge": "a3023e5091f49bf01a6d18dc6ab01d7c6b247543be2ca2cdf554a5762277402f",
+    "seed": "a9ea128d3f0738123e3e6d8a27f79455d6668ed2d973403c7d4e619b97eea579",
+    "kb": 46,
+    "nodes": 9,
+    "options": 105,
+    "prompt_hash": "2a3e6b843bcea13b2f659c58c3374c9cae997613dff56ca0086b16e892155cb3"
+  },
+  "stages": {
+    "table_place_attempts": 37,
+    "table_place_ack": 0,
+    "table_place_debit": 0,
+    "first_wood_held": null,
+    "first_cobble": null,
+    "stone_gathers": 0,
+    "cobble_receipts": 0,
+    "cobble_gathered": 0,
+    "wood_available": 168,
+    "wood_selected": 0,
+    "visual": 49,
+    "visual_no_input": 44,
+    "visual_move_1": 0,
+    "dirt_gravel": 0,
+    "table_offers": 6,
+    "station_obs": 0,
+    "wood_pick_offers": 0,
+    "furnace_access": 0,
+    "iron_input_offers": 0,
+    "iron_resource_obs": 0,
+    "iron_in_bag": 0,
+    "made": {
+      "stick": 1
+    },
+    "first_wood_pick": null,
+    "first_stone_pick": null,
+    "first_stone_held": null,
+    "first_furnace": null,
+    "first_use_stone": null,
+    "stone_pick_offers": 0,
+    "stone_held": 0,
+    "iron_mine_offers": 0,
+    "iron_tool_gaps": 0,
+    "metal_offers": 0,
+    "raw_gains": 0,
+    "ingot_gains": 0,
+    "iron_crafted": [],
+    "iron_worn": 0,
+    "furnace_placed": 0,
+    "smelt_actions": 0,
+    "recraft": 1,
+    "recraft_stick": 1,
+    "verified_craft": 1,
+    "gross_verified": [
+      15.947,
+      48.316
+    ],
+    "backend_verified": [
+      15.218,
+      20.964
+    ],
+    "host_wait_s": 615.24,
+    "host_wait_turns": 20
+  },
+  "recovery": [],
+  "craft_evidence": [
+    {
+      "step": 6,
+      "item": "stick",
+      "quantity": 4,
+      "until": 2501,
+      "cost": {
+        "jungle_planks": 2
+      },
+      "before": {
+        "jungle_planks": 4,
+        "stick": 2
+      },
+      "after": {
+        "jungle_planks": 2,
+        "stick": 6
+      },
+      "exact_cost": true,
+      "ack": true,
+      "same_life": true,
+      "verified": true
+    },
+    {
+      "step": 110,
+      "item": "lever",
+      "quantity": 1,
+      "until": 49232,
+      "cost": {
+        "stick": 1,
+        "cobblestone": 1
+      },
+      "before": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "after": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "exact_cost": false,
+      "ack": false,
+      "same_life": true,
+      "verified": false
+    },
+    {
+      "step": 114,
+      "item": "lever",
+      "quantity": 1,
+      "until": 50341,
+      "cost": {
+        "stick": 1,
+        "cobblestone": 1
+      },
+      "before": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "after": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "exact_cost": false,
+      "ack": false,
+      "same_life": true,
+      "verified": false
+    },
+    {
+      "step": 119,
+      "item": "lever",
+      "quantity": 1,
+      "until": 52448,
+      "cost": {
+        "stick": 1,
+        "cobblestone": 1
+      },
+      "before": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "after": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "exact_cost": false,
+      "ack": false,
+      "same_life": true,
+      "verified": false
+    },
+    {
+      "step": 120,
+      "item": "lever",
+      "quantity": 1,
+      "until": 52768,
+      "cost": {
+        "stick": 1,
+        "cobblestone": 1
+      },
+      "before": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "after": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "exact_cost": false,
+      "ack": false,
+      "same_life": true,
+      "verified": false
+    },
+    {
+      "step": 125,
+      "item": "lever",
+      "quantity": 1,
+      "until": 54447,
+      "cost": {
+        "stick": 1,
+        "cobblestone": 1
+      },
+      "before": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "after": {
+        "cobblestone": 17,
+        "lever": 0,
+        "stick": 6
+      },
+      "exact_cost": false,
+      "ack": false,
+      "same_life": true,
+      "verified": false
+    },
+    {
+      "step": 165,
+      "item": "stick",
+      "quantity": 4,
+      "until": 70923,
+      "cost": {
+        "jungle_planks": 2
+      },
+      "before": {
+        "jungle_planks": 2,
+        "stick": 6
+      },
+      "after": {
+        "jungle_planks": 2,
+        "stick": 6
+      },
+      "exact_cost": false,
+      "ack": false,
+      "same_life": true,
+      "verified": false
+    }
+  ],
+  "stages_per_cycle": [
+    {
+      "table_place_attempts": 10,
+      "table_place_ack": 0,
+      "table_place_debit": 0,
+      "first_wood_held": null,
+      "first_cobble": null,
+      "stone_gathers": 0,
+      "cobble_receipts": 0,
+      "cobble_gathered": 0,
+      "wood_available": 54,
+      "wood_selected": 0,
+      "visual": 12,
+      "visual_no_input": 12,
+      "visual_move_1": 0,
+      "dirt_gravel": 0,
+      "table_offers": 6,
+      "station_obs": 0,
+      "wood_pick_offers": 0,
+      "furnace_access": 0,
+      "iron_input_offers": 0,
+      "iron_resource_obs": 0,
+      "iron_in_bag": 0,
+      "made": {
+        "stick": 1
+      },
+      "first_wood_pick": null,
+      "first_stone_pick": null,
+      "first_stone_held": null,
+      "first_furnace": null,
+      "first_use_stone": null,
+      "stone_pick_offers": 0,
+      "stone_held": 0,
+      "iron_mine_offers": 0,
+      "iron_tool_gaps": 0,
+      "metal_offers": 0,
+      "raw_gains": 0,
+      "ingot_gains": 0,
+      "iron_crafted": [],
+      "iron_worn": 0,
+      "furnace_placed": 0,
+      "smelt_actions": 0,
+      "recraft": 1,
+      "recraft_stick": 1,
+      "verified_craft": 1,
+      "gross_verified": [
+        15.751,
+        49.866
+      ],
+      "backend_verified": [
+        15.043,
+        20.53
+      ],
+      "host_wait_s": 225.26,
+      "host_wait_turns": 7
+    },
+    {
+      "table_place_attempts": 11,
+      "table_place_ack": 0,
+      "table_place_debit": 0,
+      "first_wood_held": null,
+      "first_cobble": null,
+      "stone_gathers": 0,
+      "cobble_receipts": 0,
+      "cobble_gathered": 0,
+      "wood_available": 53,
+      "wood_selected": 0,
+      "visual": 16,
+      "visual_no_input": 11,
+      "visual_move_1": 0,
+      "dirt_gravel": 0,
+      "table_offers": 0,
+      "station_obs": 0,
+      "wood_pick_offers": 0,
+      "furnace_access": 0,
+      "iron_input_offers": 0,
+      "iron_resource_obs": 0,
+      "iron_in_bag": 0,
+      "made": {},
+      "first_wood_pick": null,
+      "first_stone_pick": null,
+      "first_stone_held": null,
+      "first_furnace": null,
+      "first_use_stone": null,
+      "stone_pick_offers": 0,
+      "stone_held": 0,
+      "iron_mine_offers": 0,
+      "iron_tool_gaps": 0,
+      "metal_offers": 0,
+      "raw_gains": 0,
+      "ingot_gains": 0,
+      "iron_crafted": [],
+      "iron_worn": 0,
+      "furnace_placed": 0,
+      "smelt_actions": 0,
+      "recraft": 0,
+      "recraft_stick": 0,
+      "verified_craft": 0,
+      "gross_verified": [
+        17.215,
+        51.347
+      ],
+      "backend_verified": [
+        16.562,
+        21.395
+      ],
+      "host_wait_s": 198.67,
+      "host_wait_turns": 6
+    },
+    {
+      "table_place_attempts": 16,
+      "table_place_ack": 0,
+      "table_place_debit": 0,
+      "first_wood_held": null,
+      "first_cobble": null,
+      "stone_gathers": 0,
+      "cobble_receipts": 0,
+      "cobble_gathered": 0,
+      "wood_available": 61,
+      "wood_selected": 0,
+      "visual": 21,
+      "visual_no_input": 21,
+      "visual_move_1": 0,
+      "dirt_gravel": 0,
+      "table_offers": 0,
+      "station_obs": 0,
+      "wood_pick_offers": 0,
+      "furnace_access": 0,
+      "iron_input_offers": 0,
+      "iron_resource_obs": 0,
+      "iron_in_bag": 0,
+      "made": {},
+      "first_wood_pick": null,
+      "first_stone_pick": null,
+      "first_stone_held": null,
+      "first_furnace": null,
+      "first_use_stone": null,
+      "stone_pick_offers": 0,
+      "stone_held": 0,
+      "iron_mine_offers": 0,
+      "iron_tool_gaps": 0,
+      "metal_offers": 0,
+      "raw_gains": 0,
+      "ingot_gains": 0,
+      "iron_crafted": [],
+      "iron_worn": 0,
+      "furnace_placed": 0,
+      "smelt_actions": 0,
+      "recraft": 0,
+      "recraft_stick": 0,
+      "verified_craft": 0,
+      "gross_verified": [
+        14.909,
+        45.013
+      ],
+      "backend_verified": [
+        14.653,
+        19.924
+      ],
+      "host_wait_s": 191.32,
+      "host_wait_turns": 7
+    }
+  ],
+  "initial_stock": {
+    "dirt": 576,
+    "jungle_planks": 4,
+    "andesite_slab": 6,
+    "oak_fence": 3,
+    "furnace": 1,
+    "crafting_table": 2,
+    "jungle_chest_boat": 1,
+    "andesite": 3,
+    "sugar_cane": 2,
+    "oak_slab": 6,
+    "wooden_shovel": 1,
+    "wooden_spear": 1,
+    "jungle_slab": 6,
+    "bone": 20,
+    "oak_sapling": 22,
+    "jungle_fence": 3,
+    "sugar": 1,
+    "bone_meal": 2,
+    "white_dye": 1,
+    "stone_hoe": 1,
+    "oak_boat": 1,
+    "cobblestone_slab": 1,
+    "stone_shovel": 1,
+    "cobblestone": 17,
+    "oak_chest_boat": 1,
+    "stone_spear": 1,
+    "stick": 2
+  },
+  "initial_gear": {},
+  "initial_health": 10.333334922790527,
+  "initial_food": 17,
+  "initial_free": 1,
+  "preexisting_pick": 0,
+  "host_events": {
+    "launch": 21,
+    "ready": 21,
+    "reserve": 20,
+    "exit": 1
+  },
+  "verified_response_s": [
+    15.947,
+    48.316
+  ],
+  "missing_think": {},
+  "vision_choices": 49,
+  "longest_no_gain_s": 3474.95,
+  "final_no_gain_s": 3474.95,
+  "last_wood_s": 0.0,
+  "longest_no_wood_s": 3600.0,
+  "far_steps": [],
+  "loop_outcomes": {
+    "no_gain": 7
+  },
+  "max_stall_s": 3473.0,
+  "resource_alerts": {},
+  "work_by_day": [
+    {
+      "day": 1,
+      "equip_pick_available": 0,
+      "equip_pick_selected": 0,
+      "stone_material_offers": 0,
+      "held_tools": [
+        "stone_shovel"
+      ],
+      "final_inventory": {
+        "dirt": 576,
+        "jungle_planks": 2,
+        "andesite_slab": 6,
+        "oak_fence": 3,
+        "furnace": 1,
+        "cobblestone_slab": 1,
+        "jungle_chest_boat": 1,
+        "andesite": 3,
+        "sugar_cane": 2,
+        "oak_slab": 6,
+        "wooden_shovel": 1,
+        "stick": 12,
+        "jungle_slab": 6,
+        "bone": 20,
+        "oak_sapling": 22,
+        "jungle_fence": 3,
+        "sugar": 1,
+        "bone_meal": 2,
+        "white_dye": 1,
+        "stone_hoe": 1,
+        "oak_boat": 1,
+        "crafting_table": 2,
+        "stone_shovel": 1,
+        "cobblestone": 17,
+        "oak_chest_boat": 1,
+        "stone_spear": 1
+      },
+      "gear": {},
+      "verified_s": [
+        15.751,
+        49.866
+      ],
+      "active_far_chances": 54
+    },
+    {
+      "day": 2,
+      "equip_pick_available": 0,
+      "equip_pick_selected": 0,
+      "stone_material_offers": 0,
+      "held_tools": [],
+      "final_inventory": {
+        "dirt": 640,
+        "jungle_planks": 2,
+        "andesite_slab": 6,
+        "oak_fence": 3,
+        "furnace": 1,
+        "cobblestone_slab": 1,
+        "jungle_chest_boat": 1,
+        "andesite": 3,
+        "sugar_cane": 2,
+        "oak_slab": 6,
+        "wooden_shovel": 1,
+        "jungle_slab": 6,
+        "bone": 20,
+        "oak_sapling": 22,
+        "jungle_fence": 3,
+        "sugar": 1,
+        "bone_meal": 2,
+        "white_dye": 1,
+        "stone_hoe": 1,
+        "oak_boat": 1,
+        "crafting_table": 2,
+        "stone_shovel": 1,
+        "cobblestone": 17,
+        "oak_chest_boat": 1,
+        "stone_spear": 1,
+        "stick": 6
+      },
+      "gear": {},
+      "verified_s": [
+        17.215,
+        51.347
+      ],
+      "active_far_chances": 53
+    },
+    {
+      "day": 3,
+      "equip_pick_available": 0,
+      "equip_pick_selected": 0,
+      "stone_material_offers": 0,
+      "held_tools": [],
+      "final_inventory": {
+        "dirt": 640,
+        "jungle_planks": 2,
+        "andesite_slab": 6,
+        "oak_fence": 3,
+        "furnace": 1,
+        "cobblestone_slab": 1,
+        "jungle_chest_boat": 1,
+        "andesite": 3,
+        "sugar_cane": 2,
+        "oak_slab": 6,
+        "wooden_shovel": 1,
+        "jungle_slab": 6,
+        "bone": 20,
+        "oak_sapling": 22,
+        "jungle_fence": 3,
+        "sugar": 1,
+        "bone_meal": 2,
+        "white_dye": 1,
+        "stone_hoe": 1,
+        "oak_boat": 1,
+        "crafting_table": 2,
+        "stone_shovel": 1,
+        "cobblestone": 17,
+        "oak_chest_boat": 1,
+        "stone_spear": 1,
+        "stick": 6
+      },
+      "gear": {},
+      "verified_s": [
+        14.909,
+        45.013
+      ],
+      "active_far_chances": 61
+    }
+  ]
+}

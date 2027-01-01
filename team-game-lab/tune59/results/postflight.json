@@ -1,0 +1,240 @@
+{
+  "requests": [
+    {
+      "arm": "flash",
+      "case": "a",
+      "variant": "schema",
+      "ms": 11440,
+      "think": true,
+      "valid": true,
+      "tokens": 251,
+      "prompt": 1078,
+      "finish": "stop",
+      "error": null,
+      "kind": "gather",
+      "memory": 0.7447
+    },
+    {
+      "arm": "flash",
+      "case": "b",
+      "variant": "schema",
+      "ms": 13195,
+      "think": true,
+      "valid": true,
+      "tokens": 230,
+      "prompt": 1067,
+      "finish": "stop",
+      "error": null,
+      "kind": "visual",
+      "memory": 0.7451
+    },
+    {
+      "arm": "flash",
+      "case": "c",
+      "variant": "schema",
+      "ms": 14625,
+      "think": true,
+      "valid": true,
+      "tokens": 226,
+      "prompt": 2978,
+      "finish": "stop",
+      "error": null,
+      "kind": "visual",
+      "memory": 0.7464
+    },
+    {
+      "arm": "flash",
+      "case": "a",
+      "variant": "schema",
+      "ms": 11829,
+      "think": true,
+      "valid": true,
+      "tokens": 222,
+      "prompt": 1078,
+      "finish": "stop",
+      "error": null,
+      "kind": "gather",
+      "memory": 0.7466
+    },
+    {
+      "arm": "flash",
+      "case": "b",
+      "variant": "schema",
+      "ms": 8674,
+      "think": true,
+      "valid": true,
+      "tokens": 206,
+      "prompt": 1067,
+      "finish": "stop",
+      "error": null,
+      "kind": "visual",
+      "memory": 0.7466
+    },
+    {
+      "arm": "flash",
+      "case": "c",
+      "variant": "schema",
+      "ms": 11791,
+      "think": true,
+      "valid": true,
+      "tokens": 251,
+      "prompt": 2978,
+      "finish": "stop",
+      "error": null,
+      "kind": "visual",
+      "memory": 0.7464
+    },
+    {
+      "arm": "flash",
+      "case": "a",
+      "variant": "schema",
+      "ms": 8662,
+      "think": true,
+      "valid": true,
+      "tokens": 231,
+      "prompt": 1078,
+      "finish": "stop",
+      "error": null,
+      "kind": "gather",
+      "memory": 0.7464
+    },
+    {
+      "arm": "flash",
+      "case": "b",
+      "variant": "schema",
+      "ms": 10070,
+      "think": true,
+      "valid": true,
+      "tokens": 225,
+      "prompt": 1067,
+      "finish": "stop",
+      "error": null,
+      "kind": "gather",
+      "memory": 0.7466
+    },
+    {
+      "arm": "flash",
+      "case": "c",
+      "variant": "schema",
+      "ms": 10109,
+      "think": true,
+      "valid": true,
+      "tokens": 218,
+      "prompt": 2978,
+      "finish": "stop",
+      "error": null,
+      "kind": "visual",
+      "memory": 0.747
+    },
+    {
+      "arm": "flash",
+      "case": "a",
+      "variant": "schema",
+      "ms": 10224,
+      "think": true,
+      "valid": true,
+      "tokens": 222,
+      "prompt": 1078,
+      "finish": "stop",
+      "error": null,
+      "kind": "gather",
+      "memory": 0.7488
+    },
+    {
+      "arm": "flash",
+      "case": "b",
+      "variant": "schema",
+      "ms": 4889,
+      "think": true,
+      "valid": true,
+      "tokens": 214,
+      "prompt": 1067,
+      "finish": "stop",
+      "error": null,
+      "kind": "visual",
+      "memory": 0.7468
+    },
+    {
+      "arm": "flash",
+      "case": "c",
+      "variant": "schema",
+      "ms": 10054,
+      "think": true,
+      "valid": true,
+      "tokens": 220,
+      "prompt": 2978,
+      "finish": "stop",
+      "error": null,
+      "kind": "visual",
+      "memory": 0.7468
+    },
+    {
+      "arm": "flash",
+      "case": "a",
+      "variant": "schema",
+      "ms": 8946,
+      "think": true,
+      "valid": true,
+      "tokens": 240,
+      "prompt": 1078,
+      "finish": "stop",
+      "error": null,
+      "kind": "gather",
+      "memory": 0.7469
+    },
+    {
+      "arm": "flash",
+      "case": "b",
+      "variant": "schema",
+      "ms": 8385,
+      "think": true,
+      "valid": true,
+      "tokens": 218,
+      "prompt": 1067,
+      "finish": "stop",
+      "error": null,
+      "kind": "gather",
+      "memory": 0.7469
+    },
+    {
+      "arm": "flash",
+      "case": "c",
+      "variant": "schema",
+      "ms": 55396,
+      "think": true,
+      "valid": true,
+      "tokens": 214,
+      "prompt": 2978,
+      "finish": "stop",
+      "error": null,
+      "kind": "visual",
+      "memory": 0.7446
+    }
+  ],
+  "events": [
+    {
+      "event": "launch",
+      "at_s": 0.0
+    },
+    {
+      "event": "ready",
+      "at_s": 6.486
+    },
+    {
+      "event": "reserve",
+      "at_s": 150.193
+    },
+    {
+      "event": "launch",
+      "at_s": 180.148
+    },
+    {
+      "event": "ready",
+      "at_s": 186.289
+    },
+    {
+      "event": "exit",
+      "at_s": 205.42
+    }
+  ]
+}

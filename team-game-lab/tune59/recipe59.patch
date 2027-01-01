@@ -1,0 +1,23 @@
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -782,8 +782,8 @@
+             return False
+         if kind=='craft':
+             if not affordable(state['options'][route['index']],stock): return False
+-            return (stock.get(name,0)<(8 if name.endswith('_planks') else 1)
+-                    and name!=state.get('workstation'))
++            # Existing quantities cannot determine future demand for a recipe.
++            return name!=state.get('workstation')
+         if kind=='place':
+             if name=='crafting_table' and 'inventory' not in state:
+                 return not state.get('workstation')
+@@ -828,8 +828,7 @@
+     if target['kind']=='craft':
+         stock=stock_counts(fresh)
+         name=target['name']
+-        if (not affordable(target,stock) or stock.get(name,0)>=(8 if name.endswith('_planks') else 1)
+-                or name==fresh.get('workstation')):
++        if not affordable(target,stock) or name==fresh.get('workstation'):
+             return None
+     matches=[i for i,o in enumerate(fresh.get('options',[])) if all(
+         o.get(key)==target.get(key) for key in ('kind','name','at','cost','count','table','slot','support','below','out','side','level','token','amount'))]

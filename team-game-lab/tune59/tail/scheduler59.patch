@@ -1,0 +1,71 @@
+--- a/flash59.py
++++ b/flash59.py
+@@ -24,6 +24,16 @@
+  period=statistics.median(diffs[-6:])
+  if abs(diffs[-1]-period)>8:return None
+  return times[-1]+period
++def until_next(times,now):
++ # One missed log update must not leave the private worker disabled for an entire period.
++ due=forecast(times)
++ if due is None:return 999
++ left=due-now
++ if left<=-8:
++  period=due-times[-1]
++  if period<=0:return 999
++  left=left%period
++ return left
+ def read(ep):
+  with urllib.request.urlopen(f'http://127.0.0.1:{PORT}/'+ep,timeout=1.5)as r:return json.load(r)
+ class Server:
+@@ -61,7 +71,7 @@
+    except subprocess.TimeoutExpired:self.proc.kill();self.proc.wait()
+   self.proc=None
+  def loop(self):
+-  mtime=-1;next_probe=None;paused=0;last=0;above=False;generation=False
++  mtime=-1;refresh=0;times=[];paused=0;last=0;above=False;generation=False
+   installed=int(subprocess.check_output(['sysctl','-n','hw.memsize']))/2**30
+   baseline=0
+   backoff=0
+@@ -69,8 +79,10 @@
+    while not self.done.is_set():
+     now=time.time()
+     changed=SHARED.stat().st_mtime if SHARED.exists() else 0
+-    if changed!=mtime:
+-     times,mtime=history();next_probe=forecast(times)
++    if changed!=mtime or now>=refresh:
++     # Record the version *before* reading. If an append races the read, the next
++     # iteration still sees a change. Recheck even without a timestamp update.
++     times,_=history();mtime=changed;refresh=now+3
+     if now-last>=1.2:
+      r=resources56.current();last=now
+      if self.proc is None:baseline=r['wired']
+@@ -78,14 +90,16 @@
+      headroom=installed-r['wired']
+      above=((r['load']or 0)>=.885 or r['pressure']>1 or headroom<installed*.23
+             or r['swap']>16000 or r['disk']<50 or (self.proc is not None and r['wired']-baseline>105))
+-    left=(next_probe-now if next_probe else 999)
++    left=until_next(times,now)
+     if above or now-mtime<6 or -8<left<4:
+      if above and self.proc is not None:
+       self.note('memory',wired=r['wired'],load=r['load'],base=baseline)
+       backoff=now+20
+      self.release('yield');generation=False
+      paused=now+1.5
+-    elif -8<left<22:
++    # Keep the hard 4 s release boundary. Leave at least the measured
++    # service P95 plus two seconds before it when admitting a new request.
++    elif -8<left<27:
+      self.ready.clear()
+      if not self.busy:self.release('reserve');generation=False
+     elif not self.proc and now>max(paused,backoff) and left>33 and baseline+90<installed*.77 and not resource_issue(loading=True):
+@@ -113,6 +127,10 @@
+   self.wait()
+   self.busy=True
+   try:
++   while not self.ready.is_set():
++    self.busy=False
++    self.wait()
++    self.busy=True
+    out,meta=original(*a,**kw)
+    meta['service_ms']=meta['ms']
+    meta['ms']=round(1000*(time.monotonic()-start))
