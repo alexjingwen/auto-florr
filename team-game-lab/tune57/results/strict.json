@@ -1,0 +1,43 @@
+{
+  "counts": {
+    "far": 113,
+    "later_strict": 1,
+    "no_input_clear": 3,
+    "no_input_delegated": 1,
+    "no_input_discard": 8,
+    "no_input_equip": 1,
+    "no_input_gather": 224,
+    "no_input_move": 1,
+    "no_input_urgent": 5,
+    "no_input_wait": 19,
+    "same_target_consecutive": 0,
+    "same_type_gain": 1,
+    "steps": 442,
+    "strict": 0
+  },
+  "increases": [
+    {
+      "chosen_m": "16.7",
+      "item": "jungle_log",
+      "matched": "1",
+      "ok": "0",
+      "receipt": "search_timeout",
+      "step": "4",
+      "wood_after": "1",
+      "wood_before": "0"
+    }
+  ],
+  "nonconfirmed": {
+    "action_timeout": 26,
+    "failed": 14,
+    "no_path": 2,
+    "out_of_reach": 10,
+    "respawn": 1,
+    "search_timeout": 60
+  },
+  "products": {
+    "jungle_planks": 8,
+    "oak_planks": 12,
+    "stick": 8
+  }
+}

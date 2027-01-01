@@ -1,0 +1,141 @@
+{
+  "seed": 117,
+  "same_first_prompt": true,
+  "night": false,
+  "arms": [
+    {
+      "arm": "flash",
+      "prompt": "04e7472a20039660",
+      "receipts": [
+        {
+          "valid": true,
+          "n": 100,
+          "kind": "play",
+          "item": "",
+          "ok": true,
+          "actions": 5,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 1,
+          "moved": 0.0
+        },
+        {
+          "valid": true,
+          "n": 100,
+          "kind": "play",
+          "item": "",
+          "ok": true,
+          "actions": 3,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 1,
+          "moved": 0.0
+        },
+        {
+          "valid": true,
+          "n": 100,
+          "kind": "play",
+          "item": "",
+          "ok": true,
+          "actions": 5,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 1,
+          "moved": 0.0
+        }
+      ],
+      "ms": [
+        7072.0,
+        8406.1,
+        9619.2
+      ],
+      "score": 0.0,
+      "components": {
+        "life": 0,
+        "health": 0.0,
+        "escape": 0.0,
+        "equipment": 0.0,
+        "wood": 0.0,
+        "remote": 0.0,
+        "waste": -0.0,
+        "logistics": -0.0
+      }
+    },
+    {
+      "arm": "35",
+      "prompt": "04e7472a20039660",
+      "receipts": [
+        {
+          "valid": true,
+          "n": 100,
+          "kind": "play",
+          "item": "",
+          "ok": true,
+          "actions": 5,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 1,
+          "moved": 0.0
+        },
+        {
+          "valid": true,
+          "n": 100,
+          "kind": "play",
+          "item": "",
+          "ok": true,
+          "actions": 5,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 1,
+          "moved": 0.0
+        },
+        {
+          "valid": true,
+          "n": 100,
+          "kind": "play",
+          "item": "",
+          "ok": true,
+          "actions": 5,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 1,
+          "moved": 0.0
+        }
+      ],
+      "ms": [
+        4266.4,
+        2664.4,
+        2337.1
+      ],
+      "score": 0.0,
+      "components": {
+        "life": 0,
+        "health": 0.0,
+        "escape": 0.0,
+        "equipment": 0.0,
+        "wood": 0.0,
+        "remote": 0.0,
+        "waste": -0.0,
+        "logistics": -0.0
+      }
+    }
+  ]
+}

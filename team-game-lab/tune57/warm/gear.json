@@ -1,0 +1,34 @@
+{
+  "crafted": 0,
+  "discards": 0,
+  "full_drops": 0,
+  "full_steps": 396,
+  "full_still_full": 0,
+  "full_to_open": 0,
+  "matches": 0,
+  "peak": {
+    "ingots": 0,
+    "iron_gear": 0,
+    "iron_worn": 0,
+    "largest_stack_count": 10,
+    "raw_iron": 0,
+    "tokens": 2559
+  },
+  "plan_count": 302,
+  "policies": {
+    "context": 301,
+    "other": 1
+  },
+  "q_packets": 0,
+  "requests": [],
+  "retained_decrease": 0,
+  "reviewed": 0,
+  "steps": 580,
+  "visible": {
+    "bench_offer": 110,
+    "drop_available": 0,
+    "iron_offer": 0,
+    "ore_offer": 0,
+    "pick_offer": 0
+  }
+}

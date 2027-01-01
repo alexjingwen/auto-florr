@@ -1,0 +1,57 @@
+{
+  "available": {
+    "合成 stick": 2,
+    "合成 wooden_axe": 13,
+    "合成 wooden_hoe": 17,
+    "合成 wooden_pickaxe": 1,
+    "合成 wooden_spear": 3,
+    "合成 wooden_sword": 4,
+    "手持 crafting_table": 205,
+    "手持 stick": 233,
+    "手持 stone_hoe": 225,
+    "手持 stone_shovel": 235,
+    "手持 stone_spear": 235,
+    "手持 stone_sword": 224,
+    "手持 wooden_pickaxe": 233,
+    "手持 wooden_shovel": 235,
+    "手持 wooden_spear": 230,
+    "手持 wooden_sword": 227,
+    "放置 crafting_table": 109,
+    "采集 crafting_table": 22
+  },
+  "conditions": {
+    "equipment_drop": 9,
+    "has_table_item": 235,
+    "has_wooden_pick": 234,
+    "log_drop": 5,
+    "open_next": 8,
+    "open_then_log_next_four": 1,
+    "plans": 235,
+    "same_item_gain": 31
+  },
+  "receipt": {
+    "craft stick": 1,
+    "craft wooden_sword": 1,
+    "discard stone_hoe": 1,
+    "discard stone_sword": 1,
+    "discard wooden_pickaxe": 2,
+    "discard wooden_spear": 3,
+    "discard wooden_sword": 2,
+    "equip stone_sword": 1,
+    "equip wooden_sword": 1,
+    "place crafting_table": 1
+  },
+  "selected": {
+    "clear cobblestone": 1,
+    "craft stick": 1,
+    "craft wooden_sword": 1,
+    "discard stone_hoe": 1,
+    "discard stone_sword": 1,
+    "discard wooden_pickaxe": 2,
+    "discard wooden_spear": 3,
+    "discard wooden_sword": 2,
+    "equip stone_sword": 2,
+    "equip wooden_sword": 1,
+    "place crafting_table": 1
+  }
+}

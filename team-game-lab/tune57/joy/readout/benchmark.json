@@ -1,0 +1,71 @@
+{
+  "train": {
+    "positive": 144,
+    "proposed": 141,
+    "within_10": 140,
+    "within_20": 141,
+    "within_40": 141,
+    "negative": 54,
+    "false_click": 0
+  },
+  "test": {
+    "positive": 120,
+    "proposed": 109,
+    "within_10": 109,
+    "within_20": 109,
+    "within_40": 109,
+    "negative": 45,
+    "false_click": 0
+  },
+  "latency_ms": [
+    412.88,
+    457.286
+  ],
+  "games": {
+    "cabinet": {
+      "positive": 24,
+      "proposed": 22,
+      "within_10": 22,
+      "within_20": 22,
+      "within_40": 22,
+      "negative": 9,
+      "false_click": 0
+    },
+    "harbor": {
+      "positive": 24,
+      "proposed": 24,
+      "within_10": 24,
+      "within_20": 24,
+      "within_40": 24,
+      "negative": 9,
+      "false_click": 0
+    },
+    "orbit": {
+      "positive": 24,
+      "proposed": 20,
+      "within_10": 20,
+      "within_20": 20,
+      "within_40": 20,
+      "negative": 9,
+      "false_click": 0
+    },
+    "post": {
+      "positive": 24,
+      "proposed": 21,
+      "within_10": 21,
+      "within_20": 21,
+      "within_40": 21,
+      "negative": 9,
+      "false_click": 0
+    },
+    "studio": {
+      "positive": 24,
+      "proposed": 22,
+      "within_10": 22,
+      "within_20": 22,
+      "within_40": 22,
+      "negative": 9,
+      "false_click": 0
+    }
+  }
+}

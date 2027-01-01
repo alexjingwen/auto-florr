@@ -1,0 +1,405 @@
+{
+  "crafted": 0,
+  "discards": 37,
+  "full_drops": 6,
+  "full_steps": 15,
+  "full_still_full": 1,
+  "full_to_open": 5,
+  "matches": 29,
+  "peak": {
+    "ingots": 0,
+    "iron_gear": 0,
+    "iron_worn": 0,
+    "largest_stack_count": 3,
+    "raw_iron": 0,
+    "tokens": 3891
+  },
+  "plan_count": 341,
+  "policies": {
+    "long57-stage": 340,
+    "other": 1
+  },
+  "q_packets": 0,
+  "requests": [
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_planks",
+      "step": "1"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-1",
+      "selected": "jungle_log",
+      "step": "2"
+    },
+    {
+      "amount": "4",
+      "free": "1",
+      "later_delta": "-4",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-4",
+      "selected": "stick",
+      "step": "17"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-1",
+      "selected": "oak_door",
+      "step": "18"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "2",
+      "next_pre_delta": "0",
+      "selected": "leather",
+      "step": "76"
+    },
+    {
+      "amount": "62",
+      "free": "2",
+      "later_delta": "-62",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-62",
+      "selected": "dirt",
+      "step": "81"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "116"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "2",
+      "next_pre_delta": "0",
+      "selected": "jungle_log",
+      "step": "117"
+    },
+    {
+      "amount": "4",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-4",
+      "selected": "stick",
+      "step": "128"
+    },
+    {
+      "amount": "1",
+      "free": "3",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-1",
+      "selected": "chest",
+      "step": "129"
+    },
+    {
+      "amount": "1",
+      "free": "3",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-1",
+      "selected": "stick",
+      "step": "134"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "138"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "crafting_table",
+      "step": "139"
+    },
+    {
+      "amount": "4",
+      "free": "1",
+      "later_delta": "-4",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-4",
+      "selected": "stick",
+      "step": "140"
+    },
+    {
+      "amount": "62",
+      "free": "2",
+      "later_delta": "-62",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-62",
+      "selected": "dirt",
+      "step": "145"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "2",
+      "next_pre_delta": "0",
+      "selected": "dirt",
+      "step": "186"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "189"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "195"
+    },
+    {
+      "amount": "60",
+      "free": "2",
+      "later_delta": "1",
+      "matched": "0",
+      "next_free": "2",
+      "next_pre_delta": "1",
+      "selected": "dirt",
+      "step": "196"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-2",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_log",
+      "step": "273"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "oak_log",
+      "step": "275"
+    },
+    {
+      "amount": "4",
+      "free": "0",
+      "later_delta": "-4",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-4",
+      "selected": "oak_planks",
+      "step": "276"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_log",
+      "step": "278"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "1",
+      "next_pre_delta": "1",
+      "selected": "oak_log",
+      "step": "279"
+    },
+    {
+      "amount": "4",
+      "free": "0",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-4",
+      "selected": "oak_planks",
+      "step": "282"
+    },
+    {
+      "amount": "4",
+      "free": "0",
+      "later_delta": "-4",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-4",
+      "selected": "oak_planks",
+      "step": "284"
+    },
+    {
+      "amount": "2",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-2",
+      "selected": "oak_log",
+      "step": "286"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-1",
+      "matched": "0",
+      "next_free": "1",
+      "next_pre_delta": "0",
+      "selected": "dirt",
+      "step": "291"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "292"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-2",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_log",
+      "step": "293"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "1",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-1",
+      "selected": "oak_log",
+      "step": "294"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_log",
+      "step": "299"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "1",
+      "next_pre_delta": "0",
+      "selected": "oak_planks",
+      "step": "300"
+    },
+    {
+      "amount": "61",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-61",
+      "selected": "dirt",
+      "step": "305"
+    },
+    {
+      "amount": "63",
+      "free": "2",
+      "later_delta": "61",
+      "matched": "0",
+      "next_free": "1",
+      "next_pre_delta": "61",
+      "selected": "dirt",
+      "step": "306"
+    },
+    {
+      "amount": "64",
+      "free": "1",
+      "later_delta": "-64",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-64",
+      "selected": "dirt",
+      "step": "339"
+    },
+    {
+      "amount": "5",
+      "free": "2",
+      "later_delta": "-5",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-5",
+      "selected": "jungle_planks",
+      "step": "346"
+    }
+  ],
+  "retained_decrease": 29,
+  "reviewed": 14,
+  "steps": 442,
+  "visible": {
+    "bench_offer": 251,
+    "drop_available": 340,
+    "iron_offer": 0,
+    "ore_offer": 0,
+    "pick_offer": 0
+  }
+}

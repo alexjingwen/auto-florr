@@ -1,0 +1,161 @@
+{
+  "1": [
+    {
+      "event": "menu_screen",
+      "s": 0.41018,
+      "state": "offline"
+    },
+    {
+      "event": "menu_decision",
+      "s": 4.62399,
+      "state": "offline",
+      "accepted": true,
+      "rechecked": 20,
+      "choice": "ACK",
+      "plan_ms": 3419.096374884248,
+      "worker_ms": 504.30404185317457,
+      "reader": "pointer41"
+    },
+    {
+      "event": "menu_receipt",
+      "s": 4.8924,
+      "state": "offline",
+      "ok": true,
+      "click": true,
+      "native_ms": 266.3411250000354
+    },
+    {
+      "event": "menu_screen",
+      "s": 5.1284,
+      "state": "unknown"
+    },
+    {
+      "event": "stop",
+      "s": 17.71418,
+      "why": "verification_or_nonfield"
+    }
+  ],
+  "3": [
+    {
+      "event": "menu_screen",
+      "s": 0.9204,
+      "state": "guest"
+    },
+    {
+      "event": "menu_decision",
+      "s": 4.33543,
+      "state": "guest",
+      "accepted": false,
+      "rechecked": 6,
+      "choice": "GUEST",
+      "plan_ms": 3120.5287082120776,
+      "worker_ms": 107.60674998164177,
+      "reader": "head226"
+    },
+    {
+      "event": "stop",
+      "s": 4.33558,
+      "why": "menu_wait_or_veto"
+    }
+  ],
+  "4": [
+    {
+      "event": "menu_screen",
+      "s": 0.93178,
+      "state": "guest"
+    },
+    {
+      "event": "menu_error",
+      "s": 5.6496
+    },
+    {
+      "event": "stop",
+      "s": 5.64971,
+      "why": "menu_model_error"
+    }
+  ],
+  "5": [
+    {
+      "event": "menu_screen",
+      "s": 0.92335,
+      "state": "guest"
+    },
+    {
+      "event": "menu_decision",
+      "s": 5.09837,
+      "state": "guest",
+      "accepted": true,
+      "rechecked": 7,
+      "choice": "GUEST",
+      "plan_ms": 2733.5466251242906,
+      "worker_ms": 734.5203328877687,
+      "reader": "word57"
+    },
+    {
+      "event": "menu_receipt",
+      "s": 5.29211,
+      "state": "guest",
+      "ok": false,
+      "click": true,
+      "native_ms": 191.07641700003296
+    },
+    {
+      "event": "stop",
+      "s": 5.29224,
+      "why": "menu_unconfirmed"
+    }
+  ],
+  "6": [
+    {
+      "event": "menu_screen",
+      "s": 1.03257,
+      "state": "lobby"
+    },
+    {
+      "event": "menu_decision",
+      "s": 4.98172,
+      "state": "lobby",
+      "accepted": true,
+      "rechecked": 7,
+      "choice": "ENTER",
+      "plan_ms": 3305.99020794034,
+      "worker_ms": 561.3751248456538,
+      "reader": "pointer41"
+    },
+    {
+      "event": "menu_receipt",
+      "s": 5.25333,
+      "state": "lobby",
+      "ok": true,
+      "click": true,
+      "native_ms": 268.67229200014845
+    },
+    {
+      "event": "menu_screen",
+      "s": 5.85726,
+      "state": "unknown"
+    },
+    {
+      "event": "stop",
+      "s": 6.48771,
+      "why": "verification_or_nonfield"
+    }
+  ],
+  "7": [
+    {
+      "event": "menu_screen",
+      "s": 0.36336,
+      "state": "playing"
+    },
+    {
+      "event": "stop",
+      "s": 60.47765,
+      "why": "segment_end"
+    },
+    {
+      "event": "stop",
+      "s": 121.32115,
+      "why": "limit_or_cancel"
+    }
+  ]
+}

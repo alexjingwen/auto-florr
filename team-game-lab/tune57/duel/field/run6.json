@@ -1,0 +1,141 @@
+{
+  "seed": 6,
+  "same_first_prompt": true,
+  "night": true,
+  "arms": [
+    {
+      "arm": "35",
+      "prompt": "0fba393523b05723",
+      "receipts": [
+        {
+          "valid": true,
+          "n": 111,
+          "kind": "discard",
+          "item": "oak_log",
+          "ok": true,
+          "actions": 1,
+          "urgent": 0,
+          "gain": -63,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 1,
+          "moved": 0.0
+        },
+        {
+          "valid": true,
+          "n": 106,
+          "kind": "discard",
+          "item": "jungle_log",
+          "ok": true,
+          "actions": 1,
+          "urgent": 0,
+          "gain": -64,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 2,
+          "moved": 0.0
+        },
+        {
+          "valid": false,
+          "n": 100,
+          "kind": "wait",
+          "item": "",
+          "ok": false,
+          "actions": 0,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 2,
+          "moved": 0.0
+        }
+      ],
+      "ms": [
+        3024.0,
+        2015.0,
+        2740.5
+      ],
+      "score": -0.525,
+      "components": {
+        "life": 0,
+        "health": 0.0,
+        "escape": 0.0,
+        "equipment": 0.0,
+        "wood": -0.48,
+        "remote": 0.0,
+        "waste": -0.0,
+        "logistics": -0.045
+      }
+    },
+    {
+      "arm": "flash",
+      "prompt": "0fba393523b05723",
+      "receipts": [
+        {
+          "valid": true,
+          "n": 111,
+          "kind": "discard",
+          "item": "dirt",
+          "ok": true,
+          "actions": 1,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 0,
+          "moved": 0.0
+        },
+        {
+          "valid": true,
+          "n": 111,
+          "kind": "discard",
+          "item": "dirt",
+          "ok": true,
+          "actions": 1,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 0,
+          "moved": 0.0
+        },
+        {
+          "valid": true,
+          "n": 111,
+          "kind": "discard",
+          "item": "dirt",
+          "ok": true,
+          "actions": 1,
+          "urgent": 0,
+          "gain": 0,
+          "far": false,
+          "received": false,
+          "deaths": 0,
+          "free": 0,
+          "moved": 0.0
+        }
+      ],
+      "ms": [
+        7103.6,
+        9009.8,
+        6264.1
+      ],
+      "score": -0.165,
+      "components": {
+        "life": 0,
+        "health": 0.0,
+        "escape": 0.0,
+        "equipment": 0.0,
+        "wood": 0.0,
+        "remote": 0.0,
+        "waste": -0.0,
+        "logistics": -0.165
+      }
+    }
+  ]
+}

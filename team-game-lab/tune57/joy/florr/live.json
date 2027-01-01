@@ -1,0 +1,255 @@
+{
+  "7": {
+    "B-joy": {
+      "seconds": 59.48,
+      "frames": 331,
+      "menu_screens": [],
+      "menu_attempts": 0,
+      "menu_receipts": 0,
+      "decisions": 20,
+      "outputs": {
+        "idle": 19,
+        "proposal": 1
+      },
+      "stale": 11,
+      "issued": 1,
+      "receipts": 1,
+      "failed": 0,
+      "receipts_per_minute": 1.01,
+      "frames_during_input": 0,
+      "decisions_during_input": 0,
+      "decisions_during_plan": 11,
+      "plans": 8,
+      "plan_errors": 1,
+      "review": {
+        "continue": 1
+      },
+      "xp_width": [
+        36,
+        36
+      ],
+      "hp_min": 0.97,
+      "p50_p95_ms": {
+        "capture": [
+          82.0,
+          97.0
+        ],
+        "observe": [
+          79.83,
+          85.59
+        ],
+        "worker": [
+          2653.11,
+          3536.57
+        ],
+        "pre": [
+          17.46,
+          20.09
+        ],
+        "plan": [
+          2713.1,
+          3645.9
+        ],
+        "native": [
+          17.49,
+          17.49
+        ],
+        "to_issue": [
+          2842.82,
+          2842.82
+        ],
+        "to_ack": [
+          2861.97,
+          2861.97
+        ]
+      },
+      "stop": [
+        "limit_or_cancel"
+      ]
+    },
+    "B-serial": {
+      "seconds": 59.82,
+      "frames": 334,
+      "menu_screens": [
+        "playing"
+      ],
+      "menu_attempts": 0,
+      "menu_receipts": 0,
+      "decisions": 19,
+      "outputs": {
+        "idle": 18,
+        "proposal": 1
+      },
+      "stale": 5,
+      "issued": 0,
+      "receipts": 0,
+      "failed": 0,
+      "receipts_per_minute": 0.0,
+      "frames_during_input": 0,
+      "decisions_during_input": 0,
+      "decisions_during_plan": 0,
+      "plans": 7,
+      "plan_errors": 0,
+      "review": {},
+      "xp_width": [
+        36,
+        36
+      ],
+      "hp_min": 0.97,
+      "p50_p95_ms": {
+        "capture": [
+          82.0,
+          100.0
+        ],
+        "observe": [
+          81.18,
+          85.94
+        ],
+        "worker": [
+          2476.57,
+          2984.72
+        ],
+        "pre": [
+          17.32,
+          18.12
+        ],
+        "plan": [
+          1523.52,
+          1724.06
+        ],
+        "native": [],
+        "to_issue": [],
+        "to_ack": []
+      },
+      "stop": [
+        "segment_end"
+      ]
+    }
+  },
+  "8": {
+    "B-joy": {
+      "seconds": 59.83,
+      "frames": 334,
+      "menu_screens": [
+        "playing"
+      ],
+      "menu_attempts": 0,
+      "menu_receipts": 0,
+      "decisions": 15,
+      "outputs": {
+        "idle": 4,
+        "proposal": 8,
+        "unchanged": 3
+      },
+      "stale": 12,
+      "issued": 1,
+      "receipts": 1,
+      "failed": 0,
+      "receipts_per_minute": 1.0,
+      "frames_during_input": 0,
+      "decisions_during_input": 0,
+      "decisions_during_plan": 7,
+      "plans": 9,
+      "plan_errors": 3,
+      "review": {},
+      "xp_width": [
+        36,
+        37
+      ],
+      "hp_min": 0.98,
+      "p50_p95_ms": {
+        "capture": [
+          82.0,
+          97.35
+        ],
+        "observe": [
+          81.85,
+          85.9
+        ],
+        "worker": [
+          3022.4,
+          4863.55
+        ],
+        "pre": [
+          17.51,
+          18.91
+        ],
+        "plan": [
+          3061.43,
+          4024.69
+        ],
+        "native": [
+          16.05,
+          16.05
+        ],
+        "to_issue": [
+          2985.87,
+          2985.87
+        ],
+        "to_ack": [
+          3003.82,
+          3003.82
+        ]
+      },
+      "stop": [
+        "segment_end"
+      ]
+    },
+    "B-serial": {
+      "seconds": 59.68,
+      "frames": 335,
+      "menu_screens": [],
+      "menu_attempts": 0,
+      "menu_receipts": 0,
+      "decisions": 8,
+      "outputs": {
+        "idle": 2,
+        "unchanged": 6
+      },
+      "stale": 7,
+      "issued": 0,
+      "receipts": 0,
+      "failed": 0,
+      "receipts_per_minute": 0.0,
+      "frames_during_input": 0,
+      "decisions_during_input": 0,
+      "decisions_during_plan": 0,
+      "plans": 7,
+      "plan_errors": 3,
+      "review": {},
+      "xp_width": [
+        37,
+        37
+      ],
+      "hp_min": 0.98,
+      "p50_p95_ms": {
+        "capture": [
+          80.0,
+          95.0
+        ],
+        "observe": [
+          80.76,
+          87.61
+        ],
+        "worker": [
+          3023.49,
+          3224.92
+        ],
+        "pre": [
+          17.52,
+          17.76
+        ],
+        "plan": [
+          1818.69,
+          4024.46
+        ],
+        "native": [],
+        "to_issue": [],
+        "to_ack": []
+      },
+      "stop": [
+        "limit_or_cancel"
+      ]
+    }
+  }
+}

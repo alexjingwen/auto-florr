@@ -1,0 +1,102 @@
+{
+  "recorded": {
+    "samples": 2943,
+    "span": 8883,
+    "pressure": [
+      1
+    ],
+    "peak_wired_gib": 192.13,
+    "disk_low_gib": 124.39,
+    "swap_mib": [
+      3826.75,
+      3827.88,
+      3827.88
+    ],
+    "load": [
+      0.6391,
+      0.8419,
+      0.935
+    ],
+    "over_90": 6
+  },
+  "warm": {
+    "samples": 380,
+    "span": 1143,
+    "pressure": [
+      1
+    ],
+    "peak_wired_gib": 183.64,
+    "disk_low_gib": 124.55,
+    "swap_mib": [
+      3826.75,
+      3826.75,
+      3826.75
+    ],
+    "load": [
+      0.625,
+      0.8389,
+      0.897
+    ],
+    "over_90": 0
+  },
+  "dropwarm": {
+    "samples": 1192,
+    "span": 3597,
+    "pressure": [
+      1
+    ],
+    "peak_wired_gib": 192.13,
+    "disk_low_gib": 124.39,
+    "swap_mib": [
+      3826.75,
+      3827.88,
+      3827.88
+    ],
+    "load": [
+      0.7286,
+      0.8523,
+      0.935
+    ],
+    "over_90": 6
+  },
+  "live": {
+    "samples": 180,
+    "span": 3583,
+    "pressure": [
+      1
+    ],
+    "peak_wired_gib": 183.2,
+    "disk_low_gib": 124.36,
+    "swap_mib": [
+      3827.88,
+      3827.88,
+      3827.88
+    ],
+    "load": [
+      0.5858,
+      0.7876,
+      0.8492
+    ],
+    "over_90": 0
+  },
+  "flash_experiment": {
+    "samples": 89,
+    "span": 269,
+    "pressure": [
+      1
+    ],
+    "peak_wired_gib": 182.73,
+    "disk_low_gib": 124.43,
+    "swap_mib": [
+      3827.88,
+      3827.88,
+      3827.88
+    ],
+    "load": [
+      0.8394,
+      0.8438,
+      0.844
+    ],
+    "over_90": 0
+  }
+}

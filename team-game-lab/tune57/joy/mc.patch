@@ -1,0 +1,453 @@
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -1067,6 +1067,12 @@
+ def run(count,steps,port):
+     if not 1<=count<=6 or not 1<=steps<=100 or not 1<=port<=65535:
+         raise ValueError('MC 任务参数无效')
++    if os.getenv('AUTOPLAY_JOY_MC')=='1':
++        import joy_mc, sys
++        return joy_mc.run(sys.modules[__name__], count, steps, port)
++    trace = bool(os.getenv('AUTOPLAY_JOY_MC_TRACE'))
++    if trace:
++        import mc_trace as timing, sys
+     slots='ABCDEF'[:count]
+     inputs = dict.fromkeys(slots,0)
+     def progress(phase, step=0):
+@@ -1092,7 +1098,11 @@
+         collected={k:{} for k in slots}
+         completed={k:[] for k in slots}
+         def capture(k):
++            if trace:
++                started_frame=timing.now()
+             view=bots[k].render_view(Path(folder)/(k+'.png'))
++            if trace:
++                view['_timing']=dict(event='step',variant='base',role=k,capture=started_frame,frame=timing.now())
+             publish_view(k,view)
+             return view
+         previous=game_context.previous("minecraft")
+@@ -1101,6 +1111,8 @@
+             if roles[k]['task']=='wait':
+                 return 0
+             if native_option(roles[k]):
++                if trace:
++                    stamp[k].update(decision=timing.now(),dispatch=timing.now())
+                 if roles[k]['route']['kind']=='secure':
+                     receipt=bots[k]._request({'type':'secure'},timeout=25)
+                     team_vision.log(dict(game='minecraft',port=port,slot=k,storage=receipt))
+@@ -1110,9 +1122,15 @@
+                     receipt=verified_interaction(bots[k],views[k]['state'],roles[k])
+                 results[k]=dict(kind=roles[k]['route']['kind'],name=roles[k]['route']['name'],ok=bool(receipt and receipt.get('ok')),
+                                 detail=receipt.get('detail') if receipt else '目标已变化')
++                if trace:
++                    stamp[k]['ack']=timing.now()
+                 inputs[k]+=int(results[k]['ok'])
+                 return int(results[k]['ok'])
++            if trace and k not in visual:
++                stamp[k]['infer']=timing.now()
+             prediction = visual.get(k) or predict_step(k,views[k],roles[k],previous)
++            if trace and k not in visual:
++                stamp[k]['decision']=timing.now()
+             team_runtime.check_memory()
+             action=prediction.get('action') or {}
+             first=Path(folder)/(k+'-before.png')
+@@ -1134,7 +1152,12 @@
+             bot=bots[k]
+             bot.continuous=bool(roles[k].get("urgent") or k in delegated)
+             try:
++                if trace:
++                    stamp[k]['dispatch']=timing.now()
+                 sent=bot.apply(action)
++                if trace:
++                    stamp[k]['ack']=timing.now()
++                    stamp_reply[k]=bot.last_input
+             finally:
+                 bot.continuous=False
+             inputs[k]+=len(sent)
+@@ -1207,6 +1230,10 @@
+                                                    samples=completed_samples),bots,prior)
+                 interrupted=any(r.get('urgent') for r in roles.values())
+                 planning=round(time.monotonic()-started,2)
++                if trace:
++                    for k in slots:
++                        timing.emit(dict(event='plan',variant='base',role=k,status='returned',
++                                         planMs=round((time.monotonic()-started)*1000,3)))
+             else:
+                 planning=None
+             if interrupted:
+@@ -1227,7 +1254,11 @@
+                 k=slots[0]
+                 if (roles[k].get('route') or {}).get('direction') in DIRECTION_KEYS:
+                     view,role=views[k],roles[k]
++                    if trace:
++                        view['_timing']['infer']=timing.now()
+                     proposal=responsive_plan(lambda:{k:visual_walk(view,role) or {}},bots,prior)
++                    if trace:
++                        view['_timing']['decision']=timing.now()
+                     if proposal[k].get('urgent'):
+                         interrupted=True
+                         views=team_runtime.parallel(slots,capture)
+@@ -1254,11 +1285,23 @@
+             lives={k:views[k]['state'].get('life') for k in slots}
+             observed_states={k:v["state"] for k,v in views.items()}
+             progress('执行中' if any(r['task']!='wait' for r in roles.values()) else '观察中',step+1)
++            if trace:
++                stamp={k:v['_timing'] for k,v in views.items()}
++                stamp_reply={}
+             receipts=team_runtime.parallel(slots,safe_act)
+             starts = {k:views[k]['state'].get('pos') for k in slots}
+             headings = {k:views[k]['state'].get('yaw') for k in slots}
+             progress('观察中',step+1)
+             views=team_runtime.parallel(slots,capture)
++            if trace:
++                for k, item in stamp.items():
++                    reply=stamp_reply.get(k)
++                    status=timing.outcome(sys.modules[__name__],(candidates.get(k) or [None])[0],receipts[k],reply,roles[k])
++                    model_seconds=(candidates.get(k) or [{}])[0].get('inferSec')
++                    if type(model_seconds) in (float,int):
++                        item['modelMs']=round(model_seconds*1000,3)
++                    item.update(step=step+1,feedback=views[k]['_timing']['frame'],feedbackKind='render+state',status=status)
++                    timing.finish(item,reply)
+             def next_view(k):
+                 args=(receipts[k],getattr(bots[k],'last_input',None),
+                       lives[k],views[k]['state'].get('life'))
+--- a/mc_bridge.js
++++ b/mc_bridge.js
+@@ -216,13 +216,13 @@
+   // Don't discard valid hits on fireballs, wind charges or non-hostile entities.
+   return !['arrow','spectral_arrow','trident'].includes(name);
+ }
+-async function execute(a) {
++async function execute(a, mark=()=>{}, stillValid=()=>true) {
+   const before=held.slice(), timedOut=expired;
+   expired=[];
+   if(watchdog) clearTimeout(watchdog);
+   watchdog=null;
+   const epoch=generation;
+-  const valid=()=>{ if(epoch!==generation) throw Error("input cancelled"); };
++  const valid=()=>{ if(epoch!==generation || !stillValid()) throw Error("input cancelled"); };
+   if(a.continuous===true) watchdog=setTimeout(()=>{
+     expired=held.slice();
+     releaseAll();
+@@ -237,12 +237,15 @@
+     const first=new Set([].concat(slices[0]||[]).map(mcKey));
+     if(left && !first.has('lb')) {releaseLeft();left=false;}
+     if(right && !first.has('rb')) {bot.deactivateItem();right=false;}
++    valid();
+     if(dx||dy) {
++      mark();
+       await bot.look(bot.entity.yaw-dx*Math.PI/1200,clampPitch(bot.entity.pitch-dy*Math.PI/1200),true);
+       applied.push({look:[dx,dy]});
+     }
+     valid();
+     if(mouse.wheel) {
++      mark();
+       bot.setQuickBarSlot(((bot.quickBarSlot-Math.trunc(mouse.wheel))%9+9)%9);
+       applied.push({wheel:mouse.wheel});
+     }
+@@ -252,15 +255,17 @@
+       for(const k of keys){
+         if(Object.hasOwn(mapping,k)) states.add(mapping[k]);
+         else if(/^(one|two|three|four|five|six|seven|eight|nine)$/.test(k)){
++          mark();
+           bot.setQuickBarSlot('one two three four five six seven eight nine'.split(' ').indexOf(k));
+           applied.push({i,slot:k});
+         } else if(k==='q'){
+           if ((i===0?before:[].concat(slices[i-1]||[]).map(mcKey)).includes('q'))continue;
+           const whole=[...keys].some(key=>mapping[key]==='sprint');
+           const startLife=life;
+-          if(await require('./discard57').held(bot,whole,()=>startLife===life && generation===epoch && !shuttingDown))
++          if(await require('./discard57').held(bot,whole,()=>startLife===life && generation===epoch && !shuttingDown && stillValid(),mark))
+             applied.push({i,discard:whole?'stack':'one'});
+           else ignored.add(k);
++          valid();
+         } else if (k==='mb') {
+           // Survival pick-block only selects an existing hotbar item.
+           if ((i===0?before:slices[i-1].map(mcKey)).includes('mb')) continue;
+@@ -269,12 +274,14 @@
+           const start=bot.QUICK_BAR_START;
+           const match=name&&Number.isInteger(start)&&slots ? slots.slice(start,start+9).findIndex(item=>item?.name===name) : -1;
+           if(match<0) ignored.add(k);
+-          else {bot.setQuickBarSlot(match);applied.push({i,mb:'pick',slot:match});}
++          else {mark();bot.setQuickBarSlot(match);applied.push({i,mb:'pick',slot:match});}
+         } else if(k!=='lb' && k!=='rb') ignored.add(k);
+       }
++      if(states.size) mark();
+       for(const name of new Set(Object.values(mapping))) bot.setControlState(name,states.has(name));
+       if(states.size) applied.push({i,held:[...states]});
+       if(keys.has('lb')&&!left){
++        mark();
+         const entity=bot.entityAtCursor(3);
+         const block=bot.blockAtCursor(4.5);
+         if(entity && !acceptsAttackPacket(entity)) {
+@@ -289,6 +296,7 @@
+       }
+       if(left&&!keys.has('lb')) releaseLeft();
+       if(keys.has('rb')&&!right){
++        mark();
+         const b=bot.blockAtCursor(4.5);
+         if(b) await bot.activateBlock(b);
+         else bot.activateItem();
+@@ -344,6 +352,18 @@
+     if (Number.isFinite(n) && n > 0) room[it.name] = (room[it.name] || 0) + n;
+   }
+   return {free:inv.emptySlotCount(), room};
++}
++
++// Key-only preflight. Do not enumerate recipes, sightlines or path candidates here.
++// Rendering, planner observations and all native interactions still request worldState().
++function actionState() {
++  const p=bot.entity?.position;
++  return {life,joyScreen:screenKey(),activeWindow:bot.currentWindow ? (bot.currentWindow.type || 'open') : null,
++    gameMode:bot.game?.gameMode,health:bot.health??0,food:bot.food??0,safety:safety(),
++    pos:p?{x:p.x,y:p.y,z:p.z}:null,yaw:bot.entity?.yaw,pitch:bot.entity?.pitch,
++    hotbarIndex:bot.quickBarSlot,selected:bot.heldItem?.name||null,
++    inventory:bot.inventory.items().map(i=>[i.name,i.count]),
++    playerSlots:bot.inventory.slots.map(item=>item?{name:item.name,count:item.count,displayName:item.displayName}:null)};
+ }
+
+ function worldState() {
+@@ -382,6 +402,7 @@
+     pitch: bot.entity ? bot.entity.pitch : 0,
+     trees:nearbyTrees(),
+     workstation:interactions?.table()?.name || null,
++    ...(process.env.AUTOPLAY_JOY_MC==='1'?{joyScreen:screenKey()}:{}),
+     activeWindow:bot.currentWindow ? (bot.currentWindow.type || 'open') : null,
+     ground:(()=>{
+       const block=bot.entity && bot.blockAt(p.floored().offset(0,-1,0));
+@@ -453,6 +474,23 @@
+   }
+   return {...geometry,escaping,enemy:enemy?.name||null,enemyDistance,enemyDirection:bearing(bot.entity,enemy),night:bot.time?.isDay===false,tick:bot.time?.timeOfDay,wet:!!bot.entity?.isInWater};
+ }
++// Reject stale work at the final boundary, including the IPC transit time.
++// An accepted packet keeps the original six slice lengths. Age only gates admission.
++let joyOwner = null;
++const screenKey = () => JSON.stringify([bot.game?.dimension, bot.game?.worldName,
++  bot.game?.gameMode,bot.currentWindow?.type??null,bot.currentWindow?.id??null]);
++function sameWorld(g) {
++  return !shuttingDown && !botDead && bot.health>0 && life===g.life &&
++    g.screen===screenKey() && bot.game?.gameMode==='survival';
++}
++function admit(g) {
++  if(!g || typeof g.task!=='string' || !g.task || 'AutoTeam_'+g.role!==username ||
++     !Number.isSafeInteger(g.seq) || !Number.isSafeInteger(g.version) ||
++     !Number.isFinite(g.expires) || Date.now()>g.expires || !sameWorld(g)) return false;
++  if(joyOwner && (g.task!==joyOwner.task || g.seq<=joyOwner.seq || g.version<joyOwner.version))return false;
++  joyOwner=g;
++  return true;
++}
+ async function handle(msg) {
+   if (!interactions || !['input','perform','secure'].includes(msg.type)) return handleRequest(msg);
+   if (escaping || acting) {
+@@ -460,6 +498,11 @@
+     else send({type:'inputResult',id:msg.id,idle:true,detail:'busy or retreating'});
+     return;
+   }
++  if(msg.joy && !admit(msg.joy)){
++    releaseAll();
++    send({id:msg.id,type:msg.type==='input'?'inputResult':'receipt',ok:false,idle:true,detail:'stale'});
++    return;
++  }
+   acting=true;
+   try { return await handleRequest(msg); }
+   finally { acting=false; }
+@@ -474,11 +517,17 @@
+     return;
+   }
+   switch (msg.type) {
++    case 'joyRelease': {
++      releaseAll();
++      if(acting) interactions?.cancel();
++      send({type:'joyReleased',id,ok:true});
++      break;
++    }
+     case 'secure': {
+       try {
+         if (!interactions || bot.game.gameMode!=='survival') throw Error('requires local survival');
+         offers=[];
+-        const started=life;
++        const started=life, epoch=generation;
+         const folder=path.join(os.homedir(),'.dsh','team-game','logs');
+         const history=path.join(folder,'mc-reserves.jsonl');
+         let recent;
+@@ -501,12 +550,14 @@
+                 Date.now()-Date.parse(recent.time)>300000) recent=undefined;
+           } finally {fs.closeSync(fd);}
+         }
+-        const data=await interactions.secure(()=>started===life && bot.health>0 && !shuttingDown,entry=>{
++        const data=await interactions.secure(()=>started===life && bot.health>0 && !shuttingDown &&
++          (!msg.joy || generation===epoch),entry=>{
+           const folder=path.join(os.homedir(),'.dsh','team-game','logs');
+           fs.mkdirSync(folder,{recursive:true});
+           fs.appendFileSync(path.join(folder,'mc-reserves.jsonl'),JSON.stringify({
+             time:new Date().toISOString(),port,username,world:bot.game.worldName,...entry})+'\n');
+         },recent);
++        if(msg.joy && generation!==epoch)throw Error('secure cancelled');
+         send({type:'receipt',id,ok:true,data});
+       } catch(e) {send({type:'receipt',id,ok:false,detail:errText(e)});}
+       break;
+@@ -519,7 +570,10 @@
+           throw Error('invalid or stale survival option');
+         const startedLife=life;
+         releaseAll();
+-        const detail=await interactions.perform(option,()=>life===startedLife && bot.health>0);
++        const epoch=generation;
++        const detail=await interactions.perform(option,()=>life===startedLife && bot.health>0 &&
++          (!msg.joy || generation===epoch && !shuttingDown));
++        if(msg.joy && generation!==epoch)throw Error('interaction cancelled');
+         if (life!==startedLife) throw Error('respawned during action');
+         survey=null;
+         send({type:'receipt',id,ok:true,detail});
+@@ -527,15 +581,30 @@
+       break;
+     }
+     case 'input': {
+-      const result=await execute(msg.action||{});
+-      send({type:'inputResult',id,...result});
++      const trace=!!msg.joy || !!process.env.AUTOPLAY_JOY_MC_TRACE;
++      const start=Date.now();
++      let first=null;
++      function mark(){
++        if(!trace || first!==null)return;
++        first=Date.now();
++        if(msg.announce) send({type:'joyStarted',id,first});
++      }
++      try {
++        const result=await execute(msg.action||{},mark,()=>!msg.joy || sameWorld(msg.joy));
++        send({type:'inputResult',id,...result,...(trace?{joyTime:{start,first,end:Date.now()}}:{})});
++      } catch(e) {
++        if(!msg.joy)throw e;
++        releaseAll();
++        send({type:'inputResult',id,idle:true,detail:errText(e),joyTime:{start,first,end:Date.now()}});
++      }
+       break;
+     }
+     case 'render': {
+       try {
++        const joyFrame=process.env.AUTOPLAY_JOY_MC==='1'?{life,screen:screenKey()}:undefined;
+         await renderHeadless(String(msg.path));
+         renderFailures = 0;        // 成功一次即清零，暂时性失败确实可恢复
+-        send({ type: 'renderResult', id, ok: true, path: String(msg.path) });
++        send({ type: 'renderResult', id, ok: true, path: String(msg.path), joyFrame });
+       } catch (e) {
+         const reason = errText(e);
+         warn('render', e);
+@@ -549,7 +618,7 @@
+         safety:safety(),inventory:bot.inventory.items().map(i=>[i.name,i.count])}});
+       break;
+     case 'state':
+-      send({ type: 'stateResult', id, ok: true, data: worldState() });
++      send({ type: 'stateResult', id, ok: true, data: msg.guardOnly===true && process.env.AUTOPLAY_JOY_MC==='1' ? actionState() : worldState() });
+       break;
+     case 'stop':
+       shutdown();
+--- a/mc_controller.py
++++ b/mc_controller.py
+@@ -367,22 +367,88 @@
+         self._append_output(chunk)
+         self._buf = self._buf.rsplit("\n", 1)[-1]
+
+-    def _request(self, cmd, timeout=REQUEST_TIMEOUT):
++    def _issue(self, cmd):
+         self._id += 1
+-        cid = self._id
+-        self._write(dict(cmd, id=cid))
++        self._write(dict(cmd, id=self._id))
++        return self._id
++
++    def _await(self, cid, timeout, *, started=False):
++        # Only the owning actor reads the pipe. A render/state query may
++        # complete before or after its single outstanding movement packet.
+         deadline = time.monotonic() + timeout
+         while True:
++            if cid == getattr(self, '_joy_id', None) and self._joy_reply is not None:
++                return self._joy_reply
+             left = deadline - time.monotonic()
+             if left <= 0:
+                 raise TimeoutError("等待 Mineflayer bridge 响应超时")
+-            msg = self._read_line(left)
+-            if msg.get("type") == "error":
+-                # 断线既可能是异步通知，也可能是带有本次请求 id 的失败回执。
++            cancelled = getattr(self, 'joy_cancelled', None)
++            if cancelled and cancelled() and not getattr(self, '_joy_stopped', False):
++                # The sole pipe reader can interrupt a long native operation.
++                self._joy_stopped = True
++                self._issue({'type':'joyRelease'})
++            try:
++                msg = self._read_line(min(.1, left) if cancelled else left)
++            except TimeoutError:
++                if not cancelled:
++                    raise
++                continue
++            if msg.get("type") == "error":
+                 raise RuntimeError(str(msg.get("message"))[:200])
++            if msg.get("type") == "joyStarted":
++                if msg.get("id") == cid and started:
++                    return msg
++                continue
++            if msg.get("id") == getattr(self, '_joy_id', None) and msg.get("id") is not None:
++                self._joy_reply = msg
++                continue
+             if msg.get("id") == cid:
+                 return msg
+
++    def _request(self, cmd, timeout=REQUEST_TIMEOUT):
++        if getattr(self,'_joy_id',None) is not None and cmd['type'] not in (
++                'render', 'state', 'risk', 'joyRelease'):
++            raise RuntimeError('previous input still pending')
++        if cmd['type'] in ('perform', 'secure') and getattr(self, 'joy_guard', None):
++            if not self.joy_check():
++                return dict(type='receipt',ok=False,detail='stale')
++            cmd = dict(cmd, joy=self.joy_guard)
++        return self._await(self._issue(cmd), timeout)
++
++    def joy_begin(self, action, guard, continuous, announce=False):
++        """Begin exactly one packet. No secondary thread may touch this pipe."""
++        if getattr(self,'_joy_id',None) is not None:
++            raise RuntimeError('previous input still pending')
++        self._joy_reply = None
++        self._joy_id = self._issue(dict(type='input', joy=guard, announce=announce,
++            urgent=action.get('urgent') is True, action=dict(
++                continuous=continuous, keys_33ms=action.get("keys_33ms") or [],
++                mouse=action.get("mouse") or {})))
++        self._joy_deadline = time.monotonic() + 12
++        if announce:
++            return self._await(self._joy_id, 12, started=True)['type']=='joyStarted'
++        return False
++
++    def joy_end(self):
++        if getattr(self,'_joy_id',None) is None:
++            raise RuntimeError('no pending input')
++        try:
++            reply = self._await(self._joy_id, self._joy_deadline-time.monotonic())
++            if reply.get('type')!='inputResult':
++                raise RuntimeError('input acknowledgement missing')
++            self.last_input = reply
++            return reply
++        finally:
++            self._joy_id = self._joy_reply = None
++
++    def joy_release(self):
++        try:
++            reply=self._request({'type':'joyRelease'},timeout=2)
++            if not reply.get('ok'):
++                raise RuntimeError('release unconfirmed')
++        finally:
++            self._joy_id = self._joy_reply = None
++
+     def _note_state(self, state):
+         """攻略判据：相对锚点的净进展，而非帧间位移之和（避免来回抖动被算成探索）。"""
+         if not isinstance(state, dict):
+@@ -427,7 +493,12 @@
+                         state = self._note_state(st["data"])
+                 except Exception:
+                     pass
+-                return {"mode": "offscreen", "path": str(path), "reason": None, "state":state}
++                view = {"mode": "offscreen", "path": str(path), "reason": None, "state":state}
++                if os.getenv('AUTOPLAY_JOY_MC')=='1':
++                    # The image must precede a state from the same world and life.
++                    if res.get('joyFrame') != dict(life=state.get('life'),screen=state.get('joyScreen')):
++                        view['joyInvalid'] = True
++                return view
+             reason = res.get("reason") or "bridge 未返回离屏画面"
+         except RuntimeError:
+             # bridge 显式报的 error（如 bot 已断开）属于连接级失败，必须 fail-fast，

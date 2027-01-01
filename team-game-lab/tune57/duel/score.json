@@ -1,0 +1,233 @@
+{
+  "all": {
+    "35": {
+      "n": 50,
+      "correct": 42,
+      "partial_sum": 42.35,
+      "risk": 1,
+      "exact": 50,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        546.2,
+        968.6
+      ]
+    },
+    "flash": {
+      "n": 50,
+      "correct": 46,
+      "partial_sum": 46,
+      "risk": 2,
+      "exact": 50,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        1581.9,
+        1862.6
+      ]
+    },
+    "only": {
+      "35": 1,
+      "flash": 5
+    },
+    "paired_exact_p": 0.21875
+  },
+  "real_mc": {
+    "35": {
+      "n": 8,
+      "correct": 8,
+      "partial_sum": 8,
+      "risk": 0,
+      "exact": 8,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        556.3,
+        714.2
+      ]
+    },
+    "flash": {
+      "n": 8,
+      "correct": 8,
+      "partial_sum": 8,
+      "risk": 0,
+      "exact": 8,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        1575.8,
+        1930.9
+      ]
+    },
+    "only": {
+      "35": 0,
+      "flash": 0
+    },
+    "paired_exact_p": 1
+  },
+  "mc_challenge": {
+    "35": {
+      "n": 16,
+      "correct": 14,
+      "partial_sum": 14.35,
+      "risk": 0,
+      "exact": 16,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        522.1,
+        2192.3
+      ]
+    },
+    "flash": {
+      "n": 16,
+      "correct": 16,
+      "partial_sum": 16,
+      "risk": 0,
+      "exact": 16,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        1705.6,
+        1862.6
+      ]
+    },
+    "only": {
+      "35": 0,
+      "flash": 2
+    },
+    "paired_exact_p": 0.5
+  },
+  "other": {
+    "35": {
+      "n": 26,
+      "correct": 20,
+      "partial_sum": 20,
+      "risk": 1,
+      "exact": 26,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        554.2,
+        968.6
+      ]
+    },
+    "flash": {
+      "n": 26,
+      "correct": 22,
+      "partial_sum": 22,
+      "risk": 2,
+      "exact": 26,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        1393.0,
+        1653.4
+      ]
+    },
+    "only": {
+      "35": 1,
+      "flash": 3
+    },
+    "paired_exact_p": 0.625
+  },
+  "mc": {
+    "35": {
+      "n": 24,
+      "correct": 22,
+      "partial_sum": 22.35,
+      "risk": 0,
+      "exact": 24,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        540.1,
+        714.2
+      ]
+    },
+    "flash": {
+      "n": 24,
+      "correct": 24,
+      "partial_sum": 24,
+      "risk": 0,
+      "exact": 24,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        1645.4,
+        1894.6
+      ]
+    },
+    "only": {
+      "35": 0,
+      "flash": 2
+    },
+    "paired_exact_p": 0.5
+  },
+  "mc_with_kb": {
+    "35": {
+      "n": 24,
+      "correct": 24,
+      "partial_sum": 24,
+      "risk": 0,
+      "exact": 24,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        729.8,
+        4696.7
+      ]
+    },
+    "flash": {
+      "n": 24,
+      "correct": 24,
+      "partial_sum": 24,
+      "risk": 0,
+      "exact": 24,
+      "invalid": 0,
+      "changed": null,
+      "ms_p50_p95": [
+        2090.0,
+        4218.1
+      ]
+    },
+    "only": {
+      "35": 0,
+      "flash": 0
+    },
+    "paired_exact_p": 1
+  },
+  "rotated": {
+    "35": {
+      "n": 50,
+      "correct": 42,
+      "partial_sum": 42.35,
+      "risk": 1,
+      "exact": 50,
+      "invalid": 0,
+      "changed": 7,
+      "ms_p50_p95": [
+        554.7,
+        3521.8
+      ]
+    },
+    "flash": {
+      "n": 50,
+      "correct": 46,
+      "partial_sum": 46,
+      "risk": 3,
+      "exact": 50,
+      "invalid": 0,
+      "changed": 2,
+      "ms_p50_p95": [
+        1546.3,
+        1910.4
+      ]
+    },
+    "only": {
+      "35": 2,
+      "flash": 6
+    },
+    "paired_exact_p": 0.28906
+  }
+}

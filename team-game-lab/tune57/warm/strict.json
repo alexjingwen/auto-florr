@@ -1,0 +1,30 @@
+{
+  "counts": {
+    "far": 22,
+    "later_strict": 0,
+    "no_input_clear": 5,
+    "no_input_delegated": 4,
+    "no_input_gather": 27,
+    "no_input_move": 3,
+    "no_input_place": 11,
+    "no_input_urgent": 5,
+    "no_input_wait": 59,
+    "same_target_consecutive": 0,
+    "same_type_gain": 0,
+    "steps": 580,
+    "strict": 0
+  },
+  "increases": [],
+  "nonconfirmed": {
+    "action_timeout": 6,
+    "out_of_reach": 3,
+    "search_timeout": 8,
+    "unconfirmed": 5
+  },
+  "products": {
+    "crafting_table": 2,
+    "jungle_planks": 12,
+    "stick": 1,
+    "wooden_axe": 1
+  }
+}

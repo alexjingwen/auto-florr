@@ -1,0 +1,72 @@
+{
+  "counts": {
+    "far": 45,
+    "later_strict": 1,
+    "no_input_clear": 1,
+    "no_input_delegated": 7,
+    "no_input_discard": 6,
+    "no_input_equip": 1,
+    "no_input_gather": 70,
+    "no_input_move": 4,
+    "no_input_place": 1,
+    "no_input_secure": 1,
+    "no_input_urgent": 24,
+    "no_input_wait": 4,
+    "same_target_consecutive": 0,
+    "same_type_gain": 3,
+    "steps": 489,
+    "strict": 2
+  },
+  "increases": [
+    {
+      "chosen_m": "19.3",
+      "item": "jungle_log",
+      "matched": "1",
+      "ok": "1",
+      "receipt": "wood_collected",
+      "step": "56",
+      "wood_after": "1",
+      "wood_before": "0"
+    },
+    {
+      "chosen_m": "11.7",
+      "item": "jungle_log",
+      "matched": "1",
+      "ok": "1",
+      "receipt": "wood_collected",
+      "step": "67",
+      "wood_after": "2",
+      "wood_before": "1"
+    },
+    {
+      "chosen_m": "10.9",
+      "item": "jungle_log",
+      "matched": "15",
+      "ok": "1",
+      "receipt": "unconfirmed",
+      "step": "289",
+      "wood_after": "20",
+      "wood_before": "5"
+    }
+  ],
+  "nonconfirmed": {
+    "action_timeout": 13,
+    "failed": 3,
+    "out_of_reach": 8,
+    "respawn": 1,
+    "search_timeout": 17,
+    "unconfirmed": 1
+  },
+  "products": {
+    "bamboo_block": 1,
+    "bamboo_planks": 4,
+    "chest": 5,
+    "jungle_planks": 40,
+    "oak_chest_boat": 1,
+    "oak_planks": 16,
+    "oak_slab": 6,
+    "polished_andesite": 4,
+    "stick": 4,
+    "wooden_sword": 1
+  }
+}

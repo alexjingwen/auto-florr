@@ -1,0 +1,164 @@
+--- a/team_runtime.py
++++ b/team_runtime.py
+@@ -9,10 +9,12 @@
+ import time
+
+ import models
++import joy_worker
+ import os
+ from compact_act_server import check_memory, ResourceBusy
+
+ BASE = 8909
++_owner_info = ContextVar('joy_child',default=None)
+ _active = ContextVar('team_workers', default=None)
+
+
+@@ -59,7 +61,11 @@
+         port = BASE + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.index(slot)
+     else:
+         port = workers[slot]['port']
+-        if listener(port) != workers[slot]['pid']:
++        begin=time.monotonic()
++        owner=(_owner_info.get() or {}).get(slot) or {}
++        matched=joy_worker.matches(dict(workers[slot],**owner),listener)
++        joy_worker.trace(dict(check_ms=1000*(time.monotonic()-begin),owned=bool(owner)))
++        if not matched:
+             raise RuntimeError(f'{slot} 的 Lumine2 进程已变化')
+     url = f'http://127.0.0.1:{port}/act'
+     if button:
+@@ -132,6 +138,7 @@
+     locks = home/'.dsh/team-game/worker-locks'
+     locks.mkdir(parents=True, exist_ok=True)
+     workers = {}
++    owned={}
+     with ExitStack() as stack:
+         for slot in slots:
+             for port in range(BASE, BASE+26):
+@@ -147,6 +154,7 @@
+                     # An existing worker may be full precision or belong to another task.
+                     lock.close()
+                     continue
++                identity=joy_worker.owner() if compact else ''
+                 if pid is None:
+                     check_memory(loading=True)
+                     script = Path(__file__).resolve().with_name('compact_act_server.py') if compact else root/'act_server.py'
+@@ -156,7 +164,7 @@
+                                              '--port',str(port),'--preload',
+                                              *(['--owner',str(os.getpid())] if compact else []),
+                                              *(['--memory',str(memory)] if memory else [])], cwd=root,
+-                                            stdout=log, stderr=subprocess.STDOUT)
++                                            stdout=log, stderr=subprocess.STDOUT,**(dict(env=dict(os.environ,_JOY_CHILD_IDENTITY=identity))if identity else {}))
+                     stack.callback(stop_owned,proc)
+                     deadline = time.monotonic()+60
+                     while proc.poll() is None and time.monotonic() < deadline:
+@@ -176,6 +184,7 @@
+                         w['pid'] == pid for w in workers.values()):
+                     raise RuntimeError('需要独立的 Lumine2 进程')
+                 workers[slot] = dict(port=port,pid=pid)
++                if identity:owned[slot]=dict(_identity=identity,_child=proc)
+                 if compact:
+                     workers[slot]['steering']=True
+                     if action44_enabled():
+@@ -185,8 +194,10 @@
+                 break
+             else:
+                 raise RuntimeError('没有空闲的角色进程')
++        identity_token = _owner_info.set(owned)
+         token = _active.set(workers)
+         try:
+             yield workers
+         finally:
+             _active.reset(token)
++            _owner_info.reset(identity_token)
+--- a/visual_policy44.py
++++ b/visual_policy44.py
+@@ -1,6 +1,7 @@
+ """Lumine2 joint visual action policy, evaluated on the owning MLX worker."""
+
+ import hashlib
++import joy_worker
+ import json
+ import time
+ from pathlib import Path
+@@ -61,12 +62,15 @@
+             HOME / "policy38/glyph32.safetensors", expanded=True, wide=True
+         )
+
+-    def features(self, im, marked):
++    def features(self, im, marked, *, point_out=None, times=None):
++        prep=time.monotonic()
+         h, w = im.shape[:2]
+         rgb = L.pixels(im)
++        encoded=time.monotonic()
+         z = L.encode(self.v, rgb)
+         a, b = self.g(mx.array(rgb)[None], z[None])
+         scores, delta = np.asarray(a[0]), np.asarray(b[0])
++        finished=time.monotonic()
+         coords = L.decode(scores, delta, range(len(L.roles)), w, h)
+         # Keep every visual channel; no confidence veto, string routing or fallback.
+         labels = W.PANEL_WORDS
+@@ -81,6 +85,9 @@
+                 u, v = d[j]
+                 words[i] = [x + height * u, y + height * v, p[j, i]]
+         x, y, _ = B.locate(self.c, marked)
++        if point_out is not None:point_out.extend([x,y])
++        if times is not None:
++            times.update(prep_ms=1000*(encoded-prep),vision_and_link_ms=1000*(finished-encoded),ocr_and_cursor_ms=1000*(time.monotonic()-finished))
+         hypotheses = np.vstack(([[x, y, 1]], coords, words))
+         offsets = np.rint(hypotheses[:, :2] - np.array([x, y])).astype("i")
+         conf = hypotheses[:, 2].astype("f")
+@@ -179,12 +186,15 @@
+         else:
+             marked = im.copy()
+             draw_cursor(marked, [im.shape[1] // 2, im.shape[0] // 2])
+-        off, c, z = self.vision.features(im, marked)
++        times=dict(decode_ms=1000*(time.monotonic()-start))
++        first=[]
++        off, c, z = self.vision.features(im, marked,point_out=first if joy_worker.enabled() else None,times=times)
++        at_features=time.monotonic()
+         if local:
+             clean = isolate(im, marked)
+             if clean is None:
+                 raise ValueError("Inconsistent pointer overlay")
+-            point = np.array(B.locate(self.vision.c, marked)[:2])
++            point = np.array(first or B.locate(self.vision.c, marked)[:2])
+             cursor = np.array(B.locate(self.cursor, clean)[:2])
+             points = off[1:] + point
+             patches = np.stack([patch(im, x, y) for x, y in points])
+@@ -196,6 +206,8 @@
+         )
+         pos, k = divmod(mx.argmax(scores).item(), len(self.vocab))
+         dx, dy = vectors[pos].tolist()
++        times.update(refine_and_action_ms=1000*(time.monotonic()-at_features),total_ms=1000*(time.monotonic()-start),peak_gib=mx.get_peak_memory()/2**30)
++        joy_worker.trace(times)
+         keys = json.loads(self.vocab[k])
+         raw = (
+             "<|action_start|>"
+--- a/compact_act_server.py
++++ b/compact_act_server.py
+@@ -129,7 +129,8 @@
+     if team_runtime.action44_enabled():
+         from visual_policy44 import install
+         install(server)
+-    server.ThreadingHTTPServer(('127.0.0.1',args.port),server.Handler).serve_forever()
++    from joy_worker import handler
++    server.ThreadingHTTPServer(('127.0.0.1',args.port),handler(server.Handler)).serve_forever()
+
+
+ if __name__=='__main__':
+--- a/action_memory.py
++++ b/action_memory.py
+@@ -660,7 +660,12 @@
+             strength,
+             ranked=not (steering and req.get("uniform")),
+         )
+-        out = generate(
++        decoder=generate
++        if steering:
++            import joy_suffix
++            from functools import partial
++            decoder=partial(joy_suffix.execute,generate,prior,candidates)
++        out = decoder(
+             server.MODEL,
+             server.PROCESSOR,
+             text,

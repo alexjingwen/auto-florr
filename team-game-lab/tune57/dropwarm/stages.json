@@ -1,0 +1,344 @@
+{
+  "before": {
+    "long57-cycle": {
+      "chosen": {
+        "discard": 6,
+        "gather": 1,
+        "place": 1
+      },
+      "decrease": {
+        "oak_sapling": 24,
+        "rotten_flesh": 8
+      },
+      "drops": {
+        "oak_sapling": 45,
+        "rotten_flesh": 8
+      },
+      "n": {
+        "confirmed": 5,
+        "full": 6,
+        "multi_amount": 4,
+        "observed_next": 6,
+        "open_next": 0,
+        "restored": 1,
+        "retained": 5,
+        "review": 5,
+        "same": 1,
+        "single_amount": 2,
+        "steps": 8
+      },
+      "planner_p50_p95": [
+        10.575,
+        16.914
+      ],
+      "proposal": {
+        "合成": 4,
+        "放置": 1
+      },
+      "recovered": {
+        "oak_sapling": 1
+      }
+    },
+    "long57-drop": {
+      "chosen": {
+        "discard": 12,
+        "gather": 1
+      },
+      "decrease": {
+        "oak_slab": 5,
+        "rotten_flesh": 28
+      },
+      "drops": {
+        "oak_slab": 5,
+        "rotten_flesh": 28
+      },
+      "n": {
+        "confirmed": 12,
+        "full": 12,
+        "multi_amount": 7,
+        "observed_next": 12,
+        "open_next": 1,
+        "retained": 12,
+        "single_amount": 5,
+        "steps": 13
+      },
+      "planner_p50_p95": [
+        13.777,
+        14.715
+      ],
+      "proposal": {},
+      "recovered": {}
+    },
+    "long57-effect": {
+      "chosen": {
+        "discard": 21
+      },
+      "decrease": {
+        "bowl": 16,
+        "oak_chest_boat": 5,
+        "oak_sapling": 47,
+        "rotten_flesh": 28
+      },
+      "drops": {
+        "bowl": 16,
+        "oak_chest_boat": 5,
+        "oak_sapling": 47,
+        "rotten_flesh": 28
+      },
+      "n": {
+        "confirmed": 21,
+        "full": 21,
+        "multi_amount": 13,
+        "observed_next": 21,
+        "open_next": 0,
+        "retained": 21,
+        "single_amount": 8,
+        "steps": 21
+      },
+      "planner_p50_p95": [
+        12.371,
+        15.725
+      ],
+      "proposal": {},
+      "recovered": {}
+    },
+    "long57-group": {
+      "chosen": {
+        "discard": 10
+      },
+      "decrease": {
+        "oak_sapling": 1,
+        "oak_slab": 1,
+        "rotten_flesh": 7,
+        "wooden_sword": 1
+      },
+      "drops": {
+        "oak_sapling": 1,
+        "oak_slab": 1,
+        "rotten_flesh": 12,
+        "wooden_sword": 1
+      },
+      "n": {
+        "confirmed": 7,
+        "full": 10,
+        "multi_amount": 2,
+        "observed_next": 10,
+        "open_next": 0,
+        "restored": 3,
+        "retained": 7,
+        "single_amount": 8,
+        "steps": 10
+      },
+      "planner_p50_p95": [
+        11.145,
+        14.725
+      ],
+      "proposal": {},
+      "recovered": {
+        "rotten_flesh": 3
+      }
+    },
+    "long57-net": {
+      "chosen": {
+        "discard": 7
+      },
+      "decrease": {
+        "oak_chest_boat": 2,
+        "oak_sapling": 1,
+        "oak_slab": 2,
+        "rotten_flesh": 8
+      },
+      "drops": {
+        "oak_chest_boat": 2,
+        "oak_sapling": 1,
+        "oak_slab": 2,
+        "rotten_flesh": 8
+      },
+      "n": {
+        "confirmed": 7,
+        "full": 7,
+        "multi_amount": 2,
+        "observed_next": 7,
+        "open_next": 0,
+        "retained": 7,
+        "single_amount": 5,
+        "steps": 7
+      },
+      "planner_p50_p95": [
+        11.855,
+        18.336
+      ],
+      "proposal": {},
+      "recovered": {}
+    },
+    "long57-review": {
+      "chosen": {
+        "discard": 9,
+        "gather": 1
+      },
+      "decrease": {
+        "bamboo": 62,
+        "bowl": 4,
+        "oak_sapling": 44,
+        "oak_slab": 3,
+        "rotten_flesh": 12
+      },
+      "drops": {
+        "bamboo": 62,
+        "bowl": 4,
+        "oak_sapling": 44,
+        "oak_slab": 3,
+        "rotten_flesh": 12
+      },
+      "n": {
+        "confirmed": 9,
+        "full": 9,
+        "multi_amount": 8,
+        "observed_next": 9,
+        "open_next": 0,
+        "retained": 9,
+        "review": 8,
+        "same": 8,
+        "single_amount": 1,
+        "steps": 10
+      },
+      "planner_p50_p95": [
+        13.689,
+        19.782
+      ],
+      "proposal": {
+        "丢弃": 8
+      },
+      "recovered": {}
+    },
+    "long57-stage": {
+      "chosen": {
+        "clear": 1,
+        "craft": 1,
+        "discard": 7,
+        "place": 2
+      },
+      "decrease": {
+        "dirt": 1,
+        "oak_sapling": 2,
+        "oak_slab": 3,
+        "rotten_flesh": 4
+      },
+      "drops": {
+        "dirt": 1,
+        "oak_sapling": 3,
+        "oak_slab": 4,
+        "rotten_flesh": 4
+      },
+      "n": {
+        "confirmed": 6,
+        "full": 5,
+        "multi_amount": 2,
+        "observed_next": 6,
+        "open_next": 1,
+        "restored": 1,
+        "retained": 5,
+        "review": 5,
+        "same": 5,
+        "single_amount": 5,
+        "steps": 11
+      },
+      "planner_p50_p95": [
+        11.672,
+        17.051
+      ],
+      "proposal": {
+        "丢弃": 1,
+        "合成": 1,
+        "放置": 2,
+        "清障": 1
+      },
+      "recovered": {
+        "oak_sapling": 1
+      }
+    }
+  },
+  "record": {
+    "long57-stage": {
+      "chosen": {
+        "clear": 4,
+        "craft": 27,
+        "discard": 63,
+        "equip": 3,
+        "free": 38,
+        "gather": 101,
+        "place": 7,
+        "secure": 1
+      },
+      "decrease": {
+        "bamboo": 47,
+        "bamboo_planks": 1,
+        "bowl": 8,
+        "chest": 1,
+        "dirt": 581,
+        "jungle_log": 15,
+        "jungle_slab": 6,
+        "oak_chest_boat": 6,
+        "oak_log": 9,
+        "oak_planks": 13,
+        "oak_sapling": 25,
+        "oak_slab": 3,
+        "stone_hoe": 1,
+        "stone_sword": 1,
+        "wooden_pickaxe": 1,
+        "wooden_spear": 3,
+        "wooden_sword": 2
+      },
+      "drops": {
+        "bamboo": 47,
+        "bamboo_planks": 1,
+        "bowl": 8,
+        "chest": 1,
+        "dirt": 837,
+        "jungle_log": 15,
+        "jungle_slab": 6,
+        "oak_chest_boat": 7,
+        "oak_log": 9,
+        "oak_planks": 13,
+        "oak_sapling": 45,
+        "oak_slab": 3,
+        "stone_hoe": 1,
+        "stone_sword": 1,
+        "wooden_pickaxe": 2,
+        "wooden_spear": 3,
+        "wooden_sword": 2
+      },
+      "n": {
+        "confirmed": 56,
+        "full": 19,
+        "multi_amount": 25,
+        "observed_next": 63,
+        "open_next": 8,
+        "restored": 8,
+        "retained": 55,
+        "review": 30,
+        "same": 25,
+        "single_amount": 38,
+        "steps": 244
+      },
+      "planner_p50_p95": [
+        9.887,
+        19.787
+      ],
+      "proposal": {
+        "Lumine2自主短时机动": 5,
+        "丢弃": 6,
+        "合成": 7,
+        "放置": 6,
+        "清障": 4,
+        "采集": 2
+      },
+      "recovered": {
+        "dirt": 4,
+        "oak_chest_boat": 1,
+        "oak_sapling": 2,
+        "wooden_pickaxe": 1
+      }
+    }
+  }
+}

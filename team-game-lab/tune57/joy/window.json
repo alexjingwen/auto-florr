@@ -1,0 +1,1086 @@
+{
+  "base108d": {
+    "start": "d10b110edeaae665",
+    "adapter": "417aae35a187475c5ff25b0a057cccea21ffc586c49379a3e22b6ff5fefa8466",
+    "seconds": 95.598,
+    "rows": [
+      {
+        "feedback": 12.7108,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 32.9877,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 44.8457,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 59.2954,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 72.3293,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 85.4229,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 95.2234,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      }
+    ]
+  },
+  "stack108f": {
+    "start": "d10b110edeaae665",
+    "adapter": "417aae35a187475c5ff25b0a057cccea21ffc586c49379a3e22b6ff5fefa8466",
+    "seconds": 65.164,
+    "rows": [
+      {
+        "feedback": 0.3925,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 0.7553,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 1.129,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 1.4911,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 1.8387,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 2.1683,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 2.5583,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 2.9227,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 3.3075,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 3.6779,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 4.047,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 4.4422,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 4.7622,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 5.1152,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 5.4826,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 5.8355,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 6.1845,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 6.5432,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 6.9581,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 7.3314,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 7.6183,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 15.5559,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 0,
+        "picked": 0,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 15.9624,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 16.369,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 16.7812,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 17.1454,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 17.4895,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 17.8845,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 18.3955,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 18.974,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 19.4957,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 20.0776,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 20.6224,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 21.0935,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 21.6931,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 22.1528,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 22.5885,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 22.9921,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 23.3976,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 23.8006,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 24.2147,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 24.5506,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 32.2145,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 32.6474,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 33.057,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 33.4879,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 33.9166,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 34.3437,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 34.7274,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 35.1478,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 35.5568,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 35.9779,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 36.3893,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 36.7879,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 37.181,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 37.5935,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 38.0041,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 38.4128,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 38.7195,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 42.4645,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 43.1127,
+        "status": "sent",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 43.5368,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 43.9956,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 44.4194,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 44.7521,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 45.1641,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 45.6202,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 46.0412,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 46.4996,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 46.8982,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 47.3147,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 47.7954,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 48.2189,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 48.5978,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 48.9987,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 49.5248,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 50.1008,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 50.6602,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 51.2696,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 51.8579,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 52.4168,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 52.9477,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 57.5261,
+        "status": "interaction",
+        "kind": "gather",
+        "planned": true,
+        "wood": 1,
+        "picked": 1,
+        "input": true,
+        "death": false
+      },
+      {
+        "feedback": 57.9122,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 58.393,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 58.7934,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 59.2526,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 59.6565,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 60.0629,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 60.4597,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 60.9028,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 61.3068,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 61.7102,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 62.1272,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 62.5757,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 62.9978,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 63.3263,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 63.7445,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 64.1453,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      },
+      {
+        "feedback": 64.538,
+        "status": "idle",
+        "kind": null,
+        "planned": false,
+        "wood": 0,
+        "picked": 0,
+        "input": false,
+        "death": false
+      }
+    ]
+  }
+}

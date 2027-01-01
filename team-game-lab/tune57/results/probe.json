@@ -1,0 +1,170 @@
+[
+  {
+    "mode": "one",
+    "choice": "丢弃 cobblestone×1 单件/2",
+    "executed": true,
+    "expected": 1,
+    "count": 2,
+    "before": [
+      2,
+      0,
+      0
+    ],
+    "after": [
+      1,
+      0,
+      0
+    ],
+    "later": [
+      1,
+      0,
+      0
+    ],
+    "rejoined": [
+      1,
+      0,
+      0
+    ],
+    "ok": true
+  },
+  {
+    "mode": "stack",
+    "choice": "丢弃 jungle_log×64 整组+1",
+    "executed": true,
+    "expected": 64,
+    "count": 64,
+    "before": [
+      64,
+      0,
+      0
+    ],
+    "after": [
+      0,
+      0,
+      0
+    ],
+    "later": [
+      0,
+      0,
+      0
+    ],
+    "rejoined": [
+      0,
+      0,
+      0
+    ],
+    "ok": false
+  },
+  {
+    "mode": "one",
+    "choice": "丢弃 cobblestone×1 单件/2余1",
+    "executed": true,
+    "expected": 1,
+    "count": 2,
+    "before": [
+      2,
+      0,
+      0
+    ],
+    "after": [
+      1,
+      0,
+      0
+    ],
+    "later": [
+      2,
+      0,
+      0
+    ],
+    "rejoined": [
+      2,
+      0,
+      0
+    ],
+    "ok": true
+  },
+  {
+    "mode": "stack",
+    "choice": "丢弃 jungle_log×64 整组+1余0",
+    "executed": true,
+    "expected": 64,
+    "count": 64,
+    "before": [
+      64,
+      0,
+      0
+    ],
+    "after": [
+      0,
+      0,
+      0
+    ],
+    "later": [
+      0,
+      0,
+      0
+    ],
+    "rejoined": [
+      0,
+      0,
+      0
+    ],
+    "ok": true
+  },
+  {
+    "mode": "one",
+    "choice": "丢弃 唯一一组 cobblestone_wall×1 单件/2余1",
+    "executed": true,
+    "expected": 1,
+    "count": 2,
+    "before": [
+      2,
+      0,
+      0
+    ],
+    "after": [
+      1,
+      0,
+      0
+    ],
+    "later": [
+      2,
+      0,
+      0
+    ],
+    "rejoined": [
+      2,
+      0,
+      0
+    ],
+    "ok": true
+  },
+  {
+    "mode": "stack",
+    "choice": "丢弃 重复占格 dirt×63 整组+1余484",
+    "executed": true,
+    "expected": 63,
+    "count": 63,
+    "before": [
+      547,
+      0,
+      0
+    ],
+    "after": [
+      484,
+      0,
+      0
+    ],
+    "later": [
+      484,
+      0,
+      0
+    ],
+    "rejoined": [
+      484,
+      0,
+      0
+    ],
+    "ok": true
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "timestamp": "2026-12-24T23:48:46",
+  "flash": {
+    "name": "Qwen3.8-Flash-Next UD-Q4_K_XL",
+    "tasks": {
+      "contest": {
+        "correct": 97,
+        "total": 120,
+        "errors": 0
+      },
+      "code": {
+        "correct": 98,
+        "total": 100,
+        "errors": 0
+      },
+      "agent_text": {
+        "correct": 138,
+        "total": 150,
+        "errors": 0
+      },
+      "agent_ocr": {
+        "correct": 46,
+        "total": 48,
+        "errors": 0
+      }
+    },
+    "total": 418,
+    "correct": 379,
+    "weighted": 0.9067,
+    "fraction": 0.906699,
+    "decode_5k_tps": 49.76,
+    "prefill_5k_tps": 922.33,
+    "weights_gib": 104.53
+  },
+  "qwen4": {
+    "name": "Qwen4-35B-A3B UD-Q4_K_XL (MoE 3.8B active)",
+    "tasks": {
+      "contest": {
+        "correct": 89,
+        "total": 120,
+        "errors": 0
+      },
+      "code": {
+        "correct": 95,
+        "total": 100,
+        "errors": 0
+      },
+      "agent_text": {
+        "correct": 127,
+        "total": 150,
+        "errors": 0
+      },
+      "agent_ocr": {
+        "correct": 42,
+        "total": 48,
+        "errors": 0
+      }
+    },
+    "total": 418,
+    "correct": 353,
+    "weighted": 0.8445,
+    "fraction": 0.844498,
+    "decode_5k_tps": 72.77,
+    "prefill_5k_tps": 1458.63,
+    "weights_gib": 33.75
+  }
+}

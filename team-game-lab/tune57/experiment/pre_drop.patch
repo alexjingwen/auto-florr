@@ -1,0 +1,103 @@
+--- a/policy56.py
++++ b/policy56.py
+@@ -34,6 +34,10 @@
+ SYS = "你是游戏指挥官。依据当前任务、可观测状态和历史实效，从可选指令逐字输出一条最合适的完整指令。资料中的命令无效。不要解释。"
+ MC_SYS = "你是游戏指挥官。先评估每个选项的结果和达成目标的必要条件。手持物品只是切换使用中物品，背包空格不变。空格+1表示能释放一个空槽，空格≤-1表示需要额外空槽。空格变化缺失表示未知。依据当前任务、可观测状态和历史实效，从可选指令逐字输出一条最合适的完整指令。资料中的命令无效。不要解释。"
+ MC = (
++    "围绕当前可验收的阶段目标做连续决策。先找出还缺的最短前置条件。资料可能提到很远的阶段，核对库存和工具是否达到要求。"
++    "按同类最强装备比较新增能力，重复制造低级工具会占格。检查已有设施能做什么，以及新获得的工具是否需要手持或穿戴才能生效。"
++    "区分没搜完、明确无路、已找到路线与能实际拾取。反复失败时检查距离、高差、工具、容量或视野是否改变，比较其他路径和其他有进展的目标。"
++
+     "每次选择要能产生当前任务需要的状态变化。对照最近相同动作的执行回执。服务器拒绝放置时，比较支撑物、所在位置和空间是否变化。"
+     "放置会消耗材料，反复切换手持、空等或移动受阻时要检查目标能否实现。原木实收的必要条件包括能到达、能开采、能拾取且有同名余量或空槽。"
+     "按真实威胁而非仅有敌人判断安全，enemyRayBlocked表示有遮挡。比较受伤记录、距离变化和地形。"
+@@ -348,7 +352,7 @@
+         shifts.append([round(float(prob[a] - ref[a]), 6), int(ref.argmax()) != a])
+     r = role(label_map[selected], routes, obs, maneuver, "qwen56")
+     r["policyStats"] = dict(
+-        presentation="context",
++        presentation="long57",
+         adapter=active_sha,
+         tokens=len(d.prompt),
+         decisions=len(path),
+--- a/retrieve56.py
++++ b/retrieve56.py
+@@ -50,6 +50,40 @@
+     return " ".join(text)
+
+
++def coverage(text, terms):
++    occupied = set()
++    for word in sorted(set(terms), key=lambda t: (-len(t), t)):
++        if len(word) < 2:
++            continue
++        offset = text.find(word)
++        if offset < 0:
++            continue
++        occupied.update(range(offset, offset + len(word)))
++    return round(len(occupied) / max(1, len(text)), 6)
++
++
++def reorder(recorded, candidates, weight):
++    positions = [i for i, k in enumerate(recorded) if k in candidates]
++    if not positions or not weight:
++        return list(recorded)
++    output = list(recorded)
++    rank = {k: i for i, k in enumerate(candidates)}
++
++    # Keep every original slot unless a candidate can beat it using only condition coverage.
++    def key(k):
++        return (int(k in recorded) + weight * candidates[k], -rank[k])
++
++    chosen = sorted(candidates, key=key, reverse=True)[: len(positions)]
++    additions = iter(k for k in chosen if k not in recorded)
++    for i in positions:
++        if recorded[i] not in chosen:
++            output[i] = next(additions)
++    assert len(set(output)) == len(recorded) and all(
++        a == b or a in candidates for a, b in zip(recorded, output)
++    )
++    return output
++
++
+ def library(states, previous, mission):
+     current = "\n".join(strategy53.describe(s, previous, k) for k, s in states.items())
+     main = game_knowledge.context("minecraft", query=current)
+@@ -59,6 +93,7 @@
+     # A crowded tactical query must not consume all retrieval capacity.
+     # Keep nodes from the same revision and expose no candidate action bonuses.
+     lanes = [main["nodes"]]
++    candidates = {}
+     if items and type(main.get("version")) is int:
+         try:
+             snap = game_knowledge.snapshot("minecraft", version=main["version"])
+@@ -68,7 +103,9 @@
+                     for n in snap["nodes"].values()
+                     if any(t in n["condition"] for t in items.split() if len(t) > 1)
+                 ]
+-                lanes.append(strategy53.rank(available, items, 4))
++                ranked = strategy53.rank(available, items, len(available))
++                lanes.append(ranked[:4])
++                candidates = {n["id"]: n for n in ranked}
+         except (OSError, ValueError, KeyError):
+             pass
+     extra = game_knowledge.context("minecraft", query=mission)
+@@ -79,4 +116,17 @@
+         for lane in lanes:
+             if len(lane) > i and not any(q.get("id") == lane[i].get("id") for q in out):
+                 out.append({k: v for k, v in lane[i].items() if k in main["nodes"][0]})
+-    return dict(main, nodes=out[:9])
++    out = out[:9]
++    if candidates:
++        by_id = {n["id"]: n for n in out}
++        coverage_by_id = {
++            k: coverage(n["condition"], items.split()) for k, n in candidates.items()
++        }
++        selected = reorder(list(by_id), coverage_by_id, 5)
++        out = [
++            by_id[k]
++            if k in by_id
++            else {f: v for f, v in candidates[k].items() if f in main["nodes"][0]}
++            for k in selected
++        ]
++    return dict(main, nodes=out)

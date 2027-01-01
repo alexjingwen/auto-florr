@@ -1,0 +1,1538 @@
+{
+  "base108d": {
+    "seed": 108,
+    "start_hash": "d10b110edeaae665",
+    "tick": 49,
+    "adapter": "417aae35a187475c5ff25b0a057cccea21ffc586c49379a3e22b6ff5fefa8466",
+    "arm": "base",
+    "steps": 7,
+    "seconds": 95.598,
+    "deaths": 0,
+    "status": {
+      "interaction": 7
+    },
+    "measured_hp_lost": 0.0,
+    "motion": 19.746,
+    "motion_per_s": 0.207,
+    "materials": {
+      "oak_log": 7
+    },
+    "stats": {
+      "empty": 0,
+      "visual": 0,
+      "urgent": 0,
+      "qwen": 7,
+      "fallback": 0,
+      "attack_intent": 0,
+      "moved": 5,
+      "try_gather": 7,
+      "ok_gather": 7,
+      "verified_hit": null
+    },
+    "plans": {
+      "returned": 7
+    },
+    "plan_ms": [
+      8340.62,
+      13083.18
+    ],
+    "fresh_visual_hz": 0.0,
+    "distinct_visual_frames": 0,
+    "first_input_hz": 0.0,
+    "first_gap_ms": [],
+    "empty_fraction": 0.0,
+    "stale_fraction": 0.0,
+    "prefetch_used": 0,
+    "abandoned": 0,
+    "nonzero_infer_overlap": 0,
+    "p50_p95_ms": {
+      "captureMs": [
+        200.98,
+        382.23
+      ],
+      "captureToAckMs": [
+        13106.17,
+        19972.61
+      ],
+      "cycleMs": [
+        13296.73,
+        20355.37
+      ],
+      "decisionMs": [
+        8356.34,
+        13097.59
+      ],
+      "frameToAckMs": [
+        12830.26,
+        19894.23
+      ],
+      "frameToFeedbackMs": [
+        13033.87,
+        20276.99
+      ],
+      "inputMs": [
+        4473.91,
+        6796.64
+      ],
+      "preflightMs": [
+        0.0,
+        0.0
+      ]
+    },
+    "model_p50_p95_ms": {},
+    "peak_load": 0.8039,
+    "peak_wired_gib": 183.26,
+    "system_pressure": [
+      1
+    ]
+  },
+  "base3a": {
+    "seed": 3,
+    "start_hash": "0e66acdad08259f9",
+    "tick": 20515,
+    "adapter": "7250fc7e06c83a6ba55c207c5dc826ab3edb047a80fc5b6a45d0f81e99c03c5c",
+    "arm": "base",
+    "steps": 24,
+    "seconds": 22.479,
+    "deaths": 1,
+    "status": {
+      "sent": 23,
+      "error": 1
+    },
+    "measured_hp_lost": 14.0,
+    "motion": 0.317,
+    "motion_per_s": 0.014,
+    "materials": {},
+    "stats": {
+      "empty": 0,
+      "visual": 24,
+      "urgent": 24,
+      "qwen": 0,
+      "fallback": 0,
+      "attack_intent": 0,
+      "moved": 1,
+      "hp_loss_intervals": 4,
+      "verified_hit": null
+    },
+    "plans": {
+      "returned": 1
+    },
+    "plan_ms": [
+      1399.15,
+      1399.15
+    ],
+    "fresh_visual_hz": 1.068,
+    "distinct_visual_frames": 24,
+    "first_input_hz": 1.023,
+    "first_gap_ms": [
+      834.0,
+      1015.0
+    ],
+    "empty_fraction": 0.0,
+    "stale_fraction": 0.0,
+    "prefetch_used": 0,
+    "abandoned": 0,
+    "nonzero_infer_overlap": 0,
+    "p50_p95_ms": {
+      "bridgeMs": [
+        207.0,
+        209.0
+      ],
+      "captureMs": [
+        139.01,
+        220.34
+      ],
+      "captureToAckMs": [
+        835.66,
+        979.41
+      ],
+      "cycleMs": [
+        965.65,
+        1151.3
+      ],
+      "decisionMs": [
+        398.67,
+        550.98
+      ],
+      "decisionToFirstMs": [
+        32.61,
+        112.91
+      ],
+      "frameToAckMs": [
+        671.49,
+        794.42
+      ],
+      "frameToFeedbackMs": [
+        835.51,
+        979.98
+      ],
+      "frameToFirstMs": [
+        465.32,
+        585.42
+      ],
+      "inferMs": [
+        385.63,
+        549.98
+      ],
+      "inferToFirstMs": [
+        450.74,
+        585.04
+      ],
+      "inputMs": [
+        207.26,
+        209.13
+      ],
+      "inputToFeedbackMs": [
+        347.56,
+        427.36
+      ],
+      "modelMs": [
+        294.79,
+        445.95
+      ],
+      "preflightMs": [
+        33.53,
+        114.35
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        72.16,
+        75.08
+      ],
+      "decode_ms": [
+        3.42,
+        3.6
+      ],
+      "ocr_and_cursor_ms": [
+        6.28,
+        34.72
+      ],
+      "prep_ms": [
+        1.13,
+        1.18
+      ],
+      "refine_and_action_ms": [
+        14.55,
+        65.2
+      ],
+      "total_ms": [
+        294.46,
+        445.66
+      ],
+      "vision_and_link_ms": [
+        245.61,
+        370.72
+      ]
+    },
+    "peak_load": 0.6413,
+    "peak_wired_gib": 58.52,
+    "system_pressure": [
+      1
+    ]
+  },
+  "base3b": {
+    "seed": 3,
+    "start_hash": "0e66acdad08259f9",
+    "tick": 20515,
+    "adapter": "7250fc7e06c83a6ba55c207c5dc826ab3edb047a80fc5b6a45d0f81e99c03c5c",
+    "arm": "base",
+    "steps": 24,
+    "seconds": 71.705,
+    "deaths": 5,
+    "status": {
+      "sent": 17,
+      "rejected": 5,
+      "wait": 1,
+      "error": 1
+    },
+    "measured_hp_lost": 47.67,
+    "motion": 2.482,
+    "motion_per_s": 0.035,
+    "materials": {},
+    "stats": {
+      "empty": 6,
+      "visual": 23,
+      "urgent": 22,
+      "qwen": 0,
+      "fallback": 2,
+      "attack_intent": 0,
+      "moved": 5,
+      "hp_loss_intervals": 17,
+      "verified_hit": null
+    },
+    "plans": {
+      "returned": 3
+    },
+    "plan_ms": [
+      21968.85,
+      27726.37
+    ],
+    "fresh_visual_hz": 0.321,
+    "distinct_visual_frames": 23,
+    "first_input_hz": 0.237,
+    "first_gap_ms": [
+      851.0,
+      32705.0
+    ],
+    "empty_fraction": 0.25,
+    "stale_fraction": 0.0,
+    "prefetch_used": 0,
+    "abandoned": 0,
+    "nonzero_infer_overlap": 0,
+    "p50_p95_ms": {
+      "bridgeMs": [
+        206.0,
+        208.0
+      ],
+      "captureMs": [
+        142.12,
+        258.74
+      ],
+      "captureToAckMs": [
+        814.27,
+        997.96
+      ],
+      "cycleMs": [
+        987.65,
+        23006.92
+      ],
+      "decisionMs": [
+        371.56,
+        586.65
+      ],
+      "decisionToFirstMs": [
+        106.44,
+        111.32
+      ],
+      "frameToAckMs": [
+        675.58,
+        751.85
+      ],
+      "frameToFeedbackMs": [
+        851.89,
+        22857.79
+      ],
+      "frameToFirstMs": [
+        469.85,
+        618.24
+      ],
+      "inferMs": [
+        357.12,
+        490.43
+      ],
+      "inferToFirstMs": [
+        451.08,
+        602.43
+      ],
+      "inputMs": [
+        206.94,
+        208.51
+      ],
+      "inputToFeedbackMs": [
+        349.44,
+        487.15
+      ],
+      "modelMs": [
+        266.45,
+        399.52
+      ],
+      "preflightMs": [
+        107.03,
+        112.9
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        69.17,
+        71.3
+      ],
+      "decode_ms": [
+        3.25,
+        3.7
+      ],
+      "ocr_and_cursor_ms": [
+        7.73,
+        29.89
+      ],
+      "prep_ms": [
+        1.11,
+        1.33
+      ],
+      "refine_and_action_ms": [
+        15.05,
+        32.94
+      ],
+      "total_ms": [
+        266.11,
+        399.08
+      ],
+      "vision_and_link_ms": [
+        238.14,
+        361.68
+      ]
+    },
+    "peak_load": 0.8122,
+    "peak_wired_gib": 57.52,
+    "system_pressure": [
+      1
+    ]
+  },
+  "base3c": {
+    "seed": 3,
+    "start_hash": "0e66acdad08259f9",
+    "tick": 20515,
+    "adapter": "417aae35a187475c5ff25b0a057cccea21ffc586c49379a3e22b6ff5fefa8466",
+    "arm": "base",
+    "steps": 24,
+    "seconds": 41.982,
+    "deaths": 2,
+    "status": {
+      "sent": 22,
+      "error": 1,
+      "rejected": 1
+    },
+    "measured_hp_lost": 22.67,
+    "motion": 8.763,
+    "motion_per_s": 0.209,
+    "materials": {},
+    "stats": {
+      "empty": 1,
+      "visual": 23,
+      "urgent": 23,
+      "qwen": 1,
+      "fallback": 0,
+      "attack_intent": 0,
+      "moved": 10,
+      "hp_loss_intervals": 9,
+      "try_discard": 1,
+      "ok_discard": 0,
+      "verified_hit": null
+    },
+    "plans": {
+      "returned": 2
+    },
+    "plan_ms": [
+      1844.94,
+      21023.72
+    ],
+    "fresh_visual_hz": 0.548,
+    "distinct_visual_frames": 23,
+    "first_input_hz": 0.524,
+    "first_gap_ms": [
+      806.0,
+      1113.0
+    ],
+    "empty_fraction": 0.0417,
+    "stale_fraction": 0.0,
+    "prefetch_used": 0,
+    "abandoned": 0,
+    "nonzero_infer_overlap": 0,
+    "p50_p95_ms": {
+      "bridgeMs": [
+        207.0,
+        209.0
+      ],
+      "captureMs": [
+        131.58,
+        194.04
+      ],
+      "captureToAckMs": [
+        804.19,
+        1116.57
+      ],
+      "cycleMs": [
+        927.26,
+        1248.54
+      ],
+      "decisionMs": [
+        370.45,
+        609.8
+      ],
+      "decisionToFirstMs": [
+        107.01,
+        113.85
+      ],
+      "frameToAckMs": [
+        659.23,
+        931.2
+      ],
+      "frameToFeedbackMs": [
+        796.66,
+        1063.17
+      ],
+      "frameToFirstMs": [
+        448.4,
+        650.68
+      ],
+      "inferMs": [
+        358.08,
+        518.61
+      ],
+      "inferToFirstMs": [
+        430.32,
+        632.17
+      ],
+      "inputMs": [
+        207.18,
+        209.93
+      ],
+      "inputToFeedbackMs": [
+        341.32,
+        391.33
+      ],
+      "modelMs": [
+        265.97,
+        423.91
+      ],
+      "preflightMs": [
+        106.86,
+        114.17
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        68.37,
+        71.94
+      ],
+      "decode_ms": [
+        2.33,
+        3.42
+      ],
+      "ocr_and_cursor_ms": [
+        4.97,
+        35.45
+      ],
+      "prep_ms": [
+        1.1,
+        1.18
+      ],
+      "refine_and_action_ms": [
+        13.23,
+        55.14
+      ],
+      "total_ms": [
+        265.6,
+        423.53
+      ],
+      "vision_and_link_ms": [
+        232.07,
+        348.19
+      ]
+    },
+    "peak_load": 0.8296,
+    "peak_wired_gib": 185.34,
+    "system_pressure": [
+      1
+    ]
+  },
+  "joy3a": {
+    "seed": 3,
+    "start_hash": "0e66acdad08259f9",
+    "tick": 20515,
+    "adapter": "7250fc7e06c83a6ba55c207c5dc826ab3edb047a80fc5b6a45d0f81e99c03c5c",
+    "arm": "joy",
+    "steps": 24,
+    "seconds": 16.567,
+    "deaths": 1,
+    "status": {
+      "sent": 15,
+      "stale": 4,
+      "rejected": 1,
+      "idle": 4
+    },
+    "measured_hp_lost": 13.0,
+    "motion": 6.122,
+    "motion_per_s": 0.37,
+    "materials": {},
+    "stats": {
+      "empty": 9,
+      "visual": 20,
+      "urgent": 20,
+      "qwen": 0,
+      "fallback": 0,
+      "attack_intent": 0,
+      "moved": 9,
+      "hp_loss_intervals": 6,
+      "verified_hit": null
+    },
+    "plans": {},
+    "plan_ms": [],
+    "fresh_visual_hz": 1.207,
+    "distinct_visual_frames": 20,
+    "first_input_hz": 0.966,
+    "first_gap_ms": [
+      751.0,
+      2873.0
+    ],
+    "empty_fraction": 0.375,
+    "stale_fraction": 0.1667,
+    "prefetch_used": 10,
+    "abandoned": 0,
+    "nonzero_infer_overlap": 14,
+    "p50_p95_ms": {
+      "bridgeMs": [
+        245.0,
+        301.0
+      ],
+      "captureMs": [
+        68.95,
+        135.26
+      ],
+      "captureOverlapMs": [
+        68.95,
+        137.07
+      ],
+      "captureToAckMs": [
+        893.34,
+        1051.05
+      ],
+      "cycleMs": [
+        828.38,
+        1071.14
+      ],
+      "decisionMs": [
+        375.46,
+        573.6
+      ],
+      "decisionToFirstMs": [
+        120.92,
+        146.01
+      ],
+      "frameToAckMs": [
+        780.44,
+        994.45
+      ],
+      "frameToFeedbackMs": [
+        700.46,
+        1009.43
+      ],
+      "frameToFirstMs": [
+        502.9,
+        758.19
+      ],
+      "inferMs": [
+        360.65,
+        556.66
+      ],
+      "inferOverlapMs": [
+        91.67,
+        108.17
+      ],
+      "inferToFirstMs": [
+        485.61,
+        742.8
+      ],
+      "inputMs": [
+        256.4,
+        301.73
+      ],
+      "inputToFeedbackMs": [
+        311.54,
+        397.94
+      ],
+      "modelMs": [
+        265.97,
+        461.28
+      ],
+      "preflightMs": [
+        121.78,
+        146.98
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        70.48,
+        72.54
+      ],
+      "decode_ms": [
+        2.14,
+        2.43
+      ],
+      "ocr_and_cursor_ms": [
+        5.79,
+        37.22
+      ],
+      "prep_ms": [
+        1.12,
+        1.19
+      ],
+      "refine_and_action_ms": [
+        14.88,
+        79.06
+      ],
+      "total_ms": [
+        265.6,
+        460.96
+      ],
+      "vision_and_link_ms": [
+        231.61,
+        394.83
+      ]
+    },
+    "peak_load": 0.6422,
+    "peak_wired_gib": 59.17,
+    "system_pressure": [
+      1
+    ]
+  },
+  "joy3b": {
+    "seed": 3,
+    "start_hash": "0e66acdad08259f9",
+    "tick": 20515,
+    "adapter": "7250fc7e06c83a6ba55c207c5dc826ab3edb047a80fc5b6a45d0f81e99c03c5c",
+    "arm": "joy",
+    "steps": 24,
+    "seconds": 19.497,
+    "deaths": 1,
+    "status": {
+      "sent": 18,
+      "stale": 3,
+      "idle": 3
+    },
+    "measured_hp_lost": 14.33,
+    "motion": 0.532,
+    "motion_per_s": 0.027,
+    "materials": {},
+    "stats": {
+      "empty": 6,
+      "visual": 22,
+      "urgent": 21,
+      "qwen": 0,
+      "fallback": 0,
+      "attack_intent": 0,
+      "moved": 2,
+      "hp_loss_intervals": 7,
+      "verified_hit": null
+    },
+    "plans": {},
+    "plan_ms": [],
+    "fresh_visual_hz": 1.128,
+    "distinct_visual_frames": 22,
+    "first_input_hz": 0.923,
+    "first_gap_ms": [
+      934.0,
+      3280.0
+    ],
+    "empty_fraction": 0.25,
+    "stale_fraction": 0.125,
+    "prefetch_used": 9,
+    "abandoned": 5,
+    "nonzero_infer_overlap": 16,
+    "p50_p95_ms": {
+      "bridgeMs": [
+        306.0,
+        369.0
+      ],
+      "captureMs": [
+        126.42,
+        207.96
+      ],
+      "captureOverlapMs": [
+        125.98,
+        207.53
+      ],
+      "captureToAckMs": [
+        893.51,
+        1020.32
+      ],
+      "cycleMs": [
+        907.41,
+        1018.54
+      ],
+      "decisionMs": [
+        375.02,
+        455.6
+      ],
+      "decisionToFirstMs": [
+        59.01,
+        133.28
+      ],
+      "frameToAckMs": [
+        768.61,
+        832.23
+      ],
+      "frameToFeedbackMs": [
+        771.63,
+        883.92
+      ],
+      "frameToFirstMs": [
+        460.75,
+        501.5
+      ],
+      "guardMs": [
+        14.06,
+        95.38
+      ],
+      "inferMs": [
+        359.35,
+        438.08
+      ],
+      "inferOverlapMs": [
+        103.17,
+        108.85
+      ],
+      "inferToFirstMs": [
+        442.23,
+        483.99
+      ],
+      "inputMs": [
+        307.05,
+        369.55
+      ],
+      "inputToFeedbackMs": [
+        326.34,
+        399.57
+      ],
+      "modelMs": [
+        266.6,
+        342.06
+      ],
+      "preflightMs": [
+        60.72,
+        133.81
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        69.28,
+        71.95
+      ],
+      "decode_ms": [
+        3.09,
+        3.23
+      ],
+      "ocr_and_cursor_ms": [
+        7.25,
+        42.98
+      ],
+      "prep_ms": [
+        1.09,
+        1.19
+      ],
+      "refine_and_action_ms": [
+        12.96,
+        23.86
+      ],
+      "total_ms": [
+        267.1,
+        341.71
+      ],
+      "vision_and_link_ms": [
+        234.78,
+        284.29
+      ]
+    },
+    "peak_load": 0.8095,
+    "peak_wired_gib": 137.99,
+    "system_pressure": [
+      1
+    ]
+  },
+  "joy3c": {
+    "seed": 3,
+    "start_hash": "0e66acdad08259f9",
+    "tick": 20515,
+    "adapter": "417aae35a187475c5ff25b0a057cccea21ffc586c49379a3e22b6ff5fefa8466",
+    "arm": "joy",
+    "steps": 24,
+    "seconds": 16.496,
+    "deaths": 1,
+    "status": {
+      "sent": 12,
+      "stale": 6,
+      "idle": 1,
+      "rejected": 5
+    },
+    "measured_hp_lost": 31.67,
+    "motion": 2.384,
+    "motion_per_s": 0.145,
+    "materials": {},
+    "stats": {
+      "empty": 12,
+      "visual": 18,
+      "urgent": 22,
+      "qwen": 0,
+      "fallback": 0,
+      "attack_intent": 1,
+      "moved": 11,
+      "hp_loss_intervals": 14,
+      "verified_hit": null
+    },
+    "plans": {},
+    "plan_ms": [],
+    "fresh_visual_hz": 1.091,
+    "distinct_visual_frames": 18,
+    "first_input_hz": 0.727,
+    "first_gap_ms": [
+      1039.0,
+      1512.0
+    ],
+    "empty_fraction": 0.5,
+    "stale_fraction": 0.25,
+    "prefetch_used": 3,
+    "abandoned": 0,
+    "nonzero_infer_overlap": 9,
+    "p50_p95_ms": {
+      "bridgeMs": [
+        286.0,
+        299.0
+      ],
+      "captureMs": [
+        127.86,
+        206.15
+      ],
+      "captureOverlapMs": [
+        126.52,
+        135.17
+      ],
+      "captureToAckMs": [
+        806.97,
+        922.91
+      ],
+      "cycleMs": [
+        856.25,
+        937.66
+      ],
+      "decisionMs": [
+        270.02,
+        450.34
+      ],
+      "decisionToFirstMs": [
+        112.84,
+        137.85
+      ],
+      "frameToAckMs": [
+        644.73,
+        720.87
+      ],
+      "frameToFeedbackMs": [
+        666.48,
+        774.73
+      ],
+      "frameToFirstMs": [
+        369.83,
+        499.32
+      ],
+      "guardMs": [
+        94.11,
+        95.29
+      ],
+      "inferMs": [
+        258.66,
+        433.52
+      ],
+      "inferOverlapMs": [
+        91.75,
+        93.4
+      ],
+      "inferToFirstMs": [
+        357.23,
+        482.5
+      ],
+      "inputMs": [
+        286.38,
+        298.95
+      ],
+      "inputToFeedbackMs": [
+        387.74,
+        396.22
+      ],
+      "modelMs": [
+        166.56,
+        336.82
+      ],
+      "preflightMs": [
+        112.86,
+        138.46
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        67.12,
+        72.42
+      ],
+      "decode_ms": [
+        2.14,
+        4.11
+      ],
+      "ocr_and_cursor_ms": [
+        4.05,
+        13.55
+      ],
+      "prep_ms": [
+        1.12,
+        1.21
+      ],
+      "refine_and_action_ms": [
+        7.96,
+        17.56
+      ],
+      "total_ms": [
+        151.58,
+        298.87
+      ],
+      "vision_and_link_ms": [
+        139.72,
+        270.61
+      ]
+    },
+    "peak_load": 0.6115,
+    "peak_wired_gib": 62.75,
+    "system_pressure": [
+      1
+    ]
+  },
+  "noprefetch3c": {
+    "seed": 3,
+    "start_hash": "0e66acdad08259f9",
+    "tick": 20515,
+    "adapter": "417aae35a187475c5ff25b0a057cccea21ffc586c49379a3e22b6ff5fefa8466",
+    "arm": "no-prefetch",
+    "steps": 24,
+    "seconds": 21.383,
+    "deaths": 1,
+    "status": {
+      "sent": 18,
+      "rejected": 2,
+      "idle": 4
+    },
+    "measured_hp_lost": 15.83,
+    "motion": 3.657,
+    "motion_per_s": 0.171,
+    "materials": {},
+    "stats": {
+      "empty": 6,
+      "visual": 24,
+      "urgent": 20,
+      "qwen": 0,
+      "fallback": 0,
+      "attack_intent": 0,
+      "moved": 8,
+      "hp_loss_intervals": 8,
+      "verified_hit": null
+    },
+    "plans": {},
+    "plan_ms": [],
+    "fresh_visual_hz": 1.122,
+    "distinct_visual_frames": 24,
+    "first_input_hz": 0.889,
+    "first_gap_ms": [
+      940.0,
+      2594.0
+    ],
+    "empty_fraction": 0.25,
+    "stale_fraction": 0.0,
+    "prefetch_used": 0,
+    "abandoned": 0,
+    "nonzero_infer_overlap": 0,
+    "p50_p95_ms": {
+      "bridgeMs": [
+        207.0,
+        209.0
+      ],
+      "captureMs": [
+        63.44,
+        139.94
+      ],
+      "captureToAckMs": [
+        821.23,
+        1212.31
+      ],
+      "cycleMs": [
+        832.07,
+        1228.56
+      ],
+      "decisionMs": [
+        378.9,
+        805.83
+      ],
+      "decisionToFirstMs": [
+        118.62,
+        130.9
+      ],
+      "frameToAckMs": [
+        690.01,
+        1140.01
+      ],
+      "frameToFeedbackMs": [
+        764.49,
+        1156.27
+      ],
+      "frameToFirstMs": [
+        487.52,
+        1078.12
+      ],
+      "guardMs": [
+        95.35,
+        96.5
+      ],
+      "inferMs": [
+        361.66,
+        788.53
+      ],
+      "inferToFirstMs": [
+        473.89,
+        1064.13
+      ],
+      "inputMs": [
+        207.09,
+        208.72
+      ],
+      "inputToFeedbackMs": [
+        301.0,
+        306.29
+      ],
+      "modelMs": [
+        272.09,
+        466.17
+      ],
+      "preflightMs": [
+        117.58,
+        130.78
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        67.94,
+        72.6
+      ],
+      "decode_ms": [
+        2.32,
+        2.68
+      ],
+      "ocr_and_cursor_ms": [
+        6.07,
+        16.92
+      ],
+      "prep_ms": [
+        1.11,
+        1.18
+      ],
+      "refine_and_action_ms": [
+        13.67,
+        53.17
+      ],
+      "total_ms": [
+        275.88,
+        465.76
+      ],
+      "vision_and_link_ms": [
+        249.83,
+        427.7
+      ]
+    },
+    "peak_load": 0.6116,
+    "peak_wired_gib": 63.24,
+    "system_pressure": [
+      1
+    ]
+  },
+  "stack108d": {
+    "seed": 108,
+    "start_hash": "d10b110edeaae665",
+    "tick": 49,
+    "adapter": "417aae35a187475c5ff25b0a057cccea21ffc586c49379a3e22b6ff5fefa8466",
+    "arm": "stack",
+    "steps": 7,
+    "seconds": 3.206,
+    "deaths": 0,
+    "status": {
+      "idle": 7
+    },
+    "measured_hp_lost": 0.0,
+    "motion": 0.0,
+    "motion_per_s": 0.0,
+    "materials": {},
+    "stats": {
+      "empty": 7,
+      "visual": 7,
+      "urgent": 0,
+      "qwen": 0,
+      "fallback": 0,
+      "attack_intent": 0,
+      "moved": 0,
+      "verified_hit": null
+    },
+    "plans": {},
+    "plan_ms": [],
+    "fresh_visual_hz": 2.183,
+    "distinct_visual_frames": 7,
+    "first_input_hz": 0.0,
+    "first_gap_ms": [],
+    "empty_fraction": 1.0,
+    "stale_fraction": 0.0,
+    "prefetch_used": 0,
+    "abandoned": 0,
+    "nonzero_infer_overlap": 0,
+    "p50_p95_ms": {
+      "captureMs": [
+        39.23,
+        49.2
+      ],
+      "cycleMs": [
+        352.72,
+        392.46
+      ],
+      "decisionMs": [
+        295.64,
+        322.72
+      ],
+      "frameToFeedbackMs": [
+        312.8,
+        343.25
+      ],
+      "inferMs": [
+        281.46,
+        308.89
+      ],
+      "modelMs": [
+        257.2,
+        279.81
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        0.82,
+        0.88
+      ],
+      "decode_ms": [
+        1.77,
+        2.04
+      ],
+      "ocr_and_cursor_ms": [
+        5.74,
+        20.4
+      ],
+      "prep_ms": [
+        1.13,
+        1.74
+      ],
+      "refine_and_action_ms": [
+        11.82,
+        12.31
+      ],
+      "total_ms": [
+        256.88,
+        279.46
+      ],
+      "vision_and_link_ms": [
+        235.02,
+        249.56
+      ]
+    },
+    "peak_load": 0.6332,
+    "peak_wired_gib": 59.66,
+    "system_pressure": [
+      1
+    ]
+  },
+  "stack108f": {
+    "seed": 108,
+    "start_hash": "d10b110edeaae665",
+    "tick": 49,
+    "adapter": "417aae35a187475c5ff25b0a057cccea21ffc586c49379a3e22b6ff5fefa8466",
+    "arm": "stack",
+    "steps": 100,
+    "seconds": 65.164,
+    "deaths": 0,
+    "status": {
+      "idle": 95,
+      "interaction": 4,
+      "sent": 1
+    },
+    "measured_hp_lost": 0.0,
+    "motion": 15.101,
+    "motion_per_s": 0.232,
+    "materials": {
+      "oak_log": 3
+    },
+    "stats": {
+      "empty": 95,
+      "visual": 96,
+      "urgent": 0,
+      "qwen": 4,
+      "fallback": 0,
+      "attack_intent": 0,
+      "moved": 3,
+      "try_gather": 4,
+      "ok_gather": 3,
+      "verified_hit": null
+    },
+    "plans": {
+      "returned": 4,
+      "stale": 1
+    },
+    "plan_ms": [
+      7483.5,
+      10305.27
+    ],
+    "fresh_visual_hz": 1.473,
+    "distinct_visual_frames": 96,
+    "first_input_hz": 0.015,
+    "first_gap_ms": [],
+    "empty_fraction": 0.95,
+    "stale_fraction": 0.0,
+    "prefetch_used": 0,
+    "abandoned": 0,
+    "nonzero_infer_overlap": 0,
+    "p50_p95_ms": {
+      "bridgeMs": [
+        208.0,
+        208.0
+      ],
+      "captureMs": [
+        61.95,
+        68.43
+      ],
+      "captureToAckMs": [
+        4479.85,
+        7891.46
+      ],
+      "cycleMs": [
+        394.89,
+        593.89
+      ],
+      "decisionMs": [
+        303.42,
+        461.98
+      ],
+      "decisionToFirstMs": [
+        31.56,
+        31.56
+      ],
+      "frameToAckMs": [
+        4413.64,
+        7853.65
+      ],
+      "frameToFeedbackMs": [
+        337.39,
+        532.69
+      ],
+      "frameToFirstMs": [
+        342.19,
+        342.19
+      ],
+      "guardMs": [
+        2.78,
+        13.87
+      ],
+      "inferMs": [
+        291.09,
+        457.14
+      ],
+      "inferToFirstMs": [
+        323.87,
+        323.87
+      ],
+      "inputMs": [
+        4386.22,
+        7837.14
+      ],
+      "inputToFeedbackMs": [
+        226.38,
+        226.38
+      ],
+      "modelMs": [
+        265.7,
+        433.9
+      ],
+      "planAgeMs": [
+        7669.02,
+        10549.74
+      ],
+      "preflightMs": [
+        25.67,
+        31.54
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        0.83,
+        0.96
+      ],
+      "decode_ms": [
+        2.57,
+        3.06
+      ],
+      "ocr_and_cursor_ms": [
+        5.92,
+        17.53
+      ],
+      "prep_ms": [
+        1.11,
+        1.18
+      ],
+      "refine_and_action_ms": [
+        12.71,
+        40.23
+      ],
+      "total_ms": [
+        265.33,
+        433.49
+      ],
+      "vision_and_link_ms": [
+        239.36,
+        386.41
+      ]
+    },
+    "peak_load": 0.8895,
+    "peak_wired_gib": 185.29,
+    "system_pressure": [
+      1
+    ]
+  },
+  "stack3c": {
+    "seed": 3,
+    "start_hash": "0e66acdad08259f9",
+    "tick": 20515,
+    "adapter": "417aae35a187475c5ff25b0a057cccea21ffc586c49379a3e22b6ff5fefa8466",
+    "arm": "stack",
+    "steps": 24,
+    "seconds": 14.373,
+    "deaths": 1,
+    "status": {
+      "sent": 17,
+      "stale": 4,
+      "idle": 3
+    },
+    "measured_hp_lost": 13.0,
+    "motion": 2.622,
+    "motion_per_s": 0.182,
+    "materials": {},
+    "stats": {
+      "empty": 7,
+      "visual": 21,
+      "urgent": 21,
+      "qwen": 0,
+      "fallback": 0,
+      "attack_intent": 0,
+      "moved": 6,
+      "hp_loss_intervals": 6,
+      "verified_hit": null
+    },
+    "plans": {},
+    "plan_ms": [],
+    "fresh_visual_hz": 1.461,
+    "distinct_visual_frames": 21,
+    "first_input_hz": 1.183,
+    "first_gap_ms": [
+      607.0,
+      3080.0
+    ],
+    "empty_fraction": 0.2917,
+    "stale_fraction": 0.1667,
+    "prefetch_used": 8,
+    "abandoned": 3,
+    "nonzero_infer_overlap": 14,
+    "p50_p95_ms": {
+      "bridgeMs": [
+        297.0,
+        392.0
+      ],
+      "captureMs": [
+        131.57,
+        185.94
+      ],
+      "captureOverlapMs": [
+        129.71,
+        225.61
+      ],
+      "captureToAckMs": [
+        655.68,
+        1048.67
+      ],
+      "cycleMs": [
+        706.43,
+        950.57
+      ],
+      "decisionMs": [
+        187.24,
+        403.25
+      ],
+      "decisionToFirstMs": [
+        33.71,
+        72.17
+      ],
+      "frameToAckMs": [
+        534.01,
+        899.55
+      ],
+      "frameToFeedbackMs": [
+        576.5,
+        805.75
+      ],
+      "frameToFirstMs": [
+        234.07,
+        508.57
+      ],
+      "guardMs": [
+        0.36,
+        0.53
+      ],
+      "inferMs": [
+        168.83,
+        389.66
+      ],
+      "inferOverlapMs": [
+        91.89,
+        118.08
+      ],
+      "inferToFirstMs": [
+        221.8,
+        493.76
+      ],
+      "inputMs": [
+        297.3,
+        392.49
+      ],
+      "inputToFeedbackMs": [
+        384.26,
+        486.6
+      ],
+      "modelMs": [
+        144.8,
+        367.02
+      ],
+      "preflightMs": [
+        34.23,
+        72.55
+      ]
+    },
+    "model_p50_p95_ms": {
+      "check_ms": [
+        0.79,
+        0.96
+      ],
+      "decode_ms": [
+        2.59,
+        3.6
+      ],
+      "ocr_and_cursor_ms": [
+        4.14,
+        11.69
+      ],
+      "prep_ms": [
+        1.11,
+        1.17
+      ],
+      "refine_and_action_ms": [
+        6.94,
+        22.03
+      ],
+      "total_ms": [
+        144.48,
+        400.24
+      ],
+      "vision_and_link_ms": [
+        128.86,
+        364.36
+      ]
+    },
+    "peak_load": 0.7427,
+    "peak_wired_gib": 59.64,
+    "system_pressure": [
+      1
+    ]
+  }
+}

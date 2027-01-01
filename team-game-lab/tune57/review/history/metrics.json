@@ -1,0 +1,37 @@
+{
+  "actions": {
+    "gather": 33,
+    "delegate": 42,
+    "play": 9,
+    "place": 4,
+    "craft": 3,
+    "urgent": 19,
+    "discard": 7,
+    "wait": 22,
+    "clear": 1
+  },
+  "blocked_review": {
+    "Lumine2自主短时机动": 4,
+    "自由操作": 4,
+    "放置": 2,
+    "合成": 2,
+    "左方连续3格空地": 1
+  },
+  "metrics": {
+    "turns": 140,
+    "planner": 84,
+    "fallback": 0,
+    "with_input": 80,
+    "unsuccessful": 31,
+    "blocked": 13,
+    "reviewed_after_failures": 13,
+    "review_matched_after_failures": 13,
+    "blocked_then_input": 11,
+    "gain_log": 0,
+    "loss_log": 0,
+    "open_after_drop": 0,
+    "ack_gather_wood": 0,
+    "discard": 7,
+    "no_input_gather": 29
+  }
+}

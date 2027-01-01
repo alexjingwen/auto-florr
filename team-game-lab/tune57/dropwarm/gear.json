@@ -1,0 +1,675 @@
+{
+  "crafted": 0,
+  "discards": 64,
+  "full_drops": 20,
+  "full_steps": 55,
+  "full_still_full": 12,
+  "full_to_open": 8,
+  "matches": 57,
+  "peak": {
+    "ingots": 0,
+    "iron_gear": 0,
+    "iron_worn": 0,
+    "largest_stack_count": 10,
+    "raw_iron": 0,
+    "tokens": 3894
+  },
+  "plan_count": 235,
+  "policies": {
+    "long57-stage": 221,
+    "other": 14
+  },
+  "q_packets": 0,
+  "requests": [
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "oak_sapling",
+      "step": "2"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "0",
+      "next_pre_delta": "1",
+      "selected": "oak_sapling",
+      "step": "3"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "oak_sapling",
+      "step": "4"
+    },
+    {
+      "amount": "3",
+      "free": "0",
+      "later_delta": "-3",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-3",
+      "selected": "oak_slab",
+      "step": "7"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "11"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "bamboo",
+      "step": "12"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "1",
+      "next_pre_delta": "0",
+      "selected": "oak_chest_boat",
+      "step": "22"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "bamboo",
+      "step": "24"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_chest_boat",
+      "step": "25"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_sapling",
+      "step": "29"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_chest_boat",
+      "step": "46"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "oak_sapling",
+      "step": "48"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_chest_boat",
+      "step": "50"
+    },
+    {
+      "amount": "64",
+      "free": "1",
+      "later_delta": "-64",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-64",
+      "selected": "dirt",
+      "step": "55"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_sapling",
+      "step": "66"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_sapling",
+      "step": "68"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-2",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "70"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-2",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "71"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-65",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "72"
+    },
+    {
+      "amount": "64",
+      "free": "0",
+      "later_delta": "-64",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-64",
+      "selected": "dirt",
+      "step": "73"
+    },
+    {
+      "amount": "64",
+      "free": "1",
+      "later_delta": "-64",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-64",
+      "selected": "dirt",
+      "step": "77"
+    },
+    {
+      "amount": "19",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "2",
+      "next_pre_delta": "0",
+      "selected": "oak_sapling",
+      "step": "86"
+    },
+    {
+      "amount": "63",
+      "free": "2",
+      "later_delta": "-62",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-63",
+      "selected": "dirt",
+      "step": "121"
+    },
+    {
+      "amount": "64",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "2",
+      "next_pre_delta": "0",
+      "selected": "dirt",
+      "step": "145"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "bamboo_planks",
+      "step": "205"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "bamboo",
+      "step": "206"
+    },
+    {
+      "amount": "19",
+      "free": "1",
+      "later_delta": "-19",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-19",
+      "selected": "oak_sapling",
+      "step": "207"
+    },
+    {
+      "amount": "44",
+      "free": "3",
+      "later_delta": "-44",
+      "matched": "1",
+      "next_free": "4",
+      "next_pre_delta": "-44",
+      "selected": "bamboo",
+      "step": "226"
+    },
+    {
+      "amount": "1",
+      "free": "4",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "5",
+      "next_pre_delta": "-1",
+      "selected": "oak_chest_boat",
+      "step": "246"
+    },
+    {
+      "amount": "1",
+      "free": "5",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "6",
+      "next_pre_delta": "-1",
+      "selected": "wooden_sword",
+      "step": "247"
+    },
+    {
+      "amount": "1",
+      "free": "6",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "7",
+      "next_pre_delta": "-1",
+      "selected": "stone_sword",
+      "step": "248"
+    },
+    {
+      "amount": "15",
+      "free": "3",
+      "later_delta": "-15",
+      "matched": "1",
+      "next_free": "4",
+      "next_pre_delta": "-15",
+      "selected": "jungle_log",
+      "step": "280"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-1",
+      "selected": "oak_log",
+      "step": "310"
+    },
+    {
+      "amount": "64",
+      "free": "2",
+      "later_delta": "-128",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-64",
+      "selected": "dirt",
+      "step": "330"
+    },
+    {
+      "amount": "64",
+      "free": "3",
+      "later_delta": "-64",
+      "matched": "1",
+      "next_free": "4",
+      "next_pre_delta": "-64",
+      "selected": "dirt",
+      "step": "331"
+    },
+    {
+      "amount": "64",
+      "free": "4",
+      "later_delta": "0",
+      "matched": "0",
+      "next_free": "4",
+      "next_pre_delta": "0",
+      "selected": "dirt",
+      "step": "332"
+    },
+    {
+      "amount": "64",
+      "free": "3",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "4",
+      "next_pre_delta": "-64",
+      "selected": "dirt",
+      "step": "335"
+    },
+    {
+      "amount": "64",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-64",
+      "selected": "dirt",
+      "step": "337"
+    },
+    {
+      "amount": "64",
+      "free": "3",
+      "later_delta": "64",
+      "matched": "0",
+      "next_free": "2",
+      "next_pre_delta": "64",
+      "selected": "dirt",
+      "step": "338"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "chest",
+      "step": "354"
+    },
+    {
+      "amount": "4",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-4",
+      "selected": "oak_log",
+      "step": "358"
+    },
+    {
+      "amount": "4",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-4",
+      "selected": "bowl",
+      "step": "359"
+    },
+    {
+      "amount": "64",
+      "free": "1",
+      "later_delta": "-64",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-64",
+      "selected": "dirt",
+      "step": "364"
+    },
+    {
+      "amount": "64",
+      "free": "2",
+      "later_delta": "64",
+      "matched": "0",
+      "next_free": "2",
+      "next_pre_delta": "0",
+      "selected": "dirt",
+      "step": "365"
+    },
+    {
+      "amount": "3",
+      "free": "0",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-3",
+      "selected": "oak_log",
+      "step": "369"
+    },
+    {
+      "amount": "8",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-8",
+      "selected": "oak_planks",
+      "step": "370"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "374"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "376"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "0",
+      "next_pre_delta": "-1",
+      "selected": "oak_planks",
+      "step": "396"
+    },
+    {
+      "amount": "1",
+      "free": "0",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "-1",
+      "selected": "oak_log",
+      "step": "397"
+    },
+    {
+      "amount": "4",
+      "free": "1",
+      "later_delta": "-4",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-4",
+      "selected": "oak_planks",
+      "step": "413"
+    },
+    {
+      "amount": "6",
+      "free": "2",
+      "later_delta": "-6",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-6",
+      "selected": "jungle_slab",
+      "step": "420"
+    },
+    {
+      "amount": "1",
+      "free": "3",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-1",
+      "selected": "dirt",
+      "step": "431"
+    },
+    {
+      "amount": "1",
+      "free": "3",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-1",
+      "selected": "bowl",
+      "step": "432"
+    },
+    {
+      "amount": "1",
+      "free": "3",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "4",
+      "next_pre_delta": "-1",
+      "selected": "wooden_sword",
+      "step": "433"
+    },
+    {
+      "amount": "1",
+      "free": "4",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "5",
+      "next_pre_delta": "-1",
+      "selected": "oak_chest_boat",
+      "step": "434"
+    },
+    {
+      "amount": "1",
+      "free": "5",
+      "later_delta": "-1",
+      "matched": "1",
+      "next_free": "6",
+      "next_pre_delta": "-1",
+      "selected": "stone_hoe",
+      "step": "436"
+    },
+    {
+      "amount": "3",
+      "free": "6",
+      "later_delta": "-3",
+      "matched": "1",
+      "next_free": "7",
+      "next_pre_delta": "-3",
+      "selected": "bowl",
+      "step": "438"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-1",
+      "selected": "wooden_spear",
+      "step": "479"
+    },
+    {
+      "amount": "1",
+      "free": "3",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-1",
+      "selected": "oak_chest_boat",
+      "step": "480"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-1",
+      "selected": "wooden_spear",
+      "step": "483"
+    },
+    {
+      "amount": "1",
+      "free": "3",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "3",
+      "next_pre_delta": "-1",
+      "selected": "wooden_pickaxe",
+      "step": "484"
+    },
+    {
+      "amount": "1",
+      "free": "1",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "2",
+      "next_pre_delta": "-1",
+      "selected": "wooden_spear",
+      "step": "487"
+    },
+    {
+      "amount": "1",
+      "free": "2",
+      "later_delta": "0",
+      "matched": "1",
+      "next_free": "1",
+      "next_pre_delta": "0",
+      "selected": "wooden_pickaxe",
+      "step": "488"
+    }
+  ],
+  "retained_decrease": 56,
+  "reviewed": 30,
+  "steps": 489,
+  "visible": {
+    "bench_offer": 109,
+    "drop_available": 228,
+    "iron_offer": 0,
+    "ore_offer": 0,
+    "pick_offer": 0
+  }
+}

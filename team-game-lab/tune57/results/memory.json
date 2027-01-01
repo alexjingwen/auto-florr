@@ -1,0 +1,30 @@
+{
+  "all": {
+    "samples": 200,
+    "seconds": 3983.6,
+    "peak_load": 0.8492,
+    "pressure_levels": [
+      1
+    ],
+    "peak_wired_gib": 183.2,
+    "swap_start_mib": 3827.88,
+    "swap_end_mib": 3827.88,
+    "swap_peak_mib": 3827.88,
+    "min_disk_gib": 124.36,
+    "max_replicas": 0
+  },
+  "live": {
+    "samples": 180,
+    "seconds": 3583.3,
+    "peak_load": 0.8492,
+    "pressure_levels": [
+      1
+    ],
+    "peak_wired_gib": 183.2,
+    "swap_start_mib": 3827.88,
+    "swap_end_mib": 3827.88,
+    "swap_peak_mib": 3827.88,
+    "min_disk_gib": 124.36,
+    "max_replicas": 0
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "actions": {
+    "gather": 22,
+    "delegate": 79,
+    "play": 1
+  },
+  "blocked_review": {
+    "Lumine2自主短时机动": 9,
+    "自由操作": 1
+  },
+  "metrics": {
+    "turns": 102,
+    "planner": 32,
+    "fallback": 0,
+    "with_input": 54,
+    "unsuccessful": 22,
+    "blocked": 10,
+    "reviewed_after_failures": 10,
+    "review_matched_after_failures": 10,
+    "blocked_then_input": 8,
+    "gain_log": 0,
+    "loss_log": 0,
+    "open_after_drop": 0,
+    "ack_gather_wood": 0,
+    "discard": 0,
+    "no_input_gather": 22
+  }
+}

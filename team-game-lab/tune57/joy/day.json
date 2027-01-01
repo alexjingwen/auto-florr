@@ -1,0 +1,27 @@
+{
+  "seconds": 65.164,
+  "base108d": {
+    "steps": 4,
+    "wood": 4,
+    "picked": 4,
+    "planned": 4,
+    "input": 4,
+    "death": 0,
+    "status": {
+      "interaction": 4
+    }
+  },
+  "stack108f": {
+    "steps": 100,
+    "wood": 3,
+    "picked": 3,
+    "planned": 4,
+    "input": 5,
+    "death": 0,
+    "status": {
+      "idle": 95,
+      "interaction": 4,
+      "sent": 1
+    }
+  }
+}

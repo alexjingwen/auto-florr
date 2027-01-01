@@ -1,0 +1,44 @@
+{
+  "available": {
+    "合成 stick": 188,
+    "合成 wooden_hoe": 33,
+    "手持 crafting_table": 341,
+    "手持 stick": 153,
+    "手持 stone_hoe": 341,
+    "手持 stone_pickaxe": 341,
+    "手持 stone_shovel": 341,
+    "手持 stone_sword": 341,
+    "手持 wooden_axe": 246,
+    "手持 wooden_pickaxe": 341,
+    "手持 wooden_shovel": 341,
+    "手持 wooden_spear": 341,
+    "手持 wooden_sword": 341,
+    "放置 crafting_table": 251,
+    "采集 crafting_table": 35
+  },
+  "conditions": {
+    "facility_drop": 1,
+    "has_stone_pick": 341,
+    "has_table_item": 341,
+    "has_wooden_pick": 341,
+    "log_drop": 10,
+    "open_next": 5,
+    "open_then_log_next_four": 3,
+    "plans": 341,
+    "same_item_gain": 16
+  },
+  "receipt": {
+    "craft stick": 2,
+    "discard crafting_table": 1,
+    "discard stick": 4,
+    "gather crafting_table": 1
+  },
+  "selected": {
+    "clear stone": 3,
+    "craft stick": 2,
+    "discard crafting_table": 1,
+    "discard stick": 4,
+    "equip wooden_sword": 1,
+    "gather crafting_table": 2
+  }
+}
