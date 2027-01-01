@@ -1,0 +1,9 @@
+*.db*
+*.log
+*.pid
+__pycache__/
+.venv/
+.ruff_cache/
+seeds/
+runs/
+trial-*/

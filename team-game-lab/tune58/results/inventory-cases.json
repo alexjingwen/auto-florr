@@ -1,0 +1,141 @@
+[
+  {
+    "step": 106,
+    "stock": {
+      "stick": 2,
+      "oak_planks": 3,
+      "dirt": 3,
+      "birch_log": 1,
+      "oak_log": 11,
+      "wooden_pickaxe": 1,
+      "cobblestone": 3
+    },
+    "station": null,
+    "menu": [
+      "birch_planks",
+      "lever",
+      "oak_button",
+      "oak_planks",
+      "oak_pressure_plate",
+      "oak_wood"
+    ]
+  },
+  {
+    "step": 109,
+    "stock": {
+      "cobblestone": 2,
+      "lever": 1,
+      "oak_planks": 3,
+      "oak_log": 10,
+      "crafting_table": 1,
+      "dirt": 3,
+      "birch_log": 1,
+      "wooden_pickaxe": 1,
+      "stick": 1
+    },
+    "station": null,
+    "menu": [
+      "birch_planks",
+      "oak_button",
+      "oak_planks",
+      "oak_pressure_plate",
+      "oak_wood"
+    ]
+  },
+  {
+    "step": 115,
+    "stock": {
+      "cobblestone": 3,
+      "lever": 1,
+      "oak_planks": 11,
+      "oak_log": 8,
+      "birch_planks": 4,
+      "dirt": 3,
+      "wooden_pickaxe": 1,
+      "stick": 1
+    },
+    "station": "crafting_table",
+    "menu": [
+      "birch_button",
+      "birch_pressure_plate",
+      "birch_slab",
+      "bowl",
+      "chest",
+      "cobblestone_slab",
+      "oak_boat",
+      "oak_button",
+      "oak_door",
+      "oak_pressure_plate",
+      "oak_sign",
+      "oak_slab",
+      "oak_stairs",
+      "oak_trapdoor",
+      "oak_wood",
+      "stone_sword",
+      "wooden_sword"
+    ]
+  },
+  {
+    "step": 123,
+    "stock": {
+      "lever": 1,
+      "oak_planks": 11,
+      "oak_log": 8,
+      "birch_planks": 4,
+      "dirt": 3,
+      "cobblestone": 3,
+      "wooden_pickaxe": 1,
+      "stick": 1
+    },
+    "station": "crafting_table",
+    "menu": [
+      "birch_button",
+      "birch_pressure_plate",
+      "birch_slab",
+      "bowl",
+      "chest",
+      "cobblestone_slab",
+      "oak_boat",
+      "oak_button",
+      "oak_door",
+      "oak_pressure_plate",
+      "oak_sign",
+      "oak_slab",
+      "oak_stairs",
+      "oak_trapdoor",
+      "oak_wood",
+      "stone_sword",
+      "wooden_sword"
+    ]
+  },
+  {
+    "step": 124,
+    "stock": {
+      "wooden_sword": 1,
+      "lever": 1,
+      "oak_planks": 11,
+      "oak_log": 8,
+      "dirt": 3,
+      "cobblestone": 3,
+      "wooden_pickaxe": 1,
+      "birch_planks": 2
+    },
+    "station": "crafting_table",
+    "menu": [
+      "birch_button",
+      "birch_pressure_plate",
+      "bowl",
+      "chest",
+      "cobblestone_slab",
+      "oak_boat",
+      "oak_button",
+      "oak_door",
+      "oak_pressure_plate",
+      "oak_slab",
+      "oak_stairs",
+      "oak_trapdoor",
+      "oak_wood",
+      "stick"
+    ]
+  }
+]
