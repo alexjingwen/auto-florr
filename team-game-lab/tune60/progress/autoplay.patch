@@ -1,0 +1,162 @@
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -546,4 +546,6 @@
+             facts[k]['近20分钟内同材料采集样本[同名入包次数,有回执次数,最远入包起距]'] = local_evidence
+         facts[k]['昼夜与遇敌实测']=strategy55.pressure(state,previous,k)
++        if state.get('progress_context'):
++            facts[k]['进度记录']=state['progress_context']
+         facts[k]['inventory']=stock_counts(state)
+         facts[k]['已装备槽']=state.get('gear',{})
+@@ -1165,4 +1167,23 @@
+         guide=None
+         origin = {k:(views[k].get('state') or {}).get('pos') for k in slots}
++        import game_progress
++        memories={}
++        progress_mission=None
++        def bind_memories():
++            nonlocal progress_mission
++            if os.environ.get('AUTOPLAY_PROGRESS')=='0':
++                return
++            mission=strategy55.objective()
++            if mission==progress_mission:
++                return
++            for memory in memories.values():
++                memory.save(force=True)
++            memories.update({k:game_progress.minecraft(port,k,mission) for k in slots})
++            progress_mission=mission
++        def flush_memories():
++            for memory in memories.values():
++                memory.save(force=True)
++        bind_memories()
++        stack.callback(flush_memories)
+         scope=f'{os.getppid()}/{port}'
+         previous=recent_feedback(scope,slots,previous)
+@@ -1204,4 +1225,9 @@
+                 frozen={k:dict(view,state=dict(view['state'],
+                             observed_history=outcome_windows[k].snapshot(view['state']))) for k,view in views.items()}
++                bind_memories()
++                for k,memory in memories.items():
++                    memo=memory.context(views[k]['state'])
++                    if memo:
++                        frozen[k]['state']['progress_context']=memo
+                 import retrieve56
+                 library=retrieve56.library(states,previous,strategy55.objective())
+@@ -1339,4 +1365,17 @@
+             for k in slots:
+                 outcome_windows[k].see(k,states[k],event)
++            for k,memory in memories.items():
++                role=roles[k]
++                ack=(results.get(k) or {}).get('status')
++                error=''
++                if isinstance(ack,dict) and ack.get('ok') is False:
++                    error=ack.get('detail') or ack.get('kind') or '未通过验收'
++                elif role.get('task')=='play' and receipts.get(k)==0:
++                    error='未发送输入'
++                memory.update(observed_states[k],views[k]['state'],action=role.get('text'),
++                              goal=role.get('verify') or role.get('text'),failure=error,
++                              urgent=bool(role.get('urgent')),moved=displacement(starts[k],ends[k]),
++                              verified=ack if isinstance(ack,dict) and ack.get('ok') else None)
++                memory.save()
+             previous = (previous + [dict(event,plannerSeconds=planning)])[-3:]
+             team_vision.log(dict(game='minecraft',scope=scope,plannerSeconds=planning,**event,
+--- a/policy56.py
++++ b/policy56.py
+@@ -97,5 +97,5 @@
+     catalog=grouped_menu(commands)
+     failed=bool(obs["连续实效"].get("连续未成功且库存无变化"))
+-    evidence={k:obs[k] for k in ("任务","空格","阶段记录","最近移动实效","三格通路","生命","局势","近期","连续实效","持有","资源列") if k in obs}
++    evidence={k:obs[k] for k in ("任务","空格","阶段记录","进度记录","最近移动实效","三格通路","生命","局势","近期","连续实效","持有","资源列") if k in obs}
+     evidence["可用动作和参数"]=catalog
+     evidence["可直接通行的相邻方向"]=[k for k,line in obs.get("三格通路",{}).items() if line and line[0] in ("净空","可登台阶","可下台阶")]
+@@ -146,4 +146,6 @@
+         "tokens"
+     ]
++    if len(ids) > 3900 and game == "minecraft" and "进度记录" in obs:
++        return context(game, {k:v for k,v in obs.items() if k!="进度记录"}, commands)
+     if not ids or len(ids) > 3900:
+         raise ValueError("length")
+@@ -317,4 +319,5 @@
+     data = dict(
+         任务=mission,
++        进度记录=observation_only(s.get("progress_context")),
+         生命=s.get("health"),
+         饱食=s.get("food"),
+--- a/web/index.html
++++ b/web/index.html
+@@ -9,4 +9,5 @@
+ <link rel="stylesheet" href="/sheets.css">
+ <link rel="stylesheet" href="/inventory.css">
++<link rel="stylesheet" href="/experiments.css">
+ </head>
+ <body>
+@@ -43,4 +44,5 @@
+   <div class="topbar-right">
+     <button class="tool" id="btnFloat" title="后台任务浮窗" aria-label="任务浮窗" aria-pressed="false"><svg><use href="#pip"/></svg>任务浮窗</button>
++    <button class="tool" id="showExperiments" hidden aria-label="最新实验" title="MC 最新实验与进度"><svg><use href="#journalIcon"/></svg>最新实验</button>
+     <button class="tool" id="showDetails" title="游戏详情" aria-label="详情"><svg><use href="#info"/></svg>详情</button>
+     <button class="tool" id="btnBackpack" hidden aria-controls="packPanel" aria-expanded="false" aria-label="背包" title="查看角色 A 的背包"><svg><use href="#backpack"/></svg>背包<span id="packTally"></span></button>
+@@ -108,9 +110,40 @@
+   </main>
+ </div>
++<dialog class="sheet" id="mcLab" aria-labelledby="labHeading">
++  <header><h2 id="labHeading">Minecraft · 最新实验</h2><button class="tool" data-dismiss aria-label="关闭实验"><svg><use href="#cross"/></svg></button></header>
++  <div class="sheet-body">
++    <nav aria-label="选择实验"></nav>
++    <p id="labError" role="status"></p>
++    <section id="labContent" hidden>
++      <div class="lab-line"><b id="labStatus"></b><strong id="labModel"></strong><small id="labTime"></small></div>
++      <p id="labReason"></p>
++      <div class="lab-grid">
++        <div>
++          <figure><img hidden alt="实验画面"><span id="labEmpty"></span></figure>
++          <p id="labCaption"></p>
++        </div>
++        <div>
++          <p id="labProgress"></p>
++          <progress max="1" value="0" aria-label="任务进度"></progress>
++          <p id="labVitals"></p>
++          <p id="labCoverage"></p>
++          <div id="labScrub">
++            <div class="lab-line"><strong id="labIndex"></strong><button id="labLatest">回到最新</button></div>
++            <input id="labRange" type="range" min="0" value="0" aria-label="查看决策轮次">
++            <p id="labCommand"></p><p id="labResult"></p><p id="labGoal"></p>
++          </div>
++        </div>
++      </div>
++      <details><summary>最新背包与装备</summary><p id="labInventory"></p></details>
++      <details id="labState" hidden><summary>模型进度 · state.json</summary><pre></pre></details>
++    </section>
++    <footer>独立副本 · 只读查看 · 主世界挂机不受影响</footer>
++  </div>
++</dialog>
+ <dialog id="inspector" class="sheet" aria-labelledby="inspectorTitle">
+   <header><h2 id="inspectorTitle">游戏详情</h2><button class="tool" aria-label="关闭" data-dismiss><svg><use href="#cross"/></svg></button></header>
+   <div class="sheet-body">
+     <div id="inspectorBody"></div>
+-    <div id="trainingSlot"></div>
++    <div id="trainingSlot"><button class="btn btn-ghost" id="showRunDetails">最新实验与进度</button></div>
+   </div>
+   <div class="sheet-tools"><button class="btn btn-primary" id="configureRun">单局与轮换设置</button></div>
+@@ -325,4 +358,5 @@
+ <script src="/live.js"></script>
+ <script src="/inventory.js"></script>
++<script src="/experiments.js"></script>
+ <script src="/library.js"></script>
+ <script src="/app.js"></script>
+--- a/web/library.js
++++ b/web/library.js
+@@ -601,4 +601,5 @@
+     }
+     current=next
++    el("showExperiments").hidden=next.id!=="minecraft"
+     selection=current.id
+     drawList()
+--- a/web/live.js
++++ b/web/live.js
+@@ -3,5 +3,5 @@
+   report.id = 'trainingReport'
+   report.hidden = true
+-  report.innerHTML = `<summary><strong>生存训练记录</strong><span id="phase"></span><small id="age"></small></summary>
++  report.innerHTML = `<summary><strong>历史生存训练记录</strong><span id="phase"></span><small id="age"></small></summary>
+     <div class="svgrid">
+       <a target="_blank" rel="noopener" title="打开训练截图原图"><img alt="等待训练截图"></a>

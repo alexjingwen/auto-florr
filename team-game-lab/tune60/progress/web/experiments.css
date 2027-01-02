@@ -1,0 +1,38 @@
+.topbar-right #showExperiments{color:var(--accent);background:var(--active)}
+.topbar:has(#showExperiments:not([hidden])) .page-title{right:calc(var(--pad) + 526px)}
+#mcLab{width:min(950px,94vw);font-size:13px;font-variant-numeric:tabular-nums}
+#mcLab nav,.lab-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#mcLab nav{padding:4px;background:var(--muted-bg);border-radius:11px;gap:3px}
+#mcLab nav button{padding:8px 12px;flex:1;border-radius:8px;color:var(--sub)}
+#mcLab nav button[aria-pressed=true]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:0 1px 4px #1421381a}
+#mcLab nav button:hover{color:var(--accent)}
+#labContent>.lab-line{margin:16px 0 12px}
+#labStatus{border-radius:7px;padding:4px 9px;background:var(--muted-bg);color:var(--sub)}
+#labStatus[data-mode="运行中"]{background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--success)}
+#labStatus[data-mode="已中断"],#labReason,#labError{color:var(--caution)}
+#labError:not(:empty),#labReason:not(:empty){margin:12px 0}
+#labTime,#labLatest{margin-left:auto}
+#labLatest{color:var(--accent)}
+#labTime,#labCaption,#mcLab footer{font-size:12px;color:var(--sub)}
+.lab-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
+.lab-grid>*{min-width:0}
+#mcLab figure{background:#10161c;aspect-ratio:16/9;display:grid;place-items:center;border-radius:12px;position:relative;overflow:hidden}
+#mcLab figure img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#mcLab figure span{color:#b5c3d2;padding:20px;text-align:center}
+#mcLab p{line-height:1.6;overflow-wrap:anywhere}
+#labCaption,#labGoal,#labResult,#labInventory{margin-top:6px}
+#labResult,#labGoal,#labCoverage{color:var(--sub)}
+#labGoal{overflow:auto;max-height:6.5em}
+#labProgress,#labCommand{font-weight:600}
+#mcLab progress,#mcLab input{display:block;width:100%;margin:8px 0 12px;padding:0;accent-color:var(--blue);height:8px}
+#mcLab input{height:18px;cursor:pointer}
+#labScrub,#mcLab details{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#mcLab summary{font-weight:550}
+#mcLab pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;padding:12px;background:var(--muted-bg);border-radius:8px;margin-top:8px}
+#mcLab footer{margin-top:16px}
+@media(max-width:1060px){
+ .topbar:has(#showExperiments:not([hidden])) .page-title{right:400px}
+ .topbar-right:has(#showExperiments:not([hidden])) :is(#showDetails,#btnFloat,#zoomView){font-size:0;gap:0}
+}
+@media(max-width:730px){.lab-grid{grid-template-columns:1fr}.topbar:has(#showExperiments:not([hidden])) .page-title{right:270px}}
+#labEvidence{margin-top:10px;color:var(--sub)}
