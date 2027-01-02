@@ -45,6 +45,10 @@ def main():
         assert r["masks_by_time"].get("included", 0) == r["planner_with_mask"]
     assert runs[-1]["episodes"][1]["stationary"]["receipts"] == dict(applied=102, release_only=43, idle=7)
     assert str(runs[-1]["turns"]) in ledger and f'{runs[-1]["verified_events"]:,}' in ledger
+    hands = json.loads((root / "tune62/hand_checks.json").read_bytes())
+    assert hands["verified_events"] == 63108 and hands["turns"] == 1928
+    assert hands["counts"]["eligible"] == 77 and hands["counts"]["explicit_claim"] == 43
+    assert hands["counts"]["equip_selected"] == 0
     print(f"{len(sources)} source digests, ledger links, training statuses, replays and episode counts verified")
 
 if __name__ == "__main__":

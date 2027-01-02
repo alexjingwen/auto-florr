@@ -1,0 +1,27 @@
+{
+  "counts": {
+    "answered": 198,
+    "stored_not_held": 77,
+    "equip_available": 77,
+    "eligible": 77,
+    "equip_selected": 0,
+    "explicit_claim": 43,
+    "claim_and_equips": 0,
+    "claim_and_clear": 7
+  },
+  "first_claims": [
+    43175,
+    43685,
+    44045
+  ],
+  "last_claims": [
+    61963,
+    62125,
+    62678
+  ],
+  "pending": 1,
+  "run": "joy62j",
+  "verified_events": 63108,
+  "turns": 1928,
+  "sealed": false
+}
