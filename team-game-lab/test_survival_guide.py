@@ -71,6 +71,51 @@ class SurvivalGuideTests(unittest.TestCase):
     def test_delta_counts_split_stacks_and_consumption(self):
         self.assertEqual(team_mc.inventory_delta([['a',3],['b',1]],[['a',1],['a',2],['c',4]]),
                          {'b':-1,'c':4})
+        self.assertIsNone(team_mc.inventory_delta(None, [['a',1]]))
+        self.assertIsNone(team_mc.inventory_delta([['a',1]], None))
+
+    def test_attempt_requires_matching_movement_or_dig_receipt(self):
+        forward = dict(direction='前')
+        gather = dict(kind='gather', name='oak_log')
+        for action in (dict(look=[10,0]), dict(held=['left']), dict(held=['forward','back']),
+                       dict(lb='swing'), dict(lb='press', block='dirt')):
+            receipt = [dict(applied=[action])]
+            self.assertFalse(team_mc.route_attempted(forward, receipt))
+            self.assertFalse(team_mc.route_attempted(gather, receipt))
+        self.assertFalse(team_mc.route_attempted(forward, []))
+        self.assertTrue(team_mc.route_attempted(forward, [dict(applied=[dict(held=['jump','forward'])])]))
+
+    def test_only_confirmed_digs_without_observed_gains_count(self):
+        role = dict(task='play',route=dict(kind='gather',name='stone'))
+        for attempted, delta in ((True, {'cobblestone':1}), (True, None), (False, {})):
+            row = dict(roles=dict(A=role),results=dict(A=dict(attempted=attempted,delta=delta)))
+            self.assertEqual(team_mc.unrewarded_materials([row],'A'), [])
+
+    def test_gather_feedback_reaches_planner_and_expires_on_late_pickup(self):
+        inventories = iter([[], [], [['oak_log',1]], [['oak_log',1]]])
+        def capture(path):
+            path.write_bytes(b'view')
+            option = dict(kind='gather',name='oak_log',distance=2,visible=True)
+            return dict(path=str(path),state=dict(inventory=next(inventories),options=[option]))
+        def choose(game, frames, facts, history, purpose, *, destinations):
+            return dict(A=dict(task='play',text=destinations['A'][0]))
+        with patch('team_runtime.session'), patch('team_runtime.check_memory'), \
+                patch('mc_controller.start') as start, patch('mc_guide.guide_snapshot',return_value=None), \
+                patch('team_vision.assignments',side_effect=choose) as plan, \
+                patch('team_vision.predict',return_value=dict(action=dict(keys_33ms=[['LB']]*6))), \
+                patch('team_vision.log'), patch('team_vision.review_sample'), \
+                patch('team_mc.visited',return_value=[]), patch('game_context.previous',return_value=[]):
+            bot = start.return_value
+            bot.render_view.side_effect = capture
+            bot.apply.side_effect = [[dict(applied=[dict(lb='press', block='oak_log')])], [], []]
+            team_mc.run(1, 3, 25565)
+        self.assertEqual(bot.apply.call_args_list[0].kwargs['gather'],
+                         dict(kind='gather', index=0, name='oak_log'))
+        facts = [c.args[2]['A'] for c in plan.call_args_list]
+        self.assertEqual([f['近期没有背包收益的材料'] for f in facts], [[], ['oak_log'], []])
+        history = plan.call_args.args[3]
+        self.assertEqual(history[0]['results']['A'], dict(attempted=True, delta={}))
+        self.assertEqual(history[1]['results']['A'], dict(attempted=False, delta={'oak_log':1}))
 
     @patch('team_mc.qwen.send_plan')
     def test_free_action_is_forwarded(self, send):

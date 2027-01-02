@@ -110,6 +110,10 @@ def scene_change(before, after):
     return round(float(np.mean(delta>8)),3)
 
 
+def attacks(action):
+    return any(key in ('LB','Space') for part in action['keys'] for key in part)
+
+
 def turn(live,frames,plan,capture,move):
     import cv2
     for k in list(live.pending):
@@ -118,8 +122,8 @@ def turn(live,frames,plan,capture,move):
         if view.is_file() and florr_status.classify(frames[k])!='afk':
             review_sample('florr',k,role,response,view,frames[k],receipt)
     roles=plan['roles']
-    tasks={k:r['task'] for k,r in roles.items()}
     live.strategy=plan['strategy']
+    tasks={k:'wait' if live.strategy=='hold' else r['task'] for k,r in roles.items()}
     live.phase='Qwen · '+plan['brief'][:48]+' · Lumine2'
     states={k:florr_status.classify(f) for k,f in frames.items()}
     sizes={}
@@ -220,6 +224,8 @@ def turn(live,frames,plan,capture,move):
             results[k]='模型未输出输入'
         elif florr_status.classify(fresh[k])!=states[k]:
             results[k]='状态变化，放弃旧动作'
+        elif tasks[k]=='play' and roles[k].get('intent')!='fight' and attacks(a):
+            results[k]='当前意图不允许攻击，等待重新规划'
         elif tasks[k]!='play' and any(key not in ('LB','Enter','Space','Escape') for part in a['keys'] for key in part):
             results[k]='恢复界面未确认该操作'
         else:
@@ -235,8 +241,7 @@ def turn(live,frames,plan,capture,move):
             live.pointers[k]=entry['cursor']
             results[k]=dict(cursor=entry['cursor'],dx=a['dx'],dy=a['dy'],wheel=a.get('wheel',0),keys=a['keys'])
             live.stats[k]['moves']+=int(bool(a['dx'] or a['dy']))
-            live.stats[k]['attacks']+=int(tasks[k]=='play' and any(
-                key in ('LB','Space') for part in a['keys'] for key in part))
+            live.stats[k]['attacks']+=int(tasks[k]=='play' and attacks(a))
     for k,(response,view) in observed.items():
         if k not in actions and results[k]=='模型未输出输入' and florr_status.classify(fresh[k])==states[k]:
             review_sample('florr',k,roles[k],response,view,fresh[k],False)

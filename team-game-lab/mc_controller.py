@@ -401,11 +401,16 @@ class Controller:
             raise RuntimeError("missing interaction receipt")
         return result
 
-    def apply(self, action):
-        reply = self._request({"type":"input","action":{
+    def apply(self, action, *, gather=None):
+        request = {"type":"input","action":{
             **({"continuous":True} if getattr(self,"continuous",False) is True else {}),
             "keys_33ms":action.get("keys_33ms") or [],
-            "mouse":action.get("mouse") or {}}},timeout=12)
+            "mouse":action.get("mouse") or {}}}
+        # Only the observed candidate can constrain a dig. Never copy target
+        # metadata or continuous-input flags from the actor's output.
+        if gather is not None:
+            request["gather"] = {"index": gather["index"], "name": gather["name"]}
+        reply = self._request(request, timeout=12)
         if reply.get("type") != "inputResult":
             raise RuntimeError(reply.get("message","input acknowledgement missing"))
         self.last_input = reply

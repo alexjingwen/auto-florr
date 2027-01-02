@@ -188,13 +188,17 @@ class SharedActorTests(unittest.TestCase):
     def test_route_metadata_survives_translation(self):
         role=dict(task='play',text='Cross the clearing',
                   route=dict(direction='后',climb=False))
-        self.assertEqual(mc.last_direction([dict(roles=dict(A=role))],'A'),'后')
+        step=dict(roles=dict(A=role),start=dict(A=dict(x=0,z=0)),end=dict(A=dict(x=0,z=1)))
+        self.assertIsNone(mc.last_direction([step],'A'))
+        step['results']=dict(A=dict(attempted=True))
+        self.assertEqual(mc.last_direction([step],'A'),'后')
         self.assertIsNone(mc.last_direction([dict(roles=dict(A=dict(task='play',text='前方空地')))],'A'))
 
     def test_observed_failure_expires_on_position_or_heading_change(self):
         pos=dict(x=2,y=4,z=1)
         state=dict(corridor(),pos=pos)
         entry=dict(start=dict(A=pos),end=dict(A=pos),heading=dict(A=0),
+                   results=dict(A=dict(attempted=True)),
                    roles=dict(A=dict(task='play',route=dict(direction='前',climb=False))))
         history=[entry,entry]
         blocked=mc.blocked_directions(history,'A',state)
@@ -204,6 +208,8 @@ class SharedActorTests(unittest.TestCase):
         self.assertFalse(mc.blocked_directions(history,'A',dict(state,yaw=1)))
         self.assertFalse(mc.blocked_directions(history,'A',dict(state,pos=dict(pos,x=3))))
         self.assertFalse(mc.blocked_directions([entry],'A',state))
+        for results in ({}, dict(A=dict(attempted=False))):
+            self.assertFalse(mc.blocked_directions([entry,dict(entry,results=results)],'A',state))
 
 
 class ExplorationMemoryTests(unittest.TestCase):

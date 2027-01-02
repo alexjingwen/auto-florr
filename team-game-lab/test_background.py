@@ -11,6 +11,10 @@ from background_games import BackgroundGames
 
 class BackgroundTests(unittest.TestCase):
     def setUp(self):
+        # These tests run a stub process. Resource gating has its own tests.
+        capacity = patch('background_games.resource_issue', return_value='')
+        capacity.start()
+        self.addCleanup(capacity.stop)
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         driver = Path(folder.name) / "driver.py"

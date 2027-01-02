@@ -193,7 +193,12 @@ function releaseAll(){
   left=right=false;
   held=[];
 }
-async function execute(a) {
+function onGatherTarget(block, target) {
+  return block && block.name===target.name && block.position.equals(target.at) &&
+    !bot.entity.position.floored().offset(0,-1,0).equals(block.position) && bot.canDigBlock(block);
+}
+
+async function execute(a, gather=null) {
   const before=held.slice(), timedOut=expired;
   expired=[];
   if(watchdog) clearTimeout(watchdog);
@@ -209,6 +214,11 @@ async function execute(a) {
   const mouse=a.mouse||{}, dx=Number(mouse.dx)||0, dy=Number(mouse.dy)||0;
   const applied=[], ignored=new Set();
   const slices=Array.isArray(a.keys_33ms)?a.keys_33ms.slice(0,6):[];
+  // Only a full LB-only packet may finish one dig. Never latch movement or
+  // start a second dig while waiting for a new frame.
+  const holdDig=gather && !a.continuous && !mouse.wheel && a.keys_33ms?.length===6 &&
+    slices.every(s=>Array.isArray(s) && s.length===1 && String(s[0]).toLowerCase()==='lb');
+  const deadline=Date.now()+8000;
   try {
     // Drop omitted buttons before applying a camera delta.
     const first=new Set([].concat(slices[0]||[]).map(k=>String(k).toLowerCase()));
@@ -238,7 +248,9 @@ async function execute(a) {
       if(keys.has('lb')&&!left){
         const entity=bot.entityAtCursor(3);
         const block=bot.blockAtCursor(4.5);
-        if(entity) {bot.attack(entity);applied.push({i,lb:'attack'});}
+        if(gather && (entity || !onGatherTarget(block,gather))) {
+          ignored.add('LB: gather target unavailable');
+        } else if(entity) {bot.attack(entity);applied.push({i,lb:'attack'});}
         else if(block && bot.canDigBlock(block)){
           digging=true;
           bot.dig(block,'ignore').catch(e=>{if(digging) ignored.add(errText(e));});
@@ -257,6 +269,19 @@ async function execute(a) {
       left=keys.has('lb'); right=keys.has('rb');
       held=[...keys].filter(k=>Object.hasOwn(mapping,k)||k==='lb'||k==='rb');
       await delay(33);
+      valid();
+    }
+    while(holdDig && digging && bot.targetDigBlock) {
+      const remaining=deadline-Date.now();
+      if(remaining<=0) {
+        ignored.add('LB: dig timed out');
+        break;
+      }
+      if(bot.entityAtCursor(3) || !onGatherTarget(bot.blockAtCursor(4.5),gather)) {
+        ignored.add('LB: gather target changed');
+        break;
+      }
+      await delay(Math.min(33,remaining));
       valid();
     }
     done=true;
@@ -368,7 +393,17 @@ async function handle(msg) {
       break;
     }
     case 'input': {
-      const result=await execute(msg.action||{});
+      let target=null;
+      if(msg.gather) {
+        const {index,name}=msg.gather;
+        target=Number.isInteger(index) && offers[index];
+        if(!interactions || target?.kind!=='gather' || target.name!==name) {
+          releaseAll();
+          send({type:'inputResult',id,idle:true,applied:[],ignored:['stale gather target']});
+          break;
+        }
+      }
+      const result=await execute(msg.action||{},target);
       send({type:'inputResult',id,...result});
       break;
     }

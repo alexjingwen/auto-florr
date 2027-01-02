@@ -106,6 +106,14 @@ class Stages:
         measured={k:state[k] for k in ('hud','acceptance','inventory','pos','health','score','level') if k in state}
         prior['observed']=measured
         prior['frame']=hashlib.sha256(Path(frame).read_bytes()).hexdigest()
+        if self.view.startswith('adaptive:web:') and result.get('control') in ('wait','done'):
+            # web_agent checks completion locally before planning. An unverified
+            # done must not advance the checkpoint or fall back to native input.
+            if result['control']=='done':
+                prior['rejected']='没有可核实的达标或终局证据，重新观察'
+            result['control']='wait'
+            result['stage']='continue' if prior['task'] else 'start'
+            return
         if result.get('stage')=='advance':
             last=self.events[-1] if self.events else {}
             if not prior['task'] or not prior['criterion']:

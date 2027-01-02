@@ -15,7 +15,25 @@ import models
 from adaptive_loop import AdaptiveLoop
 
 DEFAULT_GOAL = "观察规则，完成当前关卡或提高得分。"
-END = re.compile(r'game over|all clear|you win|you lose|time up|游戏结束|全部.{0,10}完成|踩到雷了|挑战成功', re.I)
+# Match whole status lines to avoid triggering on rules that mention Game Over.
+END = re.compile(r'^[ \t]*(game over|all clear(?: — 全部关灯)?|you win|you lose|time up|游戏结束|'
+                 r'全部(?:停靠)?完成|(?:BOOM — )?踩到雷了|CLEAR — 全部安全格已翻开|挑战成功)[!！。]?[ \t]*$', re.I | re.M)
+SCORE_GOAL = re.compile(r'(?:(?:得分|分数|积分|目标分数|score)\s*(?:达到|至少|[:：]|>=|≥)?\s*'
+                        r'([0-9]{1,9})\s*分?|(?:达到|获得|拿到|至少|目标[:：]?)?\s*([0-9]{1,9})\s*分)'
+                        r'[。！!]?', re.I)
+SCORE_LINE = re.compile(r'(?:TIME\s+\d+\s+)?(?:SCORE|POINTS|得分|分数|积分)\s*[:：]?\s*'
+                        r'([0-9]{1,9})(?:\s*分)?(?:\s+(?:remaining )?time:?\s+\d+)?', re.I)
+
+
+def score_acceptance(goal, hud):
+    """Only a single absolute score goal and an unambiguous HUD score qualify."""
+    match = SCORE_GOAL.fullmatch(goal.strip())
+    if not match:
+        return None
+    target = int(match[1] or match[2])
+    scores = [int(m[1]) for line in hud.splitlines() if (m := SCORE_LINE.fullmatch(line.strip()))]
+    observed = scores[0] if len(scores) == 1 else None
+    return dict(target=target, observed=observed, complete=None if observed is None else observed >= target)
 
 
 def grounded_action(control):
@@ -73,21 +91,36 @@ def play(game, url, steps, goal, space, env, folder):
     state = browser_step(space, dict(url=url, origin=origin, frame=str(frame)), env)
     initial = state["hud"]
     stopped = "steps"
-    for i in range(steps):
+    acceptance = None
+    for i in range(steps + 1):
+        # Check before any input, and once more after the last allowed step.
+        acceptance = score_acceptance(loop.planner.goal, state["hud"])
+        if acceptance and acceptance["complete"]:
+            stopped = "得分目标已达成"
+            break
+        terminal = END.search(state["hud"])
+        if terminal:
+            stopped = terminal[1]
+            break
+        # Target Pop paints TIME UP on canvas but exposes the clock as text.
+        if game["id"] == "target" and re.search(r"^TIME 0\s+SCORE \d+$", state["hud"], re.M):
+            stopped = "TIME UP"
+            break
+        if i == steps:
+            break
         obs = dict(state, controls="方向键、字母、数字、空格、Enter、Shift、Escape、相对移动、鼠标左中右键、拖动和滚轮。points 为可见区域名称及千分制 x,y,宽,高。")
+        if acceptance:
+            obs["acceptance"] = acceptance
         decision = loop.observe(frame, obs, rows)
         if not decision.version or loop.planner.retry > time.monotonic():
             raise RuntimeError("未获得 Qwen 计划，请检查 describe-image 配置及模型服务")
         control = loop.planner.control
-        if control == "done":
-            stopped = "规划器判断已结束"
-            break
-        native = True
-        result = models.decide(model, decision.frames, decision.instruction, decision.history,
-                               mode="Instant", temperature=0.3)
+        native = control == "native"
+        result = (models.decide(model, decision.frames, decision.instruction, decision.history,
+                                mode="Instant", temperature=0.3) if native else {})
         action = result.get("action") or {}
         action = {k:action[k] for k in ("mouse","keys_33ms") if k in action}
-        print("[执行器] Lumine2", flush=True)
+        print("[执行器] Lumine2" if native else "[复核] 仅观察，不发送输入", flush=True)
         next_frame = folder / f"{i+1}.png"
         after = browser_step(space, dict(origin=origin, frame=str(next_frame),
             cursor=state["cursor"], action=action), env)
@@ -100,14 +133,14 @@ def play(game, url, steps, goal, space, env, folder):
             trace.write(json.dumps(row,ensure_ascii=False)+"\n")
         frame, state = next_frame, after
         print(f"[自主] {i+1}/{steps} · v{decision.version} · 输入 {sent} · {' '.join(state['hud'].split())[:58]}",flush=True)
-        match = END.search(state["hud"])
-        if match:
-            stopped = match.group()
-            break
     metric = re.search(r'\b(SCORE|HITS|SAFE|DIST|LIT|POINTS)\s*:?\s*(\d+)',state["hud"],re.I)
+    score = int(metric[2]) if metric else None
+    label = metric[1] if metric else "得分"
+    if acceptance:
+        score, label = acceptance["observed"], "得分"
     return dict(game=game["id"], channel="adaptive", steps=len(rows), stopped=stopped,
                 inputs=sum(len(r["modelKeys"]) for r in rows), versions=loop.planner.version,
-                nativeSteps=sum(r["native"] for r in rows), score=int(metric[2]) if metric else None,scoreLabel=metric[1] if metric else "得分",
+                nativeSteps=sum(r["native"] for r in rows), score=score,scoreLabel=label,
                 hudChanged=initial != state["hud"])
 
 

@@ -55,6 +55,17 @@ class FeedbackTests(unittest.TestCase):
         mc.Controller.apply(ctrl,a)
         self.assertEqual(ctrl._request.call_args.args[0]["action"],a)
 
+    def test_only_host_can_select_a_gather_target(self):
+        ctrl=Mock()
+        ctrl._request.return_value={"type":"inputResult","idle":False}
+        keys=[["LB"]]*6
+        action=dict(keys_33ms=keys,continuous=True,gather=dict(index=7,name="dirt"))
+        mc.Controller.apply(ctrl,action)
+        self.assertEqual(ctrl._request.call_args.args[0],dict(type="input",action=dict(keys_33ms=keys,mouse={})))
+        mc.Controller.apply(ctrl,action,gather=dict(kind="gather",index=3,name="oak_log"))
+        self.assertEqual(ctrl._request.call_args.args[0],dict(type="input",action=dict(keys_33ms=keys,mouse={}),
+                                                              gather=dict(index=3,name="oak_log")))
+
     def test_noop_is_not_key(self):
         row=dp._base_row(0,"frame",{},{"keys_33ms":[[]]*6})
         row["commands"]=[{"source":"idle-assist"}]

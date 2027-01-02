@@ -16,6 +16,8 @@ class VisionTests(unittest.TestCase):
         self.assertEqual(roles['B']['task'],'wait')
 
     @patch.dict(sys.modules,cv2=MagicMock())
+    @patch('team_runtime.check_memory',new=lambda:None)
+    @patch('florr_actor.scene_change',new=lambda *_:None)
     @patch('florr_actor.log')
     @patch('team_runtime.infer')
     @patch('florr_status.classify',side_effect=lambda f:'playing' if f=='arena' else 'unknown')
@@ -24,7 +26,7 @@ class VisionTests(unittest.TestCase):
         frames=dict(A='arena',B='arena')
         live=Mock(pending={},feedback={},stats={k:dict(calls=0,moves=0,attacks=0) for k in frames},
                   pointers={},receipts={},plans=2)
-        roles=dict(A=dict(task='play',text='first'),B=dict(task='play',text='second'))
+        roles=dict(A=dict(task='play',intent='travel',text='first'),B=dict(task='play',intent='fight',text='second'))
         def decide(k,f,prompt,**kw):
             if k=='B':raise TimeoutError()
             return dict(action=dict(mouse=dict(dx=10,dy=2)))
@@ -49,6 +51,35 @@ class VisionTests(unittest.TestCase):
         move.reset_mock()
         florr_actor.turn(live,frames,plan,lambda:frames,move)
         move.assert_not_called()
+
+    @patch.dict(sys.modules,cv2=MagicMock())
+    @patch('florr_actor.log')
+    @patch('florr_actor.scene_change',return_value=None)
+    @patch('florr_status.classify',return_value='playing')
+    @patch('team_runtime.infer')
+    def test_hold_and_noncombat_never_send_an_attack(self, infer, classify, change, log):
+        sys.modules['cv2'].imread.return_value.shape=(800,1200,3)
+        frames={'A':'arena'}
+        live=Mock(pending={},feedback={},stats={'A':dict(calls=0,moves=0,attacks=0)},
+                  pointers={},receipts={},plans=1)
+        move=Mock()
+        role=dict(task='play',intent='fight',text='攻击蜜蜂')
+        plan=dict(strategy='hold',brief='等待',roles={'A':role})
+        report=florr_actor.turn(live,frames,plan,lambda:frames,move)
+        self.assertEqual(report['roles']['A'],'wait')
+        infer.assert_not_called()
+        plan['strategy']='solo'
+        role['text']='避开敌人的攻击'
+        for intent in ('escape','travel','other',None):
+            role['intent']=intent
+            for key in ('Space','LB'):
+                with self.subTest(intent=intent,key=key):
+                    # Reject the whole packet rather than silently editing model input.
+                    infer.return_value=dict(action=dict(mouse=dict(dx=8),keys_33ms=[[],[key]]))
+                    report=florr_actor.turn(live,frames,plan,lambda:frames,move)
+                    self.assertIn('不允许攻击',report['inputs']['A'])
+        move.assert_not_called()
+        self.assertEqual(live.stats['A']['attacks'],0)
 
     def test_review_is_deduplicated_and_never_a_demo(self):
         import tempfile,json

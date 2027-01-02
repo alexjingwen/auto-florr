@@ -65,6 +65,7 @@ class ControlTests(unittest.TestCase):
             frame[106:116,110:117]=255
             self.assertEqual(team_live.experience_width(frame),45)
 
+    @patch("team_runtime.check_memory",new=lambda:None)
     @patch("florr_actor.log")
     @patch("florr_actor.named_control")
     @patch("florr_status.classify")

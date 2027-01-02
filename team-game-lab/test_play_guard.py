@@ -39,6 +39,23 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(team_plan.stalled_roles('A',[row]*3),['A'])
 
     @patch('qwen_planner.send_plan')
+    def test_static_fight_with_xp_is_progress_and_stalled_attack_is_not_relabelled(self,send):
+        recent=[dict(roles={'A':'play','B':'play'},score={'A':xp,'B':20},
+                     terrainChange={'A':.01,'B':.01}) for xp in (20,27,34)]
+        frames={'A':__file__,'B':__file__}
+        self.assertEqual(team_plan.stalled_roles(frames,recent),['B'])
+        fight=dict(task='play',intent='fight',text='攻击蜜蜂')
+        result=dict(roles=dict.fromkeys(frames,fight),strategy='solo',guide=0,brief='test')
+        send.return_value=dict(result)
+        plan=team_plan.live_decision(frames,{},dict(recent=recent))
+        self.assertEqual(plan['roles']['A'],fight)
+        self.assertEqual(plan['roles']['B']['task'],'wait')
+        self.assertNotIn('蜜蜂',plan['roles']['B']['text'])
+        send.return_value=dict(result,strategy='hold')
+        plan=team_plan.live_decision(frames,{},dict(recent=recent))
+        self.assertTrue(all(r['task']=='wait' for r in plan['roles'].values()))
+
+    @patch('qwen_planner.send_plan')
     def test_no_guide_requests_deliberation(self,send):
         send.return_value=dict(roles={'A':dict(task='play',text='explore',intent='travel')},
                                brief='explore',guide=0,strategy='solo',basis='new terrain')

@@ -183,6 +183,8 @@ python3 autoplay.py auto --adaptive --steps 3
   - **后台生存交互**。`team_mc.py` 默认启用本地存档交互。允许挖掘、装备、进食、放置和消耗材料，寻路也可能破坏沿途方块。可在
     `~/.dsh/team-game/logs/actor-turns.jsonl` 查看角色决策、动作回执和背包变化。
     Qwen 根据截图、当前材料、攻略和候选动作选择当步目标，Lumine2 处理普通移动和列表外的自由操作，保留鼠标与快捷栏输入。
+    多人采集时，只有准星对准选定方块且连续 6 个时间片仅按住左键，才会延长这一次挖掘，最多等 8 秒。
+    目标改变时松开左键，下一轮按输入回执和背包变化判断是否尝试过、是否有收获。
     `mc_interactions.js` 只响应所选交互，用 Mineflayer 接近、挖掘、拾取或按当前背包的
     可用配方合成一次，附近有工作台时可用 3×3 配方。接近目标依赖 `mineflayer-pathfinder`，安装在
     `~/.dsh/team-game/minecraft/mineflayer-bridge`。方块已破坏不代表物品已入包。

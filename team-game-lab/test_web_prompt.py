@@ -17,10 +17,14 @@ class LivePrompt(unittest.TestCase):
     with patch.object(q,'_request_json',side_effect=[dict(task='move'),dict(task='move',control='native')]) as ask:
         self.assertEqual(q.ask('网页规划。','frame')['control'],'native')
         self.assertEqual(ask.call_count,2)
+ def test_wait_and_done_survive_control_normalization(self):
+    for control in ("wait", "done"):
+        with patch.object(q,'_request_json',return_value=dict(task='复核',control=' '+control+' ')):
+            self.assertEqual(q.ask('网页规划。','frame')['control'],control)
  def test_excess_keys_replanned(self):
     with patch.object(q,'_request_json',side_effect=[dict(task='move',control='key a b c d e'),dict(task='move',control='native')]) as ask:
         self.assertEqual(q.ask('网页规划。','frame')['control'],'native')
-        self.assertIn('native或done',ask.call_args.args[0])
+        self.assertIn('native、wait或done',ask.call_args.args[0])
  def test_answers(self):
     self.assertEqual(q.task_text(dict(task='走到前方树旁',answer='无')),'走到前方树旁')
     self.assertEqual(q.task_text(dict(task='选第2行第1列',answer='安全：(2,1)。')),'安全：(2,1)。下一步，选第2行第1列')

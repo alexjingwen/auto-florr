@@ -91,16 +91,28 @@ def displacement(start, end):
     return round(math.hypot(end['x']-start['x'], end['z']-start['z']), 3)
 
 
+def route_attempted(route, receipts):
+    """A look, a swing or an input in another direction does not test this goal."""
+    applied = (action for reply in receipts for action in reply.get('applied', []))
+    if route.get('kind') == 'gather':
+        return any(a.get('lb') == 'press' and a.get('block') == route['name'] for a in applied)
+    direction = route.get('direction')
+    if direction:
+        control, opposite = {'前': ('forward', 'back'), '后': ('back', 'forward'),
+                             '左': ('left', 'right'), '右': ('right', 'left')}[direction]
+        return any(control in a.get('held', ()) and opposite not in a['held'] for a in applied)
+    return None
+
+
 def last_direction(previous, slot):
     for step in reversed(previous):
         role = (step.get('roles') or {}).get(slot)
-        if not isinstance(role,dict) or role.get('task')!='play':
+        if (not isinstance(role,dict) or role.get('task')!='play'
+                or not step.get('results',{}).get(slot,{}).get('attempted')):
             continue
-        if 'start' in step:
-            moved = displacement(step['start'].get(slot),step['end'].get(slot))
-            if not moved or moved < .02:
-                continue
-        return role.get('route',{}).get('direction')
+        moved = displacement(step.get('start',{}).get(slot),step.get('end',{}).get(slot))
+        if moved and moved >= .05 and role.get('route',{}).get('direction'):
+            return role['route']['direction']
     return None
 
 
@@ -120,7 +132,7 @@ def blocked_directions(previous, slot, state):
             break
         role = row.get('roles',{}).get(slot,{})
         direction = role.get('route',{}).get('direction')
-        if direction and role.get('task')=='play':
+        if direction and role.get('task')=='play' and row.get('results',{}).get(slot,{}).get('attempted'):
             attempts[direction] = attempts.get(direction,0)+1
     return {direction for direction,n in attempts.items() if n >= 2}
 
@@ -213,9 +225,11 @@ def tree_hints(state):
 
 
 def inventory_delta(before, after):
+    if before is None or after is None:
+        return None
     changes = {}
     for sign, items in ((-1, before), (1, after)):
-        for name, count in items or []:
+        for name, count in items:
             changes[name] = changes.get(name, 0) + sign * count
     return {name:n for name,n in changes.items() if n}
 
@@ -226,7 +240,7 @@ def stock_counts(state):
 
 def interactions(state):
     actions = {}
-    stock=stock_counts(state)
+    stock=stock_counts(state) or {}
     verbs={'place':'放置','equip':'手持','wear':'穿戴','eat':'食用'}
     for index, option in enumerate(state.get('options', [])):
         if option.get('kind') not in ('craft','gather',*verbs):
@@ -244,6 +258,22 @@ def interactions(state):
             label+='（现场已有）'
         actions[label] = dict(index=index,kind=option['kind'],name=name)
     return actions
+
+
+def unrewarded_materials(previous, slot):
+    """Keep confirmed dig attempts without gains. A late pickup clears earlier misses."""
+    failed = []
+    for row in previous[-3:]:
+        result = row.get('results', {}).get(slot, {})
+        delta = result.get('delta')
+        if delta is None:
+            continue
+        failed = [name for name in failed if delta.get(name, 0) <= 0]
+        route = row.get('roles', {}).get(slot, {}).get('route', {})
+        if (route.get('kind') == 'gather' and result.get('attempted')
+                and not any(n > 0 for n in delta.values())):
+            failed.append(route['name'])
+    return failed
 
 
 def plan(views,previous=None,trail=(),guide=None):
@@ -264,13 +294,12 @@ def plan(views,previous=None,trail=(),guide=None):
         offers=interactions(state)
         uses={o['name']:o['uses'][:5] for o in state.get('options',[]) if o.get('uses')}
         facts[k]['可采材料的单一原料配方产物']=uses
-        failed=[r.get('roles',{}).get(k,{}).get('route',{}).get('name')
-                for r in previous if (r.get('results',{}).get(k) or {}).get('delta')=={}]
+        failed=unrewarded_materials(previous,k)
         facts[k]['近期没有背包收益的材料']=failed
         def priority(label):
             action=offers[label]
             name=action['name']
-            stock={n for n,c in state.get('inventory',[]) if c}
+            stock=facts[k]['inventory'] or {}
             duplicate=name==state.get('workstation') or name in stock or (bool(uses.get(name)) and all(n in stock for n in uses[name]))
             return (failed.count(name),duplicate,action['kind']!='craft',name not in uses)
         routes[k]={**{label:offers[label] for label in sorted(offers,key=priority)},**routes[k]}
@@ -293,7 +322,8 @@ def plan(views,previous=None,trail=(),guide=None):
             '根据背包增减确认收获。优先解锁新配方或工具，不要反复拿已有且当前用不到的材料。如果连续没有输入或实际状态无变化，拆分目标或重新规划。'
             '目标受阻时再考虑采集障碍开路，失败时换一个可行目标。'
             '正常游戏中只要存在可行动作就选 play，按方向逐格判断，某一方向受阻不影响其他方向。'
-            '需要更好的观察位置时可以移动探索，避免折返。移动无输入或位置不变时改选其他安全路线。'
+            '需要更好的观察位置时可以移动探索，避免折返。results 中 attempted 为真才尝试了对应移动或挖掘，未尝试不算受阻。'
+            'delta 为空对象表示背包无变化，null 表示未知。挖掘回执不证明入包，留意延迟拾取。'
             '没有看到树不等于无路，只有所有操作都不可行或遇到必须暂停的界面才等待。',destinations=choices)
     for k, role in roles.items():
         if role['task']=='play':
@@ -336,7 +366,12 @@ def run(count,steps,port):
             first=Path(folder)/(k+'-before.png')
             first.write_bytes(Path(views[k]['path']).read_bytes())
             candidates[k]=(prediction,first)
-            sent=bots[k].apply(action)
+            route = roles[k].get('route', {})
+            if route.get('kind') == 'gather':
+                sent = bots[k].apply(action, gather=route)
+            else:
+                sent = bots[k].apply(action)
+            results[k]['attempted']=route_attempted(route,sent)
             inputs[k]+=len(sent)
             return len(sent)
         def safe_act(k):
@@ -354,7 +389,7 @@ def run(count,steps,port):
         for step in range(steps):
             team_runtime.check_memory()
             candidates={}
-            results={}
+            results={k:dict(attempted=None) for k in slots}
             if not reuse or step % 2 == 0:
                 started=time.monotonic()
                 current=mc_guide.guide_snapshot(reader,views[slots[0]]['state'])
@@ -374,13 +409,12 @@ def run(count,steps,port):
             ends = {k:views[k]['state'].get('pos') for k in slots}
             # Continue a short walk only while movement and the path are confirmed.
             # Every slice still comes from fresh Lumine2 inference on a new capture.
-            reuse = all(continue_walk(roles[k],receipts[k],starts[k],views[k]['state'])
+            reuse = all(results[k]['attempted'] and continue_walk(roles[k],receipts[k],starts[k],views[k]['state'])
                         for k in slots)
             trail=(trail+[ends])[-80:]
             inventory={k:views[k]['state'].get('inventory') for k in slots}
             for k in slots:
-                if inventory[k] != before[k]:
-                    results[k]=dict(status=results.get(k),delta=inventory_delta(before[k],inventory[k]))
+                results[k]['delta']=inventory_delta(before[k],inventory[k])
             event = dict(roles=roles,inputs=receipts,start=starts,end=ends,heading=headings,
                          results=results,inventory=inventory)
             previous = (previous + [event])[-3:]

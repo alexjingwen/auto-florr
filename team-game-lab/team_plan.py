@@ -195,7 +195,7 @@ LIVE_PROMPT = """只输出团队规划JSON。逐人先判定当前状态，再�
 
 
 def stalled_roles(frames, recent):
-    """Three map observations without XP change and no acknowledged travel command."""
+    """Static terrain or idle movement can indicate a stall unless XP changed."""
     if len(recent)<3:
         return []
     stuck=[]
@@ -204,6 +204,9 @@ def stalled_roles(frames, recent):
         if any((r.get('roles') or {}).get(k)!='play' for r in samples):
             continue
         bars=[(r.get('score') or {}).get(k) for r in samples]
+        # A stationary fight can earn XP. A level-up can also reset the bar.
+        if len({v for v in bars if isinstance(v,(int,float))})>1:
+            continue
         receipts=[(r.get('inputs') or {}).get(k) for r in samples]
         changes=[(r.get('terrainChange') or {}).get(k) for r in samples]
         if all(isinstance(v,(int,float)) and v<.055 for v in changes):
@@ -266,10 +269,11 @@ def live_decision(frames, guide, history):
     if stalled:
         content.append(dict(type='text',text='以下角色持续无实测进展：'+
             ','.join(stalled)+'。重新确认是否仍在场内。若仍可玩，优先离开墙角、水岸或障碍，'
-            '找通往地图内侧的新路线。不要重复原地攻击。text只写可见的开阔区域和相对方位，先核对各侧是否真的有路，不照搬历史方位。'
+            '找通往地图内侧的新路线。改道用 escape 或 travel，text 只写可见的开阔区域和相对方位，先核对各侧是否真的有路，不照搬历史方位。'
             '不同地图位置的角色不能假定在一起，先确认彼此可见再会合。'))
     deep=not notes or bool(stalled) or bool(recent and recent[-1].get('guideChoice')==0)
     instruction=('intent 按角色选择：探索或接近 travel，攻击 fight，受阻改道 escape，菜单与其他交互 other。'
+        'hold 全员 wait。仅 play 且 intent 为 fight 时允许攻击，text 与 intent 保持一致。'
         '先判断攻略是否适用，选出实际使用的一条编号，basis 用一句话说明该条如何改变目标。'
         '无适用攻略时选0，独立比较两种方案，basis 简述选择依据及下一帧可验收变化。'
         '地形变化率很低说明画面近似静止，指针变化不能证明角色移动。按当前角色周围实际通路选择目标。')
@@ -285,11 +289,16 @@ def live_decision(frames, guide, history):
         deep=False
     result['deep']=deep
     result['roles']=team_vision.validate_roles(frames,result.get('roles'),set(tasks))
-    for k in stalled:
-        if result['roles'][k]['task']=='play':
-            result['roles'][k]['reposition']=True
-            result['roles'][k]['intent']='escape'
     if (result['strategy'] not in strategies or type(result['guide'])!=int
             or not 0<=result['guide']<=len(notes) or not isinstance(result['brief'],str)):
         raise ValueError('Qwen 团队计划无效')
+    for k,role in result['roles'].items():
+        if result['strategy']=='hold':
+            result['roles'][k]=dict(task='wait',intent='other',text='全员等待')
+        elif k in stalled and role['task']=='play':
+            if role.get('intent') in ('escape','travel'):
+                role['reposition']=True
+            else:
+                # Never relabel a combat objective as an escape while keeping its text.
+                result['roles'][k]=dict(task='wait',intent='other',text='未获得改道目标，等待重新规划')
     return result
