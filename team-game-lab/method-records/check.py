@@ -29,7 +29,10 @@ def main():
         assert int(record["count"]) == n, path
     ledger = (root / "EXPERIMENT_LEDGER.md").read_text()
     for link in re.findall(r'\]\(([^)]+)\)', ledger):
-        assert (root / link).is_file(), link
+        if link.startswith("https://github.com/alexjingwen/auto-florr/blob/"):
+            assert re.fullmatch(r"https://github\.com/alexjingwen/auto-florr/blob/[a-f0-9]{40}/team-game-lab/tune62/live\.md",link)
+        else:
+            assert (root / link).is_file(), link
     assert Counter(r["status"] for r in rows("tune43/results/auto.csv")) == dict(rejected=65, no_final_report=23)
     probes = rows("tune62/replay_trials.csv")
     assert len({(r["probe"], r["event"]) for r in probes}) == 85

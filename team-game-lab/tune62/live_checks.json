@@ -1010,68 +1010,69 @@
   {
     "run": "joy62j",
     "complete_trace_sealed": false,
-    "verified_events": 31410,
-    "turns": 1072,
-    "observed_seconds": 1113.7,
-    "max_horizontal_per_life": 5.28,
-    "death": 4,
-    "empty_predictions": 139,
-    "responses": 1135,
-    "walk_packets": 283,
-    "walk_under_point_one": 160,
+    "verified_events": 39886,
+    "turns": 1327,
+    "observed_seconds": 1445.1,
+    "max_horizontal_per_life": 5.43,
+    "death": 5,
+    "empty_predictions": 155,
+    "responses": 1400,
+    "walk_packets": 362,
+    "walk_under_point_one": 217,
     "rejected": 0,
     "dig_timeouts": 0,
     "decisions": {
-      "n": 1037,
-      "p50": 256.89,
+      "n": 1280,
+      "p50": 257.31,
       "p95": 452.61
     },
     "actor": {
-      "n": 1135,
-      "p50": 133.35,
-      "p95": 226.23
+      "n": 1400,
+      "p50": 133.68,
+      "p95": 225.22
     },
     "commander": {
-      "n": 80,
-      "p50": 7933.0,
-      "p95": 9412
+      "n": 106,
+      "p50": 8127.5,
+      "p95": 9491
     },
     "dino": {
-      "n": 889,
-      "p50": 23.89,
-      "p95": 25.69
+      "n": 1066,
+      "p50": 23.87,
+      "p95": 25.64
     },
     "sam": {
-      "n": 107,
-      "p50": 355.18,
-      "p95": 463.82
+      "n": 128,
+      "p50": 354.54,
+      "p95": 468.06
     },
-    "segmentation_accepted": 67,
-    "planner_requests": 81,
-    "planner_with_dino": 37,
+    "segmentation_accepted": 80,
+    "planner_requests": 107,
+    "planner_with_dino": 51,
     "planner_with_mask": 2,
-    "state_used": 81,
+    "state_used": 107,
     "peak_system_fraction": 0.5805,
     "first_life_wet_readings": 597,
     "crafted_pick": 0,
-    "hold_transitions": 437,
-    "new_preview_predictions": 235,
-    "parallel_plans": 19,
-    "parallel_plans_used": 4,
-    "preemptions": 20,
+    "hold_transitions": 526,
+    "new_preview_predictions": 310,
+    "parallel_plans": 26,
+    "parallel_plans_used": 5,
+    "preemptions": 21,
     "planning_errors": 0,
     "recovery_observations": 32,
-    "sampled": 104,
-    "different": 48,
-    "ignored": 0,
+    "sampled": 123,
+    "different": 60,
+    "ignored": 1,
     "urgent_first_life": 186,
     "urgent_zero_first_life": 0,
     "receipt_counts": {
-      "applied": 1000,
-      "no_actor_receipt": 14,
-      "release_only": 43,
+      "applied": 1241,
+      "no_actor_receipt": 23,
+      "release_only": 44,
       "idle": 8,
-      "held": 7
+      "held": 10,
+      "ignored_or_timeout": 1
     },
     "episodes": [
       {
@@ -1197,11 +1198,11 @@
         "life": 4,
         "first_turn": 1066,
         "start": 1087.661,
-        "wet_turns": 1,
-        "max_horizontal": 0.2,
-        "urgent": 1,
-        "urgent_zero": 1,
-        "inputs": 6,
+        "wet_turns": 166,
+        "max_horizontal": 5.43,
+        "urgent": 165,
+        "urgent_zero": 2,
+        "inputs": 190,
         "input_errors": 0,
         "highest_stock": {
           "stone_pickaxe": 1
@@ -1212,25 +1213,56 @@
           "cobblestone": 1
         },
         "stationary": {
-          "seconds": 1.96,
-          "start_turn": 1067,
-          "end_turn": 1071,
-          "inputs": 4,
+          "seconds": 20.62,
+          "start_turn": 1112,
+          "end_turn": 1147,
+          "inputs": 35,
           "receipts": {
-            "applied": 5
+            "applied": 36
           }
         },
-        "last_turn": 1072,
-        "end": 1113.66
+        "last_turn": 1258,
+        "end": 1245.412
+      },
+      {
+        "life": 5,
+        "first_turn": 1259,
+        "start": 1245.918,
+        "wet_turns": 1,
+        "max_horizontal": 1.59,
+        "urgent": 1,
+        "urgent_zero": 1,
+        "inputs": 68,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {
+          "dirt": 64,
+          "cobblestone": 1
+        },
+        "stationary": {
+          "seconds": 14.08,
+          "start_turn": 1262,
+          "end_turn": 1293,
+          "inputs": 31,
+          "receipts": {
+            "applied": 32
+          }
+        },
+        "last_turn": 1327,
+        "end": 1445.065
       }
     ],
     "masks_by_time": {
-      "requests": 81,
-      "accepted": 67,
-      "already_obsolete": 22,
+      "requests": 107,
+      "accepted": 80,
+      "already_obsolete": 27,
       "included": 2,
-      "no_request_before_image_change": 19,
-      "ready_after_last_request": 24,
+      "no_request_before_image_change": 22,
+      "ready_after_last_request": 29,
       "ready_before_a_request": 2
     },
     "pressure": 1,
@@ -1238,7 +1270,7 @@
       "stone_pickaxe": 1
     },
     "confirmed_work": {
-      "gather stone": 7,
+      "gather stone": 8,
       "gather andesite": 2
     },
     "end_status": "live_prefix",
