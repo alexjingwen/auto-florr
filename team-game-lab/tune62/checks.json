@@ -1,0 +1,84 @@
+{
+  "test": "MC_only",
+  "observation_mode": "read_only_CPU",
+  "windows": [
+    {
+      "observations": 82,
+      "fresh_live": 32,
+      "features": 82,
+      "compared": 80,
+      "proposals": 6,
+      "confirmed": 4,
+      "ms_p50": 25.53575055208057,
+      "ms_p95": 347.8150788345374,
+      "peak_mib": 1471.734375,
+      "worker_exit": true,
+      "events": 316,
+      "unique": 59
+    },
+    {
+      "observations": 52,
+      "fresh_live": 2,
+      "features": 52,
+      "compared": 50,
+      "proposals": 2,
+      "confirmed": 1,
+      "ms_p50": 24.4374165777117,
+      "ms_p95": 27.800770429894328,
+      "peak_mib": 1471.75,
+      "worker_exit": true,
+      "events": 215,
+      "unique": 52
+    }
+  ],
+  "bridge_mock_8ms": [
+    {
+      "base": {
+        "elapsed": 211.23391700000002,
+        "lead": null,
+        "preview": null
+      },
+      "pipelined": {
+        "elapsed": 210.92362500000002,
+        "lead": 132.39141700000005,
+        "preview": 78.53220799999997
+      }
+    },
+    {
+      "base": {
+        "elapsed": 210.86533300000002,
+        "lead": null,
+        "preview": null
+      },
+      "pipelined": {
+        "elapsed": 209.821417,
+        "lead": 132.34741699999995,
+        "preview": 77.47400000000005
+      }
+    },
+    {
+      "base": {
+        "elapsed": 210.842625,
+        "lead": null,
+        "preview": null
+      },
+      "pipelined": {
+        "elapsed": 208.39920800000004,
+        "lead": 131.2426660000001,
+        "preview": 77.15654199999994
+      }
+    },
+    {
+      "base": {
+        "elapsed": 210.21004200000016,
+        "lead": null,
+        "preview": null
+      },
+      "pipelined": {
+        "elapsed": 209.4748750000001,
+        "lead": 131.059708,
+        "preview": 78.41516700000011
+      }
+    }
+  ]
+}

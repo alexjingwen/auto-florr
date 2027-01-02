@@ -1,0 +1,573 @@
+--- a/actor_priority.py
++++ b/actor_priority.py
+@@ -3,6 +3,12 @@
+
+ def number(n):
+     return type(n) in (float,int) and math.isfinite(n)
++
++def losing_air(risk,prior):
++    level=risk.get('oxygen')
++    old=prior.get('oxygen')
++    return bool(risk.get('wet') and number(level) and
++                (level<=0 or (prior.get('wet') and number(old) and level<old)))
+
+ def danger(game,state,previous=None):
+     previous=previous or {}
+@@ -13,6 +19,8 @@
+         risk=state.get('safety') or {}
+         hp=state['health']
+         if risk.get('enemy'): reasons.append('附近有威胁')
++        if losing_air(risk,previous.get('safety') or {}):
++            reasons.append('水中氧气耗尽' if risk['oxygen']<=0 else '水中氧气下降')
+         if risk.get('wet') and hp<12: reasons.append('水中且生命偏低')
+         if hp<=6: reasons.append('生命危急')
+         old=previous.get('health')
+--- a/models.py
++++ b/models.py
+@@ -380,7 +380,8 @@
+                "history": hist, "maxTokens": max_tokens, "mode": mode}
+     t0 = time.time()
+     if temperature: payload["temperature"] = temperature
+-    d = http_json(endpoint or ACT, payload, timeout=timeout)
++    import joy_trace
++    d = joy_trace.vision(http_json,endpoint or ACT,payload,timeout)
+     # 轻量补齐：不改原生 action 语义，仅保证执行层读取的字段一定存在
+     action = d.get("action")
+     if action is None and d.get("parseError") and isinstance(d.get("raw"),str):
+--- a/route38.py
++++ b/route38.py
+@@ -38,8 +38,11 @@
+         headers={"Content-Type": "application/json"},
+     )
+     start = time.monotonic()
++    import joy_trace
++    ref=joy_trace.event('qwen.request',payload=payload)
+     with opener.open(req, timeout=4) as res:
+         data = json.loads(res.read(65536))
++    if ref:joy_trace.event('qwen.public',request=ref,output=joy_trace.public(data))
+     text = data["choices"][0]["message"]["content"]
+     return dict(answer=(text or "").strip(), seconds=time.monotonic() - start)
+
+@@ -102,9 +105,12 @@
+     )
+     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), LocalOnly())
+     start = time.monotonic()
++    import joy_trace
++    ref=joy_trace.event("qwen.request",payload=payload)
+     try:
+         with opener.open(req, timeout=16) as res:
+             result = json.loads(res.read(262144))
++        joy_trace.event("qwen.public",request=ref,output=joy_trace.public(result))
+         choice = result["choices"][0]
+         if time.monotonic()-start > 16:
+             raise TimeoutError("expired local plan")
+--- a/qwen_planner.py
++++ b/qwen_planner.py
+@@ -159,8 +159,16 @@
+     retried_json=False
+     for attempt in range(3):
+         try:
+-            with urllib.request.urlopen(req,timeout=max(1,deadline-time.monotonic())) as f:
+-                response=json.load(f)
++            import joy_trace
++            rec=joy_trace.current()
++            ref=rec.event('qwen.request',json.loads(req.data)) if rec else None
++            try:
++                with urllib.request.urlopen(req,timeout=max(1,deadline-time.monotonic())) as f:
++                    response=json.load(f)
++            except Exception as exc:
++                joy_trace.event("qwen.error",request=ref,error=type(exc).__name__)
++                raise
++            if rec:joy_trace.event("qwen.public",request=ref,output=joy_trace.public(response))
+             if role_body is None and not structured:
+                 return response['choices'][0]['message']['content']
+             return _role_plan(response)
+--- a/policy56.py
++++ b/policy56.py
+@@ -68,8 +68,12 @@
+         {"Content-Type": "application/json"},
+     )
+     op = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
++    import joy_trace
++    ref=joy_trace.event('policy.request',path=path,payload=body)
+     with op.open(req, timeout=timeout) as response:
+-        return json.loads(response.read(4000000))
++        result=json.loads(response.read(4000000))
++    if ref:joy_trace.event('policy.public',request=ref,output=joy_trace.public(result))
++    return result
+
+
+ @lru_cache(1024)
+@@ -332,8 +336,9 @@
+         放置候选支撑面=s.get("placementSurface"),
+         多组物品的占格数={k:sum(1 for name,qty in s.get("inventory",[]) if name==k and qty)for k in stock if sum(name==k for name,qty in s.get("inventory",[]))>1},
+         持有=stock,
+-        手持=s.get("selected"),
+-        穿戴=equipment(s),
++        手持=(s["selected"] or "空手") if "selected" in s else "未知",
++        穿戴=(equipment(s) or "未穿戴") if isinstance(s.get("gear"),dict) else "未知",
++        画面反馈=s.get("joyEvidence"),
+         设施=s.get("workstation"),
+         空格=(s.get("capacity") or {}).get("free"),
+         同名续堆余量=(s.get("capacity") or {}).get("room"),
+--- a/mc_interactions.js
++++ b/mc_interactions.js
+@@ -702,15 +702,27 @@
+       if (bot.entity.position.floored().offset(0,-1,0).equals(at)!==!!option.support)
+         throw Error('support position changed');
+     }
++    // Sample at dispatch. Travel, equipment or landing can change the timing.
++    // Leave headroom for approach, confirmation and pickup inside the RPC budget.
++    const estimate=bot.digTime?.(block);
++    const limit=Number.isFinite(estimate) && estimate>=0
++      ? Math.max(8500, Math.min(16000, Math.ceil(estimate*1.15)+500)) : 8500;
++    let interrupted;
++    function cancelDig(reason) {
++      if (interrupted || !bot.targetDigBlock) return;
++      interrupted=reason;
++      bot.stopDigging();
++    }
+     const validityTimer=setInterval(()=>{
+-      if (bot.targetDigBlock && !valid()) bot.stopDigging();
++      if (!valid()) cancelDig('expired target');
+     },200);
+-    const timer=setTimeout(()=>bot.stopDigging(),8500);
++    const timer=setTimeout(()=>cancelDig('dig timeout '+limit+'ms'),limit);
+     const wood=/_(log|stem)$/.test(name);
+     const count=()=>bot.inventory.items().reduce((n,i)=>n+(i.name===name ? i.count : 0),0);
+     const before=count();
+     try { await bot.dig(block,true,partial(block)?'auto':'raycast'); }
+     catch (err) {
++      if (interrupted) throw Error(interrupted+' ('+err.message+')', {cause:err});
+       // Preserve the actual error and temporarily exclude only this stale location.
+       if (/not in view|not in reach/i.test(err.message)) blocked.set(keyOf(at),Date.now()+30000);
+       throw err;
+--- a/mc_bridge.js
++++ b/mc_bridge.js
+@@ -216,7 +216,7 @@
+   // Don't discard valid hits on fireballs, wind charges or non-hostile entities.
+   return !['arrow','spectral_arrow','trident'].includes(name);
+ }
+-async function execute(a) {
++async function execute(a, observe) {
+   const before=held.slice(), timedOut=expired;
+   expired=[];
+   if(watchdog) clearTimeout(watchdog);
+@@ -298,7 +298,10 @@
+       if(right&&!keys.has('rb')) bot.deactivateItem();
+       left=keys.has('lb'); right=keys.has('rb');
+       held=[...keys].filter(k=>Object.hasOwn(mapping,k)||k==='lb'||k==='rb'||k==='q');
+-      await delay(33);
++      // Schedule the original key duration before capturing during slice three.
++      const complete=delay(33);
++      if (i===2 && slices.length===6 && observe) observe();
++      await complete;
+       valid();
+     }
+     done=true;
+@@ -451,6 +454,7 @@
+       catch { /* unknown */ }
+     }
+   }
++  if (Number.isFinite(bot.oxygenLevel)) geometry.oxygen=bot.oxygenLevel;
+   return {...geometry,escaping,enemy:enemy?.name||null,enemyDistance,enemyDirection:bearing(bot.entity,enemy),night:bot.time?.isDay===false,tick:bot.time?.timeOfDay,wet:!!bot.entity?.isInWater};
+ }
+ async function handle(msg) {
+@@ -527,7 +531,21 @@
+       break;
+     }
+     case 'input': {
+-      const result=await execute(msg.action||{});
++      const action=msg.action||{};
++      const began=performance.now();
++      const capture=msg.preview && useVoxel && action.continuous===true ? ()=>{
++        try {
++          const at=performance.now();
++          require(voxelPath)(bot,msg.preview);
++          const state=worldState();
++          send({type:'preview',id,path:msg.preview,state,
++                captureMs:performance.now()-at,offsetMs:at-began});
++        } catch(e) {
++          send({type:'preview',id,error:errText(e)});
++        }
++      }:null;
++      const result=await execute(action,capture);
++      if (capture) result.executionMs=performance.now()-began;
+       send({type:'inputResult',id,...result});
+       break;
+     }
+--- a/mc_controller.py
++++ b/mc_controller.py
+@@ -367,7 +367,24 @@
+         self._append_output(chunk)
+         self._buf = self._buf.rsplit("\n", 1)[-1]
+
+-    def _request(self, cmd, timeout=REQUEST_TIMEOUT):
++    def _request(self, cmd, timeout=REQUEST_TIMEOUT, *, preview=None):
++        import joy_trace
++        if not joy_trace.current() or (cmd.get('type')=='input' and not
++                (cmd.get('action',{}).get('keys_33ms') or cmd.get('action',{}).get('mouse'))):
++            return self._exchange(cmd,timeout,preview=preview)
++        ref=joy_trace.event('bridge.request',command=cmd,timeout=timeout)
++        try:
++            reply=self._exchange(cmd,timeout,preview=preview)
++        except BaseException as exc:
++            joy_trace.event('bridge.error',ref=ref,error=type(exc).__name__)
++            raise
++        image=None
++        if cmd.get('type')=='render' and reply.get('ok'):
++            image=joy_trace.current().image(reply.get('path') or cmd['path'])
++        joy_trace.event('bridge.reply',ref=ref,reply=reply,image=image)
++        return reply
++
++    def _exchange(self, cmd, timeout=REQUEST_TIMEOUT, *, preview=None):
+         self._id += 1
+         cid = self._id
+         self._write(dict(cmd, id=cid))
+@@ -381,6 +398,11 @@
+                 # 断线既可能是异步通知，也可能是带有本次请求 id 的失败回执。
+                 raise RuntimeError(str(msg.get("message"))[:200])
+             if msg.get("id") == cid:
++                if msg.get("type") == "preview":
++                    if preview is not None:
++                        accept,preview=preview,None
++                        accept(msg)
++                    continue
+                 return msg
+
+     def _note_state(self, state):
+@@ -404,11 +426,12 @@
+             raise RuntimeError("missing interaction receipt")
+         return result
+
+-    def apply(self, action):
+-        reply = self._request({"type":"input",**({"urgent":True} if action.get("urgent") is True else {}),"action":{
++    def apply(self, action, *, preview=None):
++        extra = {"preview":preview[1]} if preview else {}
++        reply = self._request({"type":"input",**({"preview":str(preview[0])} if preview else {}),**({"urgent":True} if action.get("urgent") is True else {}),"action":{
+             **({"continuous":True} if getattr(self,"continuous",False) is True else {}),
+             "keys_33ms":action.get("keys_33ms") or [],
+-            "mouse":action.get("mouse") or {}}},timeout=12)
++            "mouse":action.get("mouse") or {}}},timeout=12,**extra)
+         if reply.get("type") != "inputResult":
+             raise RuntimeError(reply.get("message","input acknowledgement missing"))
+         self.last_input = reply
+--- a/team_mc.py
++++ b/team_mc.py
+@@ -23,6 +23,7 @@
+ import qwen_planner as qwen
+ import team_runtime
+ import team_vision
++import joy_mc, joytwin, joy_trace
+
+ def passages(state):
+     """Report observed foot/head clearance along the four camera-relative axes."""
+@@ -477,6 +478,16 @@
+         request = strategy55.delegation(role)
+         prompt,retry = strategy55.live_briefs(view['state'], previous, slot,
+                                                request[1] if request else role.get('verify'))
++        risk=view['state'].get('safety') or {}
++        if risk.get('wet') and actor_priority.number(risk.get('oxygen')):
++            old=(((previous or [{}])[-1].get('observedRisk') or {}).get(slot) or {}).get('safety') or {}
++            level=risk['oxygen']
++            trend=f"（上次 {old['oxygen']}）" if old.get('wet') and actor_priority.number(old.get('oxygen')) else ''
++            air=f'当前在水中，氧气读数 {level}{trend}。'
++            if actor_priority.losing_air(risk,old) or role.get('urgent'):
++                air+='根据画面判断如何恢复呼吸，复核氧气是否回升。'
++            prompt=air+prompt
++            retry=air+retry if retry else None
+         return team_vision.infer_step(slot, view['path'], prompt, retry_prompt=retry)
+     route = role.get('route',{})
+     direction = route.get('direction')
+@@ -548,6 +559,10 @@
+         if state.get('progress_context'):
+             facts[k]['进度记录']=state['progress_context']
+         facts[k]['inventory']=stock_counts(state)
++        if state.get('joyEvidence'):
++            facts[k]['画面和实效复核']=state['joyEvidence']
++        if 'selected' in state:
++            facts[k]['当前手持']=state['selected'] or '空手'
+         facts[k]['已装备槽']=state.get('gear',{})
+         facts[k]['上次查看熔炉的内容及距今秒数']=state.get('furnace')
+         facts[k]['可见而手持不符的方块及包中适用工具']=state.get('mining')
+@@ -644,7 +659,7 @@
+             facts[k]['配方成品']=products
+     if guide and facts:
+         facts[next(iter(facts))]['共用攻略']={key:guide[key] for key in ('query','hits','reference','summary','outcome')}
+-    if knowledge is None: knowledge=game_knowledge.context('minecraft',query='\n'.join(strategy53.describe(v['state'],previous,k) for k,v in views.items()))
++    if knowledge is None: knowledge=game_knowledge.context('minecraft',query='\n'.join(strategy53.describe(v.get('state') or {},previous,k) for k,v in views.items()))
+     if knowledge and facts:
+         facts[next(iter(facts))]['知识库参考']=knowledge
+     history=[]
+@@ -966,7 +981,8 @@
+
+ def emergency_roles(states,previous=None):
+     old=(previous or {}).get('health') or {}
+-    reasons={k:actor_priority.danger('minecraft',s,dict(health=old.get(k))) for k,s in states.items()}
++    prior=(previous or {}).get('safety') or {}
++    reasons={k:actor_priority.danger('minecraft',s,dict(health=old.get(k),safety=prior.get(k))) for k,s in states.items()}
+     for k,state in states.items():
+         if not one_hit_exposed(state) and stable_critical(state,old.get(k)):
+             reasons[k]=[]
+@@ -988,6 +1004,7 @@
+         old=last_hp.get(k)
+         if ((now.get('enemy') and now.get('enemy')!=prev.get('enemy'))
+                 or (now.get('wet') and not prev.get('wet'))
++                or actor_priority.losing_air(now,prev)
+                 or (not prev.get('enemy') and not prev.get('wet') and type(old) in (float,int)
+                     and type(hp) in (float,int) and hp<old and not (previous.get('roles',{}).get(k) or {}).get('urgent'))):
+             changed=True
+@@ -1005,13 +1022,21 @@
+     def worker():
+         try: out.put((choose(),None))
+         except Exception as exc: out.put((None,exc))
+-    threading.Thread(target=worker,daemon=True).start()
++    from contextvars import copy_context
++    thread=threading.Thread(target=copy_context().run,args=(worker,),daemon=True)
++    rec=joy_trace.current()
++    if rec:
++        rec.background=[t for t in rec.background if t.is_alive()]
++        rec.background.append(thread)
++    thread.start()
+     while True:
+-        try: result,error=out.get(timeout=.45)
++        try: result,error=out.get(timeout=.12 if rec else .45)
+         except queue.Empty:
+             result,error=None,None
+         local=new_emergency(risk_check(bots),previous)
+-        if local: return local
++        if local:
++            joy_trace.event('planning.discard',reason='emergency')
++            return local
+         if error: raise error
+         if result is not None: return result
+
+@@ -1079,6 +1104,12 @@
+     team_runtime.check_memory()
+     workers={}
+     with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
++        twin=joytwin.enabled()
++        journal=stack.enter_context(joy_trace.recording('minecraft',slots,twin))
++        engine=joy_mc.Engine(slots,folder) if twin else None
++        trace_path=str(journal.dir/'replay.jsonl') if journal else None
++        if trace_path:team_vision.log(dict(game='minecraft',joyTrace=trace_path,mode='JoyTwin'))
++        if engine:stack.callback(engine.close)
+         warm,_=admission(f'{os.getppid()}/{port}',slots)
+         if warm:
+             progress('加载模型')
+@@ -1087,15 +1118,25 @@
+         progress('启动角色')
+         bots = {}
+         for k in slots:
++            if engine:joy_trace.event('controller.start',slot=k,port=port)
+             bot=mc_controller.start('127.0.0.1',port,'AutoTeam_'+k,
+                                     survival=True)
+             stack.callback(bot.stop)
++            if engine:
++                def release(bot=bot,k=k):
++                    try:
++                        bot.apply({})
++                        joy_trace.event('release',slot=k,receipt=bot.last_input)
++                    except Exception as e:
++                        joy_trace.event('release.error',slot=k,error=type(e).__name__)
++                stack.callback(release)
+             bots[k]=bot
+         progress('观察中')
+         collected={k:{} for k in slots}
+         completed={k:[] for k in slots}
+         def capture(k):
+             view=bots[k].render_view(Path(folder)/(k+'.png'))
++            if engine:engine.observe(k,view)
+             publish_view(k,view)
+             return view
+         previous=game_context.previous("minecraft")
+@@ -1103,6 +1144,9 @@
+         def act(k):
+             if roles[k]['task']=='wait':
+                 return 0
++            if engine:
++                joy_trace.check()
++                joy_trace.event('intent',slot=k,goal=engine.lanes[k].goal,role=roles[k])
+             if native_option(roles[k]):
+                 if roles[k]['route']['kind']=='secure':
+                     receipt=bots[k]._request({'type':'secure'},timeout=25)
+@@ -1115,13 +1159,27 @@
+                                 detail=receipt.get('detail') if receipt else '目标已变化')
+                 inputs[k]+=int(results[k]['ok'])
+                 return int(results[k]['ok'])
+-            prediction = visual.get(k) or predict_step(k,views[k],roles[k],previous)
++            ticket,source=None,views[k]
++            if engine and (k in delegated or roles[k].get('urgent')):
++                ticket,source,prediction=engine.prediction(k,views[k],roles[k],previous,predict_step)
++            else:
++                prediction = visual.get(k) or predict_step(k,views[k],roles[k],previous)
+             team_runtime.check_memory()
+             action=prediction.get('action') or {}
+             first=Path(folder)/(k+'-before.png')
+-            first.write_bytes(Path(views[k]['path']).read_bytes())
++            first.write_bytes(Path(source['path']).read_bytes())
++            if source is not views[k] and k in archived_frames:
++                archived_frames[k]=first.read_bytes()
+             candidates[k]=(prediction,first)
+             latest=bots[k]._request({'type':'state'},timeout=10).get('data') or {}
++            if ticket:
++                reason=engine.lanes[k].claim(ticket,joy_mc.scene(latest))
++                if not reason and joy_mc.unsafe(source['state'],latest) and not roles[k].get('urgent'):
++                    reason='new risk'
++                if reason:
++                    prediction['rejected']=reason
++                    joy_trace.event('rejected',slot=k,reason=reason)
++                    return 0
+             if latest.get('life')!=views[k]['state'].get('life') or (latest.get('health') or 0)<=0:
+                 return 0
+             if k in visual:
+@@ -1137,7 +1195,13 @@
+             bot=bots[k]
+             bot.continuous=bool(roles[k].get("urgent") or k in delegated)
+             try:
+-                sent=bot.apply(action)
++                preview=None
++                horizon=strategy55.delegation(roles[k])
++                if engine and ticket and horizon and view_number<horizon[0] and step+1<steps:
++                    preview=engine.ahead(k,latest,roles[k],previous,predict_step)
++                joy_trace.event('input',slot=k,packet=action,preview=bool(preview))
++                sent=bot.apply(action,preview=preview) if preview else bot.apply(action)
++                if engine:joy_trace.event('receipt',slot=k,result=bot.last_input)
+             finally:
+                 bot.continuous=False
+             inputs[k]+=len(sent)
+@@ -1161,6 +1225,9 @@
+             except team_runtime.ResourceBusy:
+                 raise
+             except Exception as exc:
++                if engine:
++                    joy_trace.event('action.error',slot=k,error=type(exc).__name__)
++                    if isinstance(exc,OSError):raise
+                 return type(exc).__name__
+         views=team_runtime.parallel(slots,capture)
+         reader=qwen.BackgroundGuide(mc_guide.live_guide)
+@@ -1196,8 +1263,26 @@
+         held_next=False
+         view_number=0
+         knowledge_stamp=None
++        library=None
++        def snapshots():
++            bind_memories()
++            result={k:dict(view,state=dict(view['state'],
++                    observed_history=outcome_windows[k].snapshot(view['state']))) for k,view in views.items()}
++            for k,memory in memories.items():
++                memo=memory.context(views[k]['state'])
++                if engine:joy_trace.event('state.read',slot=k,state=memory.data,summary=memo)
++                if memo:result[k]['state']['progress_context']=memo
++            if engine:
++                for k,view in result.items():
++                    view['state']['joyEvidence']=engine.evidence(k,view)
++            return result
++        def forecast(frozen,prev,visited,source,lib,stats):
++            return plan(frozen,prev,visited,source,knowledge=lib,samples=stats)
+         for step in range(steps):
+             team_runtime.check_memory()
++            if journal:
++                journal.step=step+1
++                joy_trace.check()
+             candidates={}
+             results={}
+             prior=strategy55.decision_baseline(previous[-1] if previous else {})
+@@ -1210,10 +1295,18 @@
+             if continuing and not local and any(r.get("urgent") for r in roles.values()):
+                 local=emergency_roles(states,prior)
+                 continuing=bool(local)
++            if engine and continuing and engine.future is not None and engine.future.done():
++                continuing=False
++                reuse=False
+             if local:
++                if engine:engine.transition('emergency')
+                 roles,planning=local,None
+             elif continuing:
+                 planning=None
++                if (engine and engine.future is None and step+1<steps and
++                        all(strategy55.delegation(r) for r in roles.values())):
++                    engine.start_plan(snapshots(),strategy55.objective(),forecast,
++                                      previous,trail,guide,library,tuple(samples))
+             elif not reuse or step % 2 == 0:
+                 progress('规划中',step+1)
+                 started=time.monotonic()
+@@ -1222,19 +1315,22 @@
+                     guide=current
+                     team_vision.log(dict(game='minecraft',guide={k:guide[k] for k in
+                         ('selector','topic','query','reference','outcome')},queries=guide.get('queries',[]),hits=guide['hits']))
+-                frozen={k:dict(view,state=dict(view['state'],
+-                            observed_history=outcome_windows[k].snapshot(view['state']))) for k,view in views.items()}
+-                bind_memories()
+-                for k,memory in memories.items():
+-                    memo=memory.context(views[k]['state'])
+-                    if memo:
+-                        frozen[k]['state']['progress_context']=memo
+                 import retrieve56
+                 library=retrieve56.library(states,previous,strategy55.objective())
++                frozen=snapshots()
+                 knowledge_stamp={k:library[k] for k in ('version','digest') if k in library}
+                 completed_samples=tuple(samples)
+-                roles=responsive_plan(lambda:plan(frozen,previous,trail,guide,knowledge=library,
+-                                                   samples=completed_samples),bots,prior)
++                roles=None
++                if engine and engine.future is not None:
++                    start_p=engine.planning['start']
++                    roles=engine.collect(views,strategy55.objective(),lambda:new_emergency(risk_check(bots),prior))
++                    if roles:started=start_p
++                if not roles:
++                    roles=responsive_plan(lambda:plan(frozen,previous,trail,guide,knowledge=library,
++                                                       samples=completed_samples),bots,prior)
++                if engine:
++                    engine.transition('plan')
++                    joy_trace.event('decision',roles=roles,duration=time.monotonic()-started)
+                 interrupted=any(r.get('urgent') for r in roles.values())
+                 planning=round(time.monotonic()-started,2)
+             else:
+@@ -1299,9 +1395,20 @@
+             modes=[next_view(k) for k in slots]
+             continuing=all(m[0] for m in modes)
+             held_next=continuing and all(m[1] for m in modes)
++            if engine:
++                for k in delegated:
++                    item=candidates.get(k)
++                    packet=team_vision.packet(item[0].get('action')) if item and not item[0].get('rejected') else None
++                    signature=joytwin.digest(item[1].read_bytes()) if item else None
++                    if engine.feedback(k,observed_states[k],views[k]['state'],packet,signature):
++                        continuing=held_next=False
++                        engine.transition('review')
++                        break
+             for k in slots:
++                if engine and not continuing:engine.discard(k,'end of delegation')
+                 if (roles[k].get('urgent') or k in delegated) and (getattr(bots[k],'last_input',None) or {}).get('held'):
+                     bots[k].apply({})
++                    if engine:joy_trace.event('release',slot=k,receipt=bots[k].last_input)
+             landing=[k for k in slots if settling_step(
+                 starts[k],views[k]['state'],roles[k],receipts[k])]
+             if landing:
+@@ -1377,11 +1484,14 @@
+                               urgent=bool(role.get('urgent')),moved=displacement(starts[k],ends[k]),
+                               verified=ack if isinstance(ack,dict) and ack.get('ok') else None)
+                 memory.save()
++                if engine:joy_trace.event('state.commit',slot=k,state=memory.data)
++            if engine:joy_trace.event('turn',data=event,delegated=view_number if delegated else None)
+             previous = (previous + [dict(event,plannerSeconds=planning)])[-3:]
+             team_vision.log(dict(game='minecraft',scope=scope,plannerSeconds=planning,**event,
+                 urgent={k:roles[k].get('text') for k in slots if roles[k].get('urgent')},
+                 kbVersion=(knowledge_stamp if not (local or interrupted) else None),
+-                strategyVersion='prompt56',actorHeld=held_next,
++                strategyVersion='prompt56',actorHeld=held_next,joyTrace=trace_path,
++                joyFeedback=({k:engine.evidence(k,views[k]) for k in slots} if engine else None),
+                 delegatedFrame=view_number if delegated else None,
+                 freshAfterHold=bool(observed_hold and planning is None),
+                 preInventory={k:stock_counts(v) for k,v in states.items()},
+@@ -1421,6 +1531,7 @@
+         net = {k:displacement(origin[k], ends[k]) for k in slots}
+         score = ' / '.join('未知' if net[k] is None else str(net[k]) for k in slots)
+         return dict(game='minecraft',precision='4bit' if compact else 'default',workers=workers,roles=roles,inputs=sum(inputs.values()),
++                    joyTrace=trace_path,
+                     inventory=inventory,health=event['health'],food=event['food'],safety=event['safety'],results=event['results'],
+                     collected=collected,completed=completed,perRole=inputs,scoreLabel='净位移',score=score,travel=dict(zip(slots,travel)),net=net)
+
+--
+AutoPlay MC integration 62
