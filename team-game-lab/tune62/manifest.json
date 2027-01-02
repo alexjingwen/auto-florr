@@ -13,7 +13,9 @@
     "mc_interactions.js": "d9fdb90262dfb9139182d3c9085587b35ad2870fa583f495faec47c08f1845db",
     "mc_bridge.js": "38a8ba3376e5c005844d68af49ebcfde949d74211522a1fe96a97e2b18624217",
     "mc_controller.py": "4df8f01cab3307b2abbfe13d00e90b800acaca7dd456264c19d0b673c8e3b948",
-    "team_mc.py": "4644fbcfa07ff9ff2ef088350b2afb55a8fe93bd8a52fc6a390acf1106f56e1c"
+    "team_mc.py": "4644fbcfa07ff9ff2ef088350b2afb55a8fe93bd8a52fc6a390acf1106f56e1c",
+    "visual_policy44.py": "82f777f2c3a7ad87a4fa2e73743bb068be2e16f8282b0e0f6a98d487b8d0aab3",
+    "team_runtime.py": "7d1553ba7b40793a5ee80c159fbe2de890565e1e793877bde0b4f1724d4161f6"
   },
   "installed": {
     "joy_trace.py": "38ee36eea3092ac9d143113855989a4e997ae651caadc9b132380157ec7e61ca",
@@ -21,14 +23,16 @@
     "field_model.py": "bdc0442ca822677424ffdec25ceb3686f888fd4f6db6b5efcfd38aa906cc5eaf",
     "field_vision.py": "1c2e6490064fd46a6d3fbfde8818e04325f4d5d858a633ccdba119df65549105",
     "actor_priority.py": "197336f7fad96a04a95a69b0a37a05e28ecf371e356d10ff29a87e79ee7ba7dd",
-    "joy_mc.py": "bf986452a67ce824ed3badf8bd60c97b26e0340c6acbbae427ac45753ca233fc",
+    "joy_mc.py": "28c51948dd5218c2ece300ece3b26a55f889bc7cbe88270bb57fea6e7a569608",
     "models.py": "855d17b8bb696e39efecf522ae95e345b3640ec27f80d6add18312c1d0f9ab70",
     "route38.py": "b7caa379539c3e305c13e47c7ea5743e39dc52fdeedf7513b56c806f979b2163",
     "qwen_planner.py": "8ff1ff38f98e4d72b7c21d451b4443bbc2504ae8aa02e61279ddd36f03b15264",
-    "policy56.py": "73f0e446dcc7eb89204a4aa75c3011ac6af43356deadb8072b8cf41636cd74e0",
-    "mc_interactions.js": "9e777d03d2bb69b0aab4d897f0be6da1eb0d87ee816c9f176400ae4ef3c0a912",
-    "mc_bridge.js": "10f4e7c0cbb3e64cbd66ef01294d9169d5723c08a2c97f52b4ad05a86e9dfe4d",
+    "policy56.py": "c82304de4269752cb6650e9b0f9350aba0584937be87d26c032f35cbe1039843",
+    "mc_interactions.js": "b0d5132284f61c605539fa0fd910a1c255e190af822aa480e93feff9c0ef9f08",
+    "mc_bridge.js": "69e5184ee9c2eb9cb9f50d0abb0c756c385f53445aa2f07996561f13e43c74be",
     "mc_controller.py": "f529587c1ae9e0dc201dce2f73bdc673d2939f8897d69a3ff2bbdf8e2095b504",
-    "team_mc.py": "be800d7c6c56ca5486fccba6442e11a64ea78bb2ad3009b836283e3140eefaf3"
+    "team_mc.py": "2c295f2ca68fe5dfd15f6d7a19417805a6a9eac78463010e8bb738fe6691fb1a",
+    "visual_policy44.py": "48d907209bb3af3b164026e1a212d7407eb1b7251c788c1bc3b74d09d808ef1b",
+    "team_runtime.py": "aa8b22b9ca57dfcdf72ef9e27a6a1cc309ff6f7fe88277fe780f958ae6bceb8c"
   }
 }

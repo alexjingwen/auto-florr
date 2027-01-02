@@ -49,7 +49,74 @@
     "hold_transitions": 0,
     "new_preview_predictions": 170,
     "parallel_plans": 16,
-    "parallel_plans_used": 4
+    "parallel_plans_used": 4,
+    "preemptions": 0,
+    "planning_errors": 0,
+    "recovery_observations": 0,
+    "sampled": 0,
+    "different": 0,
+    "ignored": 9,
+    "urgent_first_life": 0,
+    "urgent_zero_first_life": 0,
+    "receipt_counts": {
+      "no_actor_receipt": 14,
+      "applied": 211,
+      "ignored_or_timeout": 9,
+      "idle": 1
+    },
+    "episodes": [
+      {
+        "life": 0,
+        "first_turn": 1,
+        "start": 6.474,
+        "wet_turns": 0,
+        "max_horizontal": 0.57,
+        "urgent": 0,
+        "urgent_zero": 0,
+        "inputs": 219,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {
+          "cobblestone": 1
+        },
+        "stationary": {
+          "seconds": 17.94,
+          "start_turn": 5,
+          "end_turn": 26,
+          "inputs": 21,
+          "receipts": {
+            "applied": 22
+          }
+        },
+        "last_turn": 235,
+        "end": 468.752
+      }
+    ],
+    "masks_by_time": {
+      "requests": 51,
+      "accepted": 7,
+      "already_obsolete": 2,
+      "included": 1,
+      "ready_after_last_request": 3,
+      "no_request_before_image_change": 1,
+      "ready_before_a_request": 1
+    },
+    "pressure": 1,
+    "observed_stock": {
+      "stone_pickaxe": 1
+    },
+    "confirmed_work": {
+      "craft stone_pickaxe": 1,
+      "equip stone_pickaxe": 2,
+      "gather stone": 1,
+      "clear stone": 2
+    },
+    "end_status": "interrupted",
+    "peak_mlx_gib": 8.705
   },
   {
     "run": "joy62c",
@@ -101,7 +168,70 @@
     "hold_transitions": 0,
     "new_preview_predictions": 135,
     "parallel_plans": 21,
-    "parallel_plans_used": 12
+    "parallel_plans_used": 12,
+    "preemptions": 0,
+    "planning_errors": 0,
+    "recovery_observations": 0,
+    "sampled": 0,
+    "different": 0,
+    "ignored": 14,
+    "urgent_first_life": 0,
+    "urgent_zero_first_life": 0,
+    "receipt_counts": {
+      "applied": 236,
+      "no_actor_receipt": 11,
+      "idle": 4,
+      "ignored_or_timeout": 14
+    },
+    "episodes": [
+      {
+        "life": 0,
+        "first_turn": 1,
+        "start": 9.527,
+        "wet_turns": 0,
+        "max_horizontal": 1.4,
+        "urgent": 0,
+        "urgent_zero": 0,
+        "inputs": 245,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {},
+        "stationary": {
+          "seconds": 17.84,
+          "start_turn": 57,
+          "end_turn": 100,
+          "inputs": 43,
+          "receipts": {
+            "applied": 44
+          }
+        },
+        "last_turn": 265,
+        "end": 485.954
+      }
+    ],
+    "masks_by_time": {
+      "requests": 53,
+      "accepted": 12,
+      "ready_after_last_request": 5,
+      "no_request_before_image_change": 2,
+      "ready_before_a_request": 5
+    },
+    "pressure": 1,
+    "observed_stock": {
+      "stone_pickaxe": 1
+    },
+    "confirmed_work": {
+      "craft stick": 1,
+      "clear stone": 4,
+      "equip crafting_table": 1,
+      "craft stone_pickaxe": 1
+    },
+    "end_status": "interrupted",
+    "peak_mlx_gib": 8.705
   },
   {
     "run": "joy62d",
@@ -153,58 +283,965 @@
     "hold_transitions": 6,
     "new_preview_predictions": 29,
     "parallel_plans": 2,
-    "parallel_plans_used": 0
+    "parallel_plans_used": 0,
+    "preemptions": 1,
+    "planning_errors": 0,
+    "recovery_observations": 0,
+    "sampled": 0,
+    "different": 0,
+    "ignored": 0,
+    "urgent_first_life": 105,
+    "urgent_zero_first_life": 105,
+    "receipt_counts": {
+      "applied": 221,
+      "no_actor_receipt": 11,
+      "idle": 103,
+      "held": 1
+    },
+    "episodes": [
+      {
+        "life": 0,
+        "first_turn": 1,
+        "start": 8.39,
+        "wet_turns": 107,
+        "max_horizontal": 2.58,
+        "urgent": 105,
+        "urgent_zero": 105,
+        "inputs": 14,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {},
+        "stationary": {
+          "seconds": 86.95,
+          "start_turn": 16,
+          "end_turn": 120,
+          "inputs": 0,
+          "receipts": {
+            "idle": 101,
+            "no_actor_receipt": 4
+          }
+        },
+        "last_turn": 120,
+        "end": 117.21
+      },
+      {
+        "life": 1,
+        "first_turn": 121,
+        "start": 118.004,
+        "wet_turns": 201,
+        "max_horizontal": 3.06,
+        "urgent": 201,
+        "urgent_zero": 8,
+        "inputs": 208,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": -1,
+        "harvested": {},
+        "stationary": {
+          "seconds": 133.44,
+          "start_turn": 164,
+          "end_turn": 336,
+          "inputs": 169,
+          "receipts": {
+            "applied": 170,
+            "no_actor_receipt": 1,
+            "idle": 2
+          }
+        },
+        "last_turn": 336,
+        "end": 307.377
+      }
+    ],
+    "masks_by_time": {
+      "requests": 6,
+      "accepted": 2,
+      "ready_after_last_request": 1,
+      "no_request_before_image_change": 1
+    },
+    "pressure": 1,
+    "observed_stock": {
+      "stone_pickaxe": 1
+    },
+    "confirmed_work": {},
+    "end_status": "interrupted",
+    "peak_mlx_gib": 9.288
   },
   {
     "run": "joy62e",
-    "complete_trace_sealed": false,
-    "verified_events": 6994,
-    "turns": 167,
-    "observed_seconds": 290.5,
+    "complete_trace_sealed": true,
+    "verified_events": 20717,
+    "turns": 437,
+    "observed_seconds": 918.1,
     "max_horizontal_per_life": 4.39,
     "death": 0,
-    "empty_predictions": 56,
-    "responses": 213,
-    "walk_packets": 27,
-    "walk_under_point_one": 5,
+    "empty_predictions": 58,
+    "responses": 465,
+    "walk_packets": 56,
+    "walk_under_point_one": 15,
     "rejected": 0,
     "dig_timeouts": 0,
     "decisions": {
-      "n": 152,
-      "p50": 338.27,
-      "p95": 647.45
+      "n": 400,
+      "p50": 306.43,
+      "p95": 501.23
     },
     "actor": {
-      "n": 213,
-      "p50": 140.93,
-      "p95": 241.06
+      "n": 465,
+      "p50": 142.56,
+      "p95": 244.45
     },
     "commander": {
-      "n": 28,
-      "p50": 8090.5,
-      "p95": 10383
+      "n": 81,
+      "p50": 8420,
+      "p95": 68986
     },
     "dino": {
-      "n": 87,
-      "p50": 23.75,
-      "p95": 25.14
+      "n": 345,
+      "p50": 24.05,
+      "p95": 26.81
     },
     "sam": {
-      "n": 23,
-      "p50": 351.37,
-      "p95": 465.1
+      "n": 74,
+      "p50": 356.72,
+      "p95": 463.05
     },
-    "segmentation_accepted": 17,
-    "planner_requests": 28,
-    "planner_with_dino": 12,
+    "segmentation_accepted": 40,
+    "planner_requests": 133,
+    "planner_with_dino": 26,
     "planner_with_mask": 1,
-    "state_used": 28,
-    "peak_system_fraction": 0.5676,
-    "first_life_wet_readings": 0,
+    "state_used": 133,
+    "peak_system_fraction": 0.5726,
+    "first_life_wet_readings": 2102,
     "crafted_pick": 0,
-    "hold_transitions": 106,
-    "new_preview_predictions": 149,
-    "parallel_plans": 8,
-    "parallel_plans_used": 4
+    "hold_transitions": 154,
+    "new_preview_predictions": 227,
+    "parallel_plans": 14,
+    "parallel_plans_used": 6,
+    "preemptions": 76,
+    "planning_errors": 52,
+    "recovery_observations": 0,
+    "sampled": 0,
+    "different": 0,
+    "ignored": 1,
+    "urgent_first_life": 166,
+    "urgent_zero_first_life": 0,
+    "receipt_counts": {
+      "no_actor_receipt": 15,
+      "applied": 344,
+      "ignored_or_timeout": 1,
+      "held": 77
+    },
+    "episodes": [
+      {
+        "life": 0,
+        "first_turn": 1,
+        "start": 13.11,
+        "wet_turns": 167,
+        "max_horizontal": 4.39,
+        "urgent": 166,
+        "urgent_zero": 0,
+        "inputs": 436,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {
+          "cobblestone": 1
+        },
+        "stationary": {
+          "seconds": 13.87,
+          "start_turn": 172,
+          "end_turn": 200,
+          "inputs": 28,
+          "receipts": {
+            "applied": 29
+          }
+        },
+        "last_turn": 437,
+        "end": 918.095
+      }
+    ],
+    "masks_by_time": {
+      "requests": 133,
+      "accepted": 40,
+      "already_obsolete": 13,
+      "included": 1,
+      "no_request_before_image_change": 11,
+      "ready_after_last_request": 15,
+      "ready_before_a_request": 1
+    },
+    "pressure": 1,
+    "observed_stock": {
+      "stone_pickaxe": 1
+    },
+    "confirmed_work": {
+      "clear stone": 2,
+      "clear andesite": 7,
+      "equip stone_pickaxe": 1,
+      "gather stone": 1
+    },
+    "end_status": "interrupted",
+    "peak_mlx_gib": 8.705
+  },
+  {
+    "run": "joy62f",
+    "complete_trace_sealed": true,
+    "verified_events": 3369,
+    "turns": 163,
+    "observed_seconds": 105.9,
+    "max_horizontal_per_life": 1.94,
+    "death": 1,
+    "empty_predictions": 0,
+    "responses": 164,
+    "walk_packets": 3,
+    "walk_under_point_one": 0,
+    "rejected": 0,
+    "dig_timeouts": 0,
+    "decisions": {
+      "n": 163,
+      "p50": 237.68,
+      "p95": 284.37
+    },
+    "actor": {
+      "n": 164,
+      "p50": 131.11,
+      "p95": 136.04
+    },
+    "commander": {
+      "n": 2,
+      "p50": 6880.0,
+      "p95": 7340
+    },
+    "dino": {
+      "n": 157,
+      "p50": 22.35,
+      "p95": 23.36
+    },
+    "sam": {
+      "n": 1,
+      "p50": 452.41,
+      "p95": 452.41
+    },
+    "segmentation_accepted": 0,
+    "planner_requests": 2,
+    "planner_with_dino": 0,
+    "planner_with_mask": 0,
+    "state_used": 2,
+    "peak_system_fraction": 0.5695,
+    "first_life_wet_readings": 496,
+    "crafted_pick": 0,
+    "hold_transitions": 0,
+    "new_preview_predictions": 1,
+    "parallel_plans": 0,
+    "parallel_plans_used": 0,
+    "preemptions": 1,
+    "planning_errors": 0,
+    "recovery_observations": 0,
+    "sampled": 0,
+    "different": 0,
+    "ignored": 158,
+    "urgent_first_life": 161,
+    "urgent_zero_first_life": 158,
+    "receipt_counts": {
+      "applied": 4,
+      "ignored_or_timeout": 158,
+      "no_actor_receipt": 1
+    },
+    "episodes": [
+      {
+        "life": 0,
+        "first_turn": 1,
+        "start": 1.491,
+        "wet_turns": 161,
+        "max_horizontal": 1.72,
+        "urgent": 161,
+        "urgent_zero": 158,
+        "inputs": 3,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": 7,
+        "harvested": {},
+        "stationary": {
+          "seconds": 88.34,
+          "start_turn": 12,
+          "end_turn": 161,
+          "inputs": 0,
+          "receipts": {
+            "ignored_or_timeout": 150
+          }
+        },
+        "last_turn": 161,
+        "end": 96.801
+      },
+      {
+        "life": 1,
+        "first_turn": 162,
+        "start": 97.446,
+        "wet_turns": 1,
+        "max_horizontal": 0,
+        "urgent": 1,
+        "urgent_zero": 1,
+        "inputs": 1,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {},
+        "stationary": {},
+        "last_turn": 163,
+        "end": 105.936
+      }
+    ],
+    "masks_by_time": {
+      "requests": 2
+    },
+    "pressure": 1,
+    "observed_stock": {
+      "stone_pickaxe": 1
+    },
+    "confirmed_work": {},
+    "end_status": "interrupted",
+    "peak_mlx_gib": 8.705
+  },
+  {
+    "run": "joy62g",
+    "complete_trace_sealed": true,
+    "verified_events": 3456,
+    "turns": 158,
+    "observed_seconds": 104.8,
+    "max_horizontal_per_life": 8.56,
+    "death": 1,
+    "empty_predictions": 0,
+    "responses": 159,
+    "walk_packets": 157,
+    "walk_under_point_one": 59,
+    "rejected": 0,
+    "dig_timeouts": 0,
+    "decisions": {
+      "n": 158,
+      "p50": 256.35,
+      "p95": 265.39
+    },
+    "actor": {
+      "n": 159,
+      "p50": 130.8,
+      "p95": 135.51
+    },
+    "commander": {
+      "n": 2,
+      "p50": 5886.0,
+      "p95": 6534
+    },
+    "dino": {
+      "n": 151,
+      "p50": 21.66,
+      "p95": 22.79
+    },
+    "sam": {
+      "n": 1,
+      "p50": 424.76,
+      "p95": 424.76
+    },
+    "segmentation_accepted": 1,
+    "planner_requests": 2,
+    "planner_with_dino": 0,
+    "planner_with_mask": 0,
+    "state_used": 2,
+    "peak_system_fraction": 0.571,
+    "first_life_wet_readings": 482,
+    "crafted_pick": 0,
+    "hold_transitions": 0,
+    "new_preview_predictions": 1,
+    "parallel_plans": 0,
+    "parallel_plans_used": 0,
+    "preemptions": 1,
+    "planning_errors": 0,
+    "recovery_observations": 0,
+    "sampled": 0,
+    "different": 0,
+    "ignored": 0,
+    "urgent_first_life": 156,
+    "urgent_zero_first_life": 0,
+    "receipt_counts": {
+      "applied": 157,
+      "no_actor_receipt": 1
+    },
+    "episodes": [
+      {
+        "life": 0,
+        "first_turn": 1,
+        "start": 1.357,
+        "wet_turns": 156,
+        "max_horizontal": 8.33,
+        "urgent": 156,
+        "urgent_zero": 0,
+        "inputs": 156,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": 7,
+        "harvested": {},
+        "stationary": {
+          "seconds": 8.24,
+          "start_turn": 123,
+          "end_turn": 137,
+          "inputs": 14,
+          "receipts": {
+            "applied": 15
+          }
+        },
+        "last_turn": 156,
+        "end": 96.175
+      },
+      {
+        "life": 1,
+        "first_turn": 157,
+        "start": 96.933,
+        "wet_turns": 2,
+        "max_horizontal": 0.76,
+        "urgent": 1,
+        "urgent_zero": 0,
+        "inputs": 1,
+        "input_errors": 1,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {},
+        "stationary": {},
+        "last_turn": 158,
+        "end": 104.778
+      }
+    ],
+    "masks_by_time": {
+      "requests": 2,
+      "accepted": 1,
+      "already_obsolete": 1
+    },
+    "pressure": 1,
+    "observed_stock": {
+      "stone_pickaxe": 1
+    },
+    "confirmed_work": {},
+    "end_status": "interrupted",
+    "peak_mlx_gib": 8.705
+  },
+  {
+    "run": "joy62h",
+    "complete_trace_sealed": true,
+    "verified_events": 3510,
+    "turns": 161,
+    "observed_seconds": 108.2,
+    "max_horizontal_per_life": 8.72,
+    "death": 1,
+    "empty_predictions": 0,
+    "responses": 160,
+    "walk_packets": 159,
+    "walk_under_point_one": 66,
+    "rejected": 0,
+    "dig_timeouts": 0,
+    "decisions": {
+      "n": 160,
+      "p50": 252.78,
+      "p95": 263.02
+    },
+    "actor": {
+      "n": 160,
+      "p50": 130.47,
+      "p95": 136.41
+    },
+    "commander": {
+      "n": 2,
+      "p50": 8527.5,
+      "p95": 8666
+    },
+    "dino": {
+      "n": 148,
+      "p50": 23.2,
+      "p95": 25.24
+    },
+    "sam": {
+      "n": 8,
+      "p50": 344.56,
+      "p95": 485.19
+    },
+    "segmentation_accepted": 8,
+    "planner_requests": 2,
+    "planner_with_dino": 0,
+    "planner_with_mask": 0,
+    "state_used": 2,
+    "peak_system_fraction": 0.5735,
+    "first_life_wet_readings": 490,
+    "crafted_pick": 0,
+    "hold_transitions": 33,
+    "new_preview_predictions": 0,
+    "parallel_plans": 0,
+    "parallel_plans_used": 0,
+    "preemptions": 1,
+    "planning_errors": 0,
+    "recovery_observations": 0,
+    "sampled": 0,
+    "different": 0,
+    "ignored": 0,
+    "urgent_first_life": 159,
+    "urgent_zero_first_life": 0,
+    "receipt_counts": {
+      "applied": 159,
+      "no_actor_receipt": 2
+    },
+    "episodes": [
+      {
+        "life": 0,
+        "first_turn": 1,
+        "start": 1.366,
+        "wet_turns": 159,
+        "max_horizontal": 8.5,
+        "urgent": 159,
+        "urgent_zero": 0,
+        "inputs": 159,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": 7,
+        "harvested": {},
+        "stationary": {
+          "seconds": 5.96,
+          "start_turn": 123,
+          "end_turn": 133,
+          "inputs": 10,
+          "receipts": {
+            "applied": 11
+          }
+        },
+        "last_turn": 159,
+        "end": 96.711
+      },
+      {
+        "life": 1,
+        "first_turn": 160,
+        "start": 97.454,
+        "wet_turns": 1,
+        "max_horizontal": 0.84,
+        "urgent": 1,
+        "urgent_zero": 1,
+        "inputs": 1,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {
+          "dirt": 1
+        },
+        "stationary": {},
+        "last_turn": 161,
+        "end": 108.231
+      }
+    ],
+    "masks_by_time": {
+      "requests": 2,
+      "accepted": 8,
+      "already_obsolete": 8
+    },
+    "pressure": 1,
+    "observed_stock": {
+      "stone_pickaxe": 1
+    },
+    "confirmed_work": {
+      "gather dirt": 1
+    },
+    "end_status": "interrupted",
+    "peak_mlx_gib": 8.705
+  },
+  {
+    "run": "joy62i",
+    "complete_trace_sealed": true,
+    "verified_events": 5757,
+    "turns": 266,
+    "observed_seconds": 168.6,
+    "max_horizontal_per_life": 4.11,
+    "death": 1,
+    "empty_predictions": 0,
+    "responses": 267,
+    "walk_packets": 55,
+    "walk_under_point_one": 30,
+    "rejected": 0,
+    "dig_timeouts": 0,
+    "decisions": {
+      "n": 266,
+      "p50": 241.5,
+      "p95": 321.62
+    },
+    "actor": {
+      "n": 267,
+      "p50": 131.15,
+      "p95": 155.43
+    },
+    "commander": {
+      "n": 5,
+      "p50": 7647,
+      "p95": 8123
+    },
+    "dino": {
+      "n": 251,
+      "p50": 23.8,
+      "p95": 25.3
+    },
+    "sam": {
+      "n": 7,
+      "p50": 350.88,
+      "p95": 477.42
+    },
+    "segmentation_accepted": 5,
+    "planner_requests": 5,
+    "planner_with_dino": 2,
+    "planner_with_mask": 0,
+    "state_used": 5,
+    "peak_system_fraction": 0.5699,
+    "first_life_wet_readings": 800,
+    "crafted_pick": 0,
+    "hold_transitions": 123,
+    "new_preview_predictions": 6,
+    "parallel_plans": 3,
+    "parallel_plans_used": 0,
+    "preemptions": 1,
+    "planning_errors": 0,
+    "recovery_observations": 9,
+    "sampled": 0,
+    "different": 0,
+    "ignored": 0,
+    "urgent_first_life": 259,
+    "urgent_zero_first_life": 0,
+    "receipt_counts": {
+      "applied": 266
+    },
+    "episodes": [
+      {
+        "life": 0,
+        "first_turn": 1,
+        "start": 1.294,
+        "wet_turns": 258,
+        "max_horizontal": 2.66,
+        "urgent": 259,
+        "urgent_zero": 0,
+        "inputs": 259,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": 7,
+        "harvested": {},
+        "stationary": {
+          "seconds": 54.25,
+          "start_turn": 110,
+          "end_turn": 201,
+          "inputs": 91,
+          "receipts": {
+            "applied": 92
+          }
+        },
+        "last_turn": 259,
+        "end": 159.466
+      },
+      {
+        "life": 1,
+        "first_turn": 260,
+        "start": 160.045,
+        "wet_turns": 1,
+        "max_horizontal": 4.11,
+        "urgent": 1,
+        "urgent_zero": 0,
+        "inputs": 7,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {},
+        "stationary": {
+          "seconds": 2.99,
+          "start_turn": 261,
+          "end_turn": 266,
+          "inputs": 5,
+          "receipts": {
+            "applied": 6
+          }
+        },
+        "last_turn": 266,
+        "end": 168.571
+      }
+    ],
+    "masks_by_time": {
+      "requests": 5,
+      "accepted": 5,
+      "already_obsolete": 4,
+      "no_request_before_image_change": 1
+    },
+    "pressure": 1,
+    "observed_stock": {
+      "stone_pickaxe": 1
+    },
+    "confirmed_work": {},
+    "end_status": "interrupted",
+    "peak_mlx_gib": 8.705
+  },
+  {
+    "run": "joy62j",
+    "complete_trace_sealed": false,
+    "verified_events": 31410,
+    "turns": 1072,
+    "observed_seconds": 1113.7,
+    "max_horizontal_per_life": 5.28,
+    "death": 4,
+    "empty_predictions": 139,
+    "responses": 1135,
+    "walk_packets": 283,
+    "walk_under_point_one": 160,
+    "rejected": 0,
+    "dig_timeouts": 0,
+    "decisions": {
+      "n": 1037,
+      "p50": 256.89,
+      "p95": 452.61
+    },
+    "actor": {
+      "n": 1135,
+      "p50": 133.35,
+      "p95": 226.23
+    },
+    "commander": {
+      "n": 80,
+      "p50": 7933.0,
+      "p95": 9412
+    },
+    "dino": {
+      "n": 889,
+      "p50": 23.89,
+      "p95": 25.69
+    },
+    "sam": {
+      "n": 107,
+      "p50": 355.18,
+      "p95": 463.82
+    },
+    "segmentation_accepted": 67,
+    "planner_requests": 81,
+    "planner_with_dino": 37,
+    "planner_with_mask": 2,
+    "state_used": 81,
+    "peak_system_fraction": 0.5805,
+    "first_life_wet_readings": 597,
+    "crafted_pick": 0,
+    "hold_transitions": 437,
+    "new_preview_predictions": 235,
+    "parallel_plans": 19,
+    "parallel_plans_used": 4,
+    "preemptions": 20,
+    "planning_errors": 0,
+    "recovery_observations": 32,
+    "sampled": 104,
+    "different": 48,
+    "ignored": 0,
+    "urgent_first_life": 186,
+    "urgent_zero_first_life": 0,
+    "receipt_counts": {
+      "applied": 1000,
+      "no_actor_receipt": 14,
+      "release_only": 43,
+      "idle": 8,
+      "held": 7
+    },
+    "episodes": [
+      {
+        "life": 0,
+        "first_turn": 1,
+        "start": 1.549,
+        "wet_turns": 183,
+        "max_horizontal": 5.25,
+        "urgent": 186,
+        "urgent_zero": 0,
+        "inputs": 186,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": 7,
+        "harvested": {},
+        "stationary": {
+          "seconds": 11.92,
+          "start_turn": 25,
+          "end_turn": 45,
+          "inputs": 20,
+          "receipts": {
+            "applied": 21
+          }
+        },
+        "last_turn": 186,
+        "end": 123.379
+      },
+      {
+        "life": 1,
+        "first_turn": 187,
+        "start": 123.854,
+        "wet_turns": 232,
+        "max_horizontal": 3.21,
+        "urgent": 268,
+        "urgent_zero": 8,
+        "inputs": 266,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {},
+        "stationary": {
+          "seconds": 100.71,
+          "start_turn": 310,
+          "end_turn": 461,
+          "inputs": 144,
+          "receipts": {
+            "applied": 102,
+            "release_only": 43,
+            "idle": 7
+          }
+        },
+        "last_turn": 461,
+        "end": 365.385
+      },
+      {
+        "life": 2,
+        "first_turn": 462,
+        "start": 365.911,
+        "wet_turns": 166,
+        "max_horizontal": 5.28,
+        "urgent": 165,
+        "urgent_zero": 1,
+        "inputs": 356,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {
+          "cobblestone": 4,
+          "andesite": 2
+        },
+        "stationary": {
+          "seconds": 92.48,
+          "start_turn": 664,
+          "end_turn": 819,
+          "inputs": 155,
+          "receipts": {
+            "applied": 156
+          }
+        },
+        "last_turn": 819,
+        "end": 892.761
+      },
+      {
+        "life": 3,
+        "first_turn": 820,
+        "start": 893.217,
+        "wet_turns": 176,
+        "max_horizontal": 3.21,
+        "urgent": 175,
+        "urgent_zero": 1,
+        "inputs": 245,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {
+          "cobblestone": 2
+        },
+        "stationary": {
+          "seconds": 38.59,
+          "start_turn": 1000,
+          "end_turn": 1065,
+          "inputs": 65,
+          "receipts": {
+            "applied": 66
+          }
+        },
+        "last_turn": 1065,
+        "end": 1087.101
+      },
+      {
+        "life": 4,
+        "first_turn": 1066,
+        "start": 1087.661,
+        "wet_turns": 1,
+        "max_horizontal": 0.2,
+        "urgent": 1,
+        "urgent_zero": 1,
+        "inputs": 6,
+        "input_errors": 0,
+        "highest_stock": {
+          "stone_pickaxe": 1
+        },
+        "gear_seen": [],
+        "oxygen_initial": null,
+        "harvested": {
+          "cobblestone": 1
+        },
+        "stationary": {
+          "seconds": 1.96,
+          "start_turn": 1067,
+          "end_turn": 1071,
+          "inputs": 4,
+          "receipts": {
+            "applied": 5
+          }
+        },
+        "last_turn": 1072,
+        "end": 1113.66
+      }
+    ],
+    "masks_by_time": {
+      "requests": 81,
+      "accepted": 67,
+      "already_obsolete": 22,
+      "included": 2,
+      "no_request_before_image_change": 19,
+      "ready_after_last_request": 24,
+      "ready_before_a_request": 2
+    },
+    "pressure": 1,
+    "observed_stock": {
+      "stone_pickaxe": 1
+    },
+    "confirmed_work": {
+      "gather stone": 7,
+      "gather andesite": 2
+    },
+    "end_status": "live_prefix",
+    "peak_mlx_gib": 8.705
   }
 ]

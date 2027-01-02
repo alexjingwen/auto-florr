@@ -189,6 +189,10 @@ class Engine:
     def start_plan(self, views, mission, fn, *args):
         if self.future is not None:
             return
+        tape = trace.current()
+        if tape and any(t.is_alive() for t in tape.background):
+            trace.event("planning.skipped", reason="previous planner still draining")
+            return
         base = deepcopy(views)
         for k, v in base.items():
             copy = self.folder / (k + "-strategy.png")

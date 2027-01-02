@@ -98,7 +98,26 @@
 
 
  @lru_cache(1024)
-@@ -332,8 +336,9 @@
+@@ -315,6 +319,18 @@
+                 测得水平移动步数=measured,所测累计水平移动=round(distance,2) if measured else None)
+
+
++def dig_costs(state):
++    # Only report measured options. Do not choose a tool or reorder the menu.
++    rows = []
++    for o in state.get("options") or ():
++        if o.get("kind") != "clear" or not o.get("toolSeconds"):
++            continue
++        row = [o.get("name"), o.get("seconds"), o["toolSeconds"]]
++        if row not in rows:
++            rows.append(row)
++    return rows
++
++
+ def describe(s, mission, lines, stock, table, knowledge, prior):
+     data = dict(
+         任务=mission,
+@@ -332,11 +348,13 @@
          放置候选支撑面=s.get("placementSurface"),
          多组物品的占格数={k:sum(1 for name,qty in s.get("inventory",[]) if name==k and qty)for k in stock if sum(name==k for name,qty in s.get("inventory",[]))>1},
          持有=stock,
@@ -110,18 +129,44 @@
          设施=s.get("workstation"),
          空格=(s.get("capacity") or {}).get("free"),
          同名续堆余量=(s.get("capacity") or {}).get("room"),
++        同姿态挖掘估秒_方块_当前无掉落_可采收工具与秒数不含换手=dig_costs(s),
+         资源列=[
+             [
+                 o.get(key)
 --- a/mc_interactions.js
 +++ b/mc_interactions.js
-@@ -304,7 +304,7 @@
+@@ -304,7 +304,29 @@
    let mining=[];
    let tableProducts=[];
    function actions() {
 -    const requirements=new Map(), obstructions=new Map();
-+    const requirements=new Map(), obstructions=new Map(), nearby=new Map();
++    const requirements=new Map(), obstructions=new Map(), nearby=new Map(), estimates=new Map();
++    // Counterfactuals only. Use the same version's block physics, pose and
++    // effects that the bridge uses at dispatch, without touching equipment.
++    function toolEstimates(block) {
++      const key=block.stateId ?? block.name;
++      if (estimates.has(key)) return estimates.get(key);
++      const result=[];
++      estimates.set(key,result);
++      if (typeof block.digTime!=='function') return result;
++      const head=bot.inventory.slots?.[bot.getEquipmentDestSlot?.('head')];
++      const inWater=['water','flowing_water'].includes(bot._getBlockAtEyeLevel?.()?.name);
++      for (const item of bot.inventory.items()) {
++        if (!block.canHarvest(item.type)) continue;
++        const enchants=[...(item.enchants||[]),...(head?.enchants||[])];
++        const ms=block.digTime(item.type,bot.game?.gameMode==='creative',inWater,
++                               !bot.entity.onGround,enchants,bot.entity.effects);
++        if (!Number.isFinite(ms) || ms<0) continue;
++        const seconds=ms/1000;
++        if (!result.some(v=>v[0]===item.name && v[1]===seconds))
++          result.push([item.name,seconds]);
++      }
++      return result;
++    }
      const now=Date.now();
      for (const [key,until] of blocked) if (until<=now) blocked.delete(key);
      const p=bot.entity.position;
-@@ -314,17 +314,19 @@
+@@ -314,20 +336,24 @@
      function add(block) {
        if (/chest|barrel|shulker_box|hopper|furnace|spawner/.test(block?.name)) return;
        if (!block?.diggable || block.boundingBox!=='block') return;
@@ -150,8 +195,13 @@
 +          const {side,level}=relative;
            const ms=bot.digTime?.(block);
            if (!Number.isFinite(ms) || ms>=0) {
++            const alternatives=toolEstimates(block);
              obstructions.set(keyOf(at),{kind:'clear',name:block.name,at,side,level,
-@@ -338,7 +340,6 @@
++              ...(alternatives.length ? {toolSeconds:alternatives} : {}),
+               seconds:Number.isFinite(ms)?Math.round(ms/100)/10:null});
+           }
+         }
+@@ -338,7 +364,6 @@
          }
          return;
        }
@@ -159,7 +209,7 @@
        if (blocked.has(keyOf(at))) return;
        const support=p.floored().offset(0,-1,0).equals(at);
        const distance=Math.round(p.distanceTo(at.offset(.5,.5,.5))*10)/10;
-@@ -364,10 +365,12 @@
+@@ -364,10 +389,12 @@
        if (!visible && distance<=32 && /_(log|stem)$/.test(block.name))
          alternatives.set(keyOf(at),{kind:'gather',name:block.name,at,distance,visible,unsafe,
                                       uses:[...(uses.get(block.name)||[])]});
@@ -174,7 +224,7 @@
      }
      for (let x=-3;x<=3;x++) for (let y=-2;y<=3;y++) for (let z=-3;z<=3;z++)
        add(bot.blockAt(p.floored().offset(x,y,z)));
-@@ -413,6 +416,8 @@
+@@ -413,6 +440,8 @@
          targets.set('alt:'+name,{...o,variant:'另一列',pathCheck:{status}});
        }
      }
@@ -183,7 +233,7 @@
      for (const target of targets.values()) {
        // Version-specific possible drops, not a guarantee of loot or pickup.
        const ids=bot.registry.blocksByName?.[target.name]?.drops || [];
-@@ -581,6 +586,8 @@
+@@ -581,6 +610,8 @@
 
    async function perform(option, valid=()=>true) {
 
@@ -192,7 +242,7 @@
      const {kind,name,at}=option;
      const {goals}=require('mineflayer-pathfinder');
      function checkCurrent() {
-@@ -702,15 +709,35 @@
+@@ -702,15 +733,35 @@
        if (bot.entity.position.floored().offset(0,-1,0).equals(at)!==!!option.support)
          throw Error('support position changed');
      }
@@ -243,7 +293,20 @@
  bot.on('death',()=>{
    life++;
    offers=[];
-@@ -216,7 +218,7 @@
+@@ -180,6 +182,12 @@
+ // The only source of input is the current model packet.
+ const mapping = {w:'forward',s:'back',a:'left',d:'right',space:'jump',
+   shift:'sneak',lshift:'sneak',rshift:'sneak',ctrl:'sprint',lctrl:'sprint',rctrl:'sprint',control:'sprint',shiftleft:'sneak',shiftright:'sneak',ctrlright:'sprint'};
++// Direction tokens emitted by the shared action vocabulary and DOM key names
++// are alternate spellings of movement controls. Keep every slice unmodified.
++for (const [direction,key] of Object.entries({up:'w',left:'a',down:'s',right:'d'})) {
++  mapping[direction]=mapping[key];
++  mapping['arrow'+direction]=mapping[key];
++}
+ const delay = ms => new Promise(resolve=>setTimeout(resolve,ms));
+ // Sample-and-hold only on the continuous protocol. Never re-issue an edge.
+ let left=false, right=false, digging=false, held=[], watchdog=null, expired=[], generation=0;
+@@ -216,7 +224,7 @@
    // Don't discard valid hits on fireballs, wind charges or non-hostile entities.
    return !['arrow','spectral_arrow','trident'].includes(name);
  }
@@ -252,7 +315,7 @@
    const before=held.slice(), timedOut=expired;
    expired=[];
    if(watchdog) clearTimeout(watchdog);
-@@ -298,7 +300,10 @@
+@@ -298,7 +306,10 @@
        if(right&&!keys.has('rb')) bot.deactivateItem();
        left=keys.has('lb'); right=keys.has('rb');
        held=[...keys].filter(k=>Object.hasOwn(mapping,k)||k==='lb'||k==='rb'||k==='q');
@@ -264,7 +327,7 @@
        valid();
      }
      done=true;
-@@ -451,6 +456,8 @@
+@@ -451,6 +462,8 @@
        catch { /* unknown */ }
      }
    }
@@ -273,7 +336,7 @@
    return {...geometry,escaping,enemy:enemy?.name||null,enemyDistance,enemyDirection:bearing(bot.entity,enemy),night:bot.time?.isDay===false,tick:bot.time?.timeOfDay,wet:!!bot.entity?.isInWater};
  }
  async function handle(msg) {
-@@ -527,7 +534,21 @@
+@@ -527,7 +540,21 @@
        break;
      }
      case 'input': {
@@ -371,7 +434,50 @@
              if option.get('variant'):
                  label += '（'+option['variant']+'）'
              if option.get('support'):
-@@ -477,6 +480,26 @@
+@@ -471,12 +474,77 @@
+                           DIRECTION_KEYS[direction], route['climb'])
+
+
++def stagnant_feedback(slot, state, role, previous):
++    """Ask the same model to explore only after corroborated non-progress.
++    Awaiting a menu, ongoing interactions and intentional waits are not failures.
++    """
++    if (len(previous)<3 or role.get('task')!='play' or state.get('activeWindow')
++        or not state.get('pos') or state.get('life') is None
++        or os.getenv('AUTOPLAY_ACTION_EXPLORATION','1')=='0'):
++        return False
++    signature=None
++    for row in previous[-3:]:
++        old=(row.get('roles') or {}).get(slot) or {}
++        risk=(row.get('observedRisk') or {}).get(slot) or {}
++        packet=(row.get('packets') or {}).get(slot)
++        if (not packet or old.get('task')!='play' or old.get('route')
++            or bool(old.get('urgent'))!=bool(role.get('urgent'))
++            or (not role.get('urgent') and old.get('verify')!=role.get('verify'))
++            or risk.get('life')!=state.get('life')
++            or (row.get('results') or {}).get(slot)
++            or packet.get('dx') or packet.get('dy') or packet.get('wheel')):
++            return False
++        before=(risk.get('safety') or {}).get('oxygen')
++        now=(state.get('safety') or {}).get('oxygen')
++        if (actor_priority.number(now) and actor_priority.number(before) and
++            now>max(0,before)):return False
++        keyset=packet.get('keys')
++        if keyset is None or any(str(k).lower() in ('lb','rb','lmb','rmb','mb','mmb')
++                               for part in keyset for k in part):
++            return False
++        if signature is not None and signature!=keyset:return False
++        signature=keyset
++        for endpoint in ('start','end'):
++            pos=(row.get(endpoint) or {}).get(slot) or {}
++            if any(k not in pos or k not in state['pos'] or abs(pos[k]-state['pos'][k])>.05 for k in 'xyz'):
++                return False
++    return True
++
++
+ def predict_step(slot, view, role, previous):
+     """Give the actor the chosen intent and the most recent view."""
+     if role.get('delegated') or role.get('urgent'):
          request = strategy55.delegation(role)
          prompt,retry = strategy55.live_briefs(view['state'], previous, slot,
                                                 request[1] if request else role.get('verify'))
@@ -395,10 +501,18 @@
 +            aim='尽快移动到能呼吸的位置。' if role.get('urgent') else intent[:48]
 +            prompt=air+aim+controls
 +            retry=controls+air+'判断遮挡与可呼吸的方向，依据位移和呼吸反馈自主行动。'
++            if role.get('recovering') and not actor_priority.losing_air(risk,old):
++                prompt=f'当前在水中，氧气读数 {level}。在能呼吸的同时游离原处，找能落脚的岸边，自主组合水平和垂直移动。'+controls
++                retry=controls+air+'判断遮挡与可呼吸的方向，依据位移和呼吸反馈自主行动。'
++        if (stagnant_feedback(slot,view['state'],role,previous)
++                and team_runtime.action44_active(slot)):
++            joy_trace.event('policy.explore',slot=slot,reason='unchanged state and repeated packet')
++            result=team_runtime.infer(slot,str(view['path']),prompt,explore=1.)
++            return dict(result,actor_prompt=prompt)
          return team_vision.infer_step(slot, view['path'], prompt, retry_prompt=retry)
      route = role.get('route',{})
      direction = route.get('direction')
-@@ -548,6 +571,10 @@
+@@ -548,6 +616,10 @@
          if state.get('progress_context'):
              facts[k]['进度记录']=state['progress_context']
          facts[k]['inventory']=stock_counts(state)
@@ -409,7 +523,7 @@
          facts[k]['已装备槽']=state.get('gear',{})
          facts[k]['上次查看熔炉的内容及距今秒数']=state.get('furnace')
          facts[k]['可见而手持不符的方块及包中适用工具']=state.get('mining')
-@@ -644,7 +671,7 @@
+@@ -644,7 +716,7 @@
              facts[k]['配方成品']=products
      if guide and facts:
          facts[next(iter(facts))]['共用攻略']={key:guide[key] for key in ('query','hits','reference','summary','outcome')}
@@ -418,7 +532,7 @@
      if knowledge and facts:
          facts[next(iter(facts))]['知识库参考']=knowledge
      history=[]
-@@ -964,9 +991,41 @@
+@@ -964,9 +1036,69 @@
              and (previous_hp is None or hp>=previous_hp))
 
 
@@ -451,6 +565,34 @@
 +        return dict(baseline,safety=safety)
 +
 +
++def same_hazard(before, after):
++    """Can the actor keep a requested level during an unchanged emergency?"""
++    if (joy_mc.scene(before)!=joy_mc.scene(after) or after.get("activeWindow")
++            or not (after.get('health') or 0)>0 or (after.get('health') or 0)<(before.get('health') or 0)
++            or joy_mc.equipment(before)!=joy_mc.equipment(after)):
++        return False
++    r0, r1 = before.get('safety') or {}, after.get('safety') or {}
++    if any(r0.get(key)!=r1.get(key) for key in ('wet','enemy','escaping')):
++        return False
++    return bool(r0.get('wet') and actor_priority.number(r0.get('oxygen'))
++                and actor_priority.number(r1.get('oxygen')))
++
++
++def recovery_handoff(states, roles, previous):
++    # Continue a live emergency handoff only while waiting for a current
++    # plan. The first sign of recovery is not proof of a stable exit.
++    if not states or not previous:return False
++    seen=previous.get('observedRisk') or {}
++    return all((roles.get(k) or {}).get('urgent') and
++               (s.get('safety') or {}).get('wet') and
++               actor_priority.number((s.get('safety') or {}).get('oxygen')) and
++               (s.get('health') or 0)>0 and not s.get('activeWindow') and
++               s.get('life') is not None and
++               (seen.get(k) or {}).get('life')==s['life'] and
++               ((seen.get(k) or {}).get('safety') or {}).get('wet')
++               for k,s in states.items())
++
++
  def emergency_roles(states,previous=None):
 +    if (previous or {}).get('_air'):
 +        previous=previous['_air'].observe(states,previous)
@@ -461,7 +603,7 @@
      for k,state in states.items():
          if not one_hit_exposed(state) and stable_critical(state,old.get(k)):
              reasons[k]=[]
-@@ -978,6 +1037,10 @@
+@@ -978,6 +1110,10 @@
  def new_emergency(states,previous):
      """Interrupt only on a fresh threat, never on a persistent low-health reading."""
      previous=previous or {}
@@ -472,7 +614,7 @@
      last_hp=previous.get('health') or {}
      last_safety=previous.get('safety') or {}
      changed=False
-@@ -988,6 +1051,7 @@
+@@ -988,6 +1124,7 @@
          old=last_hp.get(k)
          if ((now.get('enemy') and now.get('enemy')!=prev.get('enemy'))
                  or (now.get('wet') and not prev.get('wet'))
@@ -480,7 +622,7 @@
                  or (not prev.get('enemy') and not prev.get('wet') and type(old) in (float,int)
                      and type(hp) in (float,int) and hp<old and not (previous.get('roles',{}).get(k) or {}).get('urgent'))):
              changed=True
-@@ -1005,13 +1069,21 @@
+@@ -1005,13 +1142,30 @@
      def worker():
          try: out.put((choose(),None))
          except Exception as exc: out.put((None,exc))
@@ -490,6 +632,15 @@
 +    rec=joy_trace.current()
 +    if rec:
 +        rec.background=[t for t in rec.background if t.is_alive()]
++        if rec.background:
++            joy_trace.event('planning.draining',pending=len(rec.background))
++        while rec.background:
++            rec.background[0].join(.12)
++            local=new_emergency(risk_check(bots),previous)
++            if local:
++                joy_trace.event('planning.skipped',reason='emergency during drain')
++                return local
++            rec.background=[t for t in rec.background if t.is_alive()]
 +        rec.background.append(thread)
 +    thread.start()
      while True:
@@ -505,7 +656,7 @@
          if error: raise error
          if result is not None: return result
 
-@@ -1079,6 +1151,12 @@
+@@ -1079,6 +1233,12 @@
      team_runtime.check_memory()
      workers={}
      with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
@@ -518,7 +669,7 @@
          warm,_=admission(f'{os.getppid()}/{port}',slots)
          if warm:
              progress('加载模型')
-@@ -1087,15 +1165,25 @@
+@@ -1087,15 +1247,25 @@
          progress('启动角色')
          bots = {}
          for k in slots:
@@ -544,7 +695,7 @@
              publish_view(k,view)
              return view
          previous=game_context.previous("minecraft")
-@@ -1103,6 +1191,9 @@
+@@ -1103,6 +1273,9 @@
          def act(k):
              if roles[k]['task']=='wait':
                  return 0
@@ -554,7 +705,7 @@
              if native_option(roles[k]):
                  if roles[k]['route']['kind']=='secure':
                      receipt=bots[k]._request({'type':'secure'},timeout=25)
-@@ -1115,13 +1206,27 @@
+@@ -1115,13 +1288,27 @@
                                  detail=receipt.get('detail') if receipt else '目标已变化')
                  inputs[k]+=int(results[k]['ok'])
                  return int(results[k]['ok'])
@@ -584,7 +735,7 @@
              if latest.get('life')!=views[k]['state'].get('life') or (latest.get('health') or 0)<=0:
                  return 0
              if k in visual:
-@@ -1137,7 +1242,13 @@
+@@ -1137,7 +1324,13 @@
              bot=bots[k]
              bot.continuous=bool(roles[k].get("urgent") or k in delegated)
              try:
@@ -599,7 +750,7 @@
              finally:
                  bot.continuous=False
              inputs[k]+=len(sent)
-@@ -1161,6 +1272,9 @@
+@@ -1161,6 +1354,9 @@
              except team_runtime.ResourceBusy:
                  raise
              except Exception as exc:
@@ -609,7 +760,7 @@
                  return type(exc).__name__
          views=team_runtime.parallel(slots,capture)
          reader=qwen.BackgroundGuide(mc_guide.live_guide)
-@@ -1196,11 +1310,38 @@
+@@ -1196,24 +1392,74 @@
          held_next=False
          view_number=0
          knowledge_stamp=None
@@ -648,28 +799,44 @@
              states={k:v['state'] for k,v in views.items()}
              local=new_emergency(states,prior)
              interrupted=False
-@@ -1210,10 +1351,20 @@
+             # Keep the existing turn budget. A held final slice asks for
+             # another inference on a new view, not another copy of the input.
+             observed_hold=held_next
++            recovering=False
              if continuing and not local and any(r.get("urgent") for r in roles.values()):
                  local=emergency_roles(states,prior)
-                 continuing=bool(local)
+-                continuing=bool(local)
++                recovering=bool(engine and not local and step+1<steps and
++                    recovery_handoff(states,roles,previous[-1] if previous else None))
++                continuing=bool(local or recovering)
++                if recovering:
++                    # New goal on a confirmed recovery, never repurpose an old
++                    # prediction as an instruction for another phase.
++                    roles={k:dict(r,recovering=True) for k,r in roles.items()}
++                    joy_trace.event('recovery.observation',slots=slots)
 +            if engine and continuing and engine.future is not None and engine.future.done():
 +                continuing=False
 +                reuse=False
-+            if local or not continuing:
++            same_phase=bool(local and continuing and previous and carried and
++                all(local.get(k,{}).get('urgent') and roles.get(k,{}).get('urgent') for k in carried))
++            if (local and not same_phase) or not continuing:
 +                for k in tuple(carried):release_held(k,'preemption' if local else 'new decision')
              if local:
-+                if engine:engine.transition('emergency')
++                if engine and (not same_phase or engine.future is not None):engine.transition('emergency')
                  roles,planning=local,None
              elif continuing:
                  planning=None
 +                if (engine and engine.future is None and step+1<steps and
-+                        all(strategy55.delegation(r) for r in roles.values())):
++                        (recovering or all(strategy55.delegation(r) for r in roles.values()))):
++                    if recovering:
++                        import retrieve56
++                        library=retrieve56.library(states,previous,strategy55.objective())
 +                    engine.start_plan(snapshots(),strategy55.objective(),forecast,
 +                                      previous,trail,guide,library,tuple(samples))
              elif not reuse or step % 2 == 0:
                  progress('规划中',step+1)
                  started=time.monotonic()
-@@ -1222,19 +1373,23 @@
+@@ -1222,19 +1468,23 @@
                      guide=current
                      team_vision.log(dict(game='minecraft',guide={k:guide[k] for k in
                          ('selector','topic','query','reference','outcome')},queries=guide.get('queries',[]),hits=guide['hits']))
@@ -702,7 +869,7 @@
                  interrupted=any(r.get('urgent') for r in roles.values())
                  planning=round(time.monotonic()-started,2)
              else:
-@@ -1286,6 +1441,9 @@
+@@ -1286,6 +1536,9 @@
              archived_frames=team_vision.training_storage.frames(views)
              progress('执行中' if any(r['task']!='wait' for r in roles.values()) else '观察中',step+1)
              receipts=team_runtime.parallel(slots,safe_act)
@@ -712,7 +879,7 @@
              starts = {k:views[k]['state'].get('pos') for k in slots}
              headings = {k:views[k]['state'].get('yaw') for k in slots}
              progress('观察中',step+1)
-@@ -1299,9 +1457,32 @@
+@@ -1299,9 +1552,33 @@
              modes=[next_view(k) for k in slots]
              continuing=all(m[0] for m in modes)
              held_next=continuing and all(m[1] for m in modes)
@@ -733,12 +900,13 @@
 +                    # The bridge applies the final slice as a level until the next
 +                    # fresh prediction. Never synthesize or resend a packet.
 +                    ack=getattr(bots[k],'last_input',None) or {}
-+                    if (engine and continuing and step+1<steps and k in delegated
-+                            and not roles[k].get('urgent') and ack.get('held')
++                    keep=(same_hazard(observed_states[k],views[k]['state'])
++                          if roles[k].get('urgent') else k in delegated and
++                          not joy_mc.unsafe(observed_states[k],views[k]['state']))
++                    if (engine and continuing and step+1<steps and keep and ack.get('held')
 +                            and not ack.get('timedOut') and type(receipts[k]) is int
 +                            and receipts[k]>0 and k in candidates and
-+                            not candidates[k][0].get('rejected') and not
-+                            joy_mc.unsafe(observed_states[k],views[k]['state'])):
++                            not candidates[k][0].get('rejected')):
 +                        carried.add(k)
 +                        joy_trace.event('hold.pending',slot=k,goal=engine.lanes[k].goal,
 +                                        held=ack['held'],id=ack.get('id'))
@@ -747,7 +915,16 @@
              landing=[k for k in slots if settling_step(
                  starts[k],views[k]['state'],roles[k],receipts[k])]
              if landing:
-@@ -1377,11 +1558,14 @@
+@@ -1353,7 +1630,7 @@
+                          safety={k:views[k]['state'].get('safety') for k in slots},roles=roles,inputs=receipts,start=starts,end=ends,heading=headings,
+                          pathChecks={k:strategy54.approach_info(v) for k,v in states.items()},
+                          resourceSurvey={k:v.get('resourceSurvey') for k,v in states.items()},
+-                         observedRisk={k:{field:v.get(field) for field in ('health','food','safety')} for k,v in states.items()},
++                         observedRisk={k:{field:v.get(field) for field in ('health','food','safety','life')} for k,v in observed_states.items()},
+                          inventoryFree={k:(states[k].get('capacity') or {}).get('free') for k in slots},
+                          chosenResource={k:strategy55.selected_offer(roles[k],v) for k,v in states.items()},
+                          packets={k:team_vision.packet(r.get('action')) for k,(r,_) in candidates.items()},
+@@ -1377,11 +1654,14 @@
                                urgent=bool(role.get('urgent')),moved=displacement(starts[k],ends[k]),
                                verified=ack if isinstance(ack,dict) and ack.get('ok') else None)
                  memory.save()
@@ -763,10 +940,105 @@
                  delegatedFrame=view_number if delegated else None,
                  freshAfterHold=bool(observed_hold and planning is None),
                  preInventory={k:stock_counts(v) for k,v in states.items()},
-@@ -1421,5 +1605,6 @@
+@@ -1421,6 +1701,7 @@
          net = {k:displacement(origin[k], ends[k]) for k in slots}
          score = ' / '.join('未知' if net[k] is None else str(net[k]) for k in slots)
          return dict(game='minecraft',precision='4bit' if compact else 'default',workers=workers,roles=roles,inputs=sum(inputs.values()),
 +                    joyTrace=trace_path,
                      inventory=inventory,health=event['health'],food=event['food'],safety=event['safety'],results=event['results'],
                      collected=collected,completed=completed,perRole=inputs,scoreLabel='净位移',score=score,travel=dict(zip(slots,travel)),net=net)
+
+--- a/visual_policy44.py
++++ b/visual_policy44.py
+@@ -149,6 +149,30 @@
+     return out, x, np.vstack((off, d))
+
+
++def posterior(scores, temperature, seed):
++    # Sample one joint candidate using model logits. No class is assigned an
++    # external action or a replacement score. Keep the default greedy decoder.
++    values = np.asarray(scores, dtype=np.float64).reshape(-1)
++    top = int(values.argmax())
++    if not temperature or len(values)<2 or not np.isfinite(values).all():
++        return top, {}
++    centered=values-values[top]
++    def probs(scale):
++        unnormalized=np.exp(centered/scale)
++        return unnormalized/unnormalized.sum()
++    # Calibrate the scale to the actual margin; the trained head is uncalibrated.
++    # Keep the greedy decision competitive even during exploration.
++    lo,hi=1e-5,max(1e-5,float(-centered.min())*2)
++    target=1.-.45*min(1.,max(0.,temperature))
++    for _ in range(22):
++        mid=(lo+hi)/2
++        if probs(mid)[top]>target:lo=mid
++        else:hi=mid
++    p=probs(hi)
++    idx=int(np.random.default_rng(seed).choice(len(p),p=p))
++    return idx,dict(seed=seed,scale=hi,best=top,chosen=idx,top_probability=float(p[top]),probability=float(p[idx]))
++
++
+ class Policy:
+     def __init__(self, tower, directory):
+         self.vision = Vision(tower)
+@@ -167,7 +191,7 @@
+         self.cursor.eval()
+         self.refiner = load(HOME / "tune41/local.safetensors")
+
+-    def infer(self, frames, prompt, local):
++    def infer(self, frames, prompt, local, explore=0.0):
+         start = time.monotonic()
+         im = cv2.imread(frames[0])
+         if im is None:
+@@ -194,7 +218,12 @@
+         scores = self.net(
+             mx.array(loc[None]), normalize(mx.array(x[None]), **self.norm)
+         )
+-        pos, k = divmod(mx.argmax(scores).item(), len(self.vocab))
++        sampling={}
++        if explore>0:
++            idx,sampling=posterior(scores,explore,__import__('secrets').randbits(53))
++        else:
++            idx=mx.argmax(scores).item()
++        pos, k = divmod(idx, len(self.vocab))
+         dx, dy = vectors[pos].tolist()
+         keys = json.loads(self.vocab[k])
+         raw = (
+@@ -209,6 +238,7 @@
+             frames=len(frames),
+             inferSec=time.monotonic() - start,
+             diagnostics=dict(
++                **({"sampling":sampling} if sampling else {}),
+                 reader=self.directory.name,
+                 local=local,
+                 peakGiB=round(mx.get_peak_memory() / 2**30, 3),
+@@ -238,7 +268,7 @@
+             from trial50 import policy_action, settings
+             if settings():
+                 return policy_action(policy,frames,instruction)
+-        result = policy.infer(frames, instruction, local=True)
++        result = policy.infer(frames, instruction, local=True, explore=temperature)
+         result["diagnostics"]["reader"] = policy.reader
+         return result
+
+--- a/team_runtime.py
++++ b/team_runtime.py
+@@ -53,7 +53,7 @@
+
+
+ def infer(slot, frame, prompt, *, adaptive=False, cursor=None, sampling=None, steering=None,
+-          button=False, raw_frame=None, controls=None, point=None):
++          button=False, raw_frame=None, controls=None, point=None, explore=0.0):
+     workers = _active.get()
+     if workers is None:
+         port = BASE + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.index(slot)
+@@ -76,7 +76,8 @@
+         paths = paired_button_paths(frame, raw_frame) if raw_frame else [str(Path(frame).resolve())]
+         if not paths:
+             raise ValueError("Invalid pointer view pair")
+-        return models.decide_mlx(paths,prompt,endpoint=url,mode="Action44",timeout=35)
++        return models.decide_mlx(paths,prompt,endpoint=url,mode="Action44",timeout=35,
++                                 **({"temperature":float(explore)} if explore else {}))
+     if cursor is not None:
+         if not workers or not workers[slot].get('visual_memory'):
+             raise RuntimeError('Visual memory requires an owned worker')

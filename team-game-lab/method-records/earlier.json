@@ -1,0 +1,68 @@
+{
+  "c35": {
+    "requests": 521,
+    "thinking": 521,
+    "valid": 520,
+    "issued": 464,
+    "deaths": 11,
+    "response_s": [
+      14.567,
+      21.277
+    ],
+    "stone_made": 1,
+    "stone_gather": 26,
+    "raw_copper": 17,
+    "iron_near": 0,
+    "iron_gathered": 0,
+    "iron_stock": 0,
+    "smelt_iron": 0,
+    "iron_output": 0,
+    "ticks": 216009,
+    "turns": 521
+  },
+  "cflash": {
+    "requests": 521,
+    "thinking": 504,
+    "valid": 504,
+    "issued": 440,
+    "deaths": 24,
+    "response_s": [
+      14.777,
+      48.643
+    ],
+    "stone_made": 1,
+    "stone_gather": 53,
+    "raw_copper": 0,
+    "iron_near": 0,
+    "iron_gathered": 0,
+    "iron_stock": 0,
+    "smelt_iron": 0,
+    "iron_output": 0,
+    "ticks": 216006,
+    "turns": 521
+  },
+  "peace/c35": {
+    "turns": 11,
+    "end": "HTTP 500"
+  },
+  "cq61": {
+    "events": 3,
+    "images": 0,
+    "reason": "aborted"
+  },
+  "cq61b": {
+    "events": 31520,
+    "images": 343,
+    "reason": "aborted",
+    "observations": 975,
+    "visual_results": 975,
+    "no_input": 469,
+    "errors": 2,
+    "outcomes": 218,
+    "commits": 219,
+    "confirmed_turns": 218,
+    "unmatched_bridge_requests": 0,
+    "released": 1,
+    "drowned": 3
+  }
+}

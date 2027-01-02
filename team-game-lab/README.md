@@ -1,6 +1,6 @@
 # AutoPlay — 自动玩游戏
 
-[训练清单与历轮实测对比](TRAINING_RESULTS.md)
+[训练清单与历轮实测对比](TRAINING_RESULTS.md) · [失败方案、回退与中断](EXPERIMENT_LEDGER.md)
 
 [知识库与现场规划](KNOWLEDGE.md) · [服务器同步与复现](repro/README.md) · [训练流程](TRAINING.md) · [视觉定位与模型规模实测](research_lab/README.md) · [GRPO 与空动作重试](grpo_lab/README.md) · [游戏操作策略对照](policy_lab/README.md) · [空闲训练条件](server/training/autoresearch/ongoing/idle/README.md)
 

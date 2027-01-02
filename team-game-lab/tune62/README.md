@@ -2,7 +2,7 @@
 
 最新的[单角色实机结果与复现](live.md)涵盖和平恒昼、进度续跑、持续按住、氧气抢占和存档对照。安装文件已更新。以下为最初的旁路测量及基础集成说明。
 
-初次验证仅接入 Minecraft。原有同存档、和平恒昼、原生思考对照继续使用冻结版本。两次视觉验证读取已有观测，没有向对照进程发送输入。下面的测量不能证明存活、采矿或穿戴收益。
+初次验证仅接入 Minecraft。此前同存档、和平恒昼、原生思考对照使用冻结版本，现已停用。两次视觉验证读取已有观测，没有向对照进程发送输入。下面的测量不能证明存活、采矿或穿戴收益。
 
 ## 运行方式
 
@@ -30,8 +30,8 @@
 补丁对应本机 AutoPlay 源码快照。[清单](manifest.json)列出基线与安装后文件摘要。先比对基线，再在匹配的 AutoPlay 源码目录执行 `git apply --check <补丁路径>/autoplay.patch`，通过后应用补丁。复制同目录的 `joy_mc.py`、`joy_trace.py`、`joytwin.py`、`field_model.py`、`field_vision.py` 到程序目录。依赖已有 Mineflayer、AutoPlay 运行环境、本机离线模型和轨迹盘。权重目录为 `~/.dsh/team-game/training/field-vision/v1` 下的 `dinov2-small` 和 `sam2.1-hiera-tiny`。将测试文件放到独立测试目录，在模块路径指向已应用补丁的运行环境下执行以下命令。
 
 ```sh
-python -m unittest test_mc_joy test_joytwin
+python -m unittest test_mc_joy test_joytwin test_air62 test_fresh62 test_explore62 test_episode62
 node test_bridge.cjs "$AUTOPLAY_APP"
 ```
 
-本机 79 项 MC 和相关基础回归通过，包含这里的 12 项新增 Python 检查。另行通过 5 份原有 Node 回归与桥接时序检查。关闭异步路径可设 `AUTOPLAY_JOYTWIN=0`，单独关闭分割可设 `AUTOPLAY_SCENE_SEGMENT=0`，停用辅助视觉可设 `AUTOPLAY_FIELD_VISION=0`。恢复完整基线要还原清单中的原文件。开关在新会话中生效。
+本机 79 项 MC 和相关基础回归通过。最新发布文件在独立目录重建，另跑 26 项 Python 检查。两套检查有重叠。另行通过 5 份原有 Node 回归与桥接时序检查。关闭异步路径可设 `AUTOPLAY_JOYTWIN=0`，单独关闭分割可设 `AUTOPLAY_SCENE_SEGMENT=0`，停用辅助视觉可设 `AUTOPLAY_FIELD_VISION=0`。恢复完整基线要还原清单中的原文件。开关在新会话中生效。
