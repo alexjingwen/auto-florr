@@ -265,6 +265,8 @@ class Turn(unittest.TestCase):
                 records.index("infer", records.index("input")), records.index("receipt")
             )
             self.assertEqual(records[-2:], ["release", "stopped"])
+            self.assertNotIn("release", records[records.index("input"):records.index("input",records.index("input")+1)])
+            self.assertIn("release", records[records.index("receipt"):len(records)-2])
             root = next((Path(folder) / "joytwin").iterdir())
             self.assertEqual(tr.verify(root)["reason"], "complete")
             ev = [

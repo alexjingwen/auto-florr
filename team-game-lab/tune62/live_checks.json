@@ -1,0 +1,210 @@
+[
+  {
+    "run": "joy62b",
+    "complete_trace_sealed": true,
+    "verified_events": 10629,
+    "turns": 235,
+    "observed_seconds": 468.8,
+    "max_horizontal_per_life": 0.57,
+    "death": 0,
+    "empty_predictions": 50,
+    "responses": 268,
+    "walk_packets": 44,
+    "walk_under_point_one": 31,
+    "rejected": 6,
+    "dig_timeouts": 2,
+    "decisions": {
+      "n": 213,
+      "p50": 304.34,
+      "p95": 550.65
+    },
+    "actor": {
+      "n": 268,
+      "p50": 140.68,
+      "p95": 239.66
+    },
+    "commander": {
+      "n": 51,
+      "p50": 7557,
+      "p95": 9336
+    },
+    "dino": {
+      "n": 118,
+      "p50": 24.62,
+      "p95": 26.09
+    },
+    "sam": {
+      "n": 17,
+      "p50": 367.54,
+      "p95": 496.53
+    },
+    "segmentation_accepted": 7,
+    "planner_requests": 51,
+    "planner_with_dino": 20,
+    "planner_with_mask": 1,
+    "state_used": 51,
+    "peak_system_fraction": 0.5674,
+    "first_life_wet_readings": 0,
+    "crafted_pick": 1,
+    "hold_transitions": 0,
+    "new_preview_predictions": 170,
+    "parallel_plans": 16,
+    "parallel_plans_used": 4
+  },
+  {
+    "run": "joy62c",
+    "complete_trace_sealed": true,
+    "verified_events": 11061,
+    "turns": 265,
+    "observed_seconds": 486.0,
+    "max_horizontal_per_life": 1.4,
+    "death": 0,
+    "empty_predictions": 19,
+    "responses": 274,
+    "walk_packets": 86,
+    "walk_under_point_one": 41,
+    "rejected": 1,
+    "dig_timeouts": 0,
+    "decisions": {
+      "n": 243,
+      "p50": 328.21,
+      "p95": 490.74
+    },
+    "actor": {
+      "n": 274,
+      "p50": 141.58,
+      "p95": 240.68
+    },
+    "commander": {
+      "n": 53,
+      "p50": 7802,
+      "p95": 8951
+    },
+    "dino": {
+      "n": 52,
+      "p50": 24.75,
+      "p95": 26.81
+    },
+    "sam": {
+      "n": 15,
+      "p50": 357.11,
+      "p95": 501.24
+    },
+    "segmentation_accepted": 12,
+    "planner_requests": 53,
+    "planner_with_dino": 21,
+    "planner_with_mask": 0,
+    "state_used": 53,
+    "peak_system_fraction": 0.5706,
+    "first_life_wet_readings": 0,
+    "crafted_pick": 1,
+    "hold_transitions": 0,
+    "new_preview_predictions": 135,
+    "parallel_plans": 21,
+    "parallel_plans_used": 12
+  },
+  {
+    "run": "joy62d",
+    "complete_trace_sealed": true,
+    "verified_events": 7667,
+    "turns": 336,
+    "observed_seconds": 307.4,
+    "max_horizontal_per_life": 3.06,
+    "death": 1,
+    "empty_predictions": 222,
+    "responses": 454,
+    "walk_packets": 3,
+    "walk_under_point_one": 0,
+    "rejected": 1,
+    "dig_timeouts": 0,
+    "decisions": {
+      "n": 335,
+      "p50": 314.7,
+      "p95": 743.56
+    },
+    "actor": {
+      "n": 454,
+      "p50": 132.25,
+      "p95": 153.78
+    },
+    "commander": {
+      "n": 6,
+      "p50": 8373.5,
+      "p95": 11882
+    },
+    "dino": {
+      "n": 323,
+      "p50": 23.58,
+      "p95": 25.55
+    },
+    "sam": {
+      "n": 3,
+      "p50": 459.23,
+      "p95": 465.98
+    },
+    "segmentation_accepted": 2,
+    "planner_requests": 6,
+    "planner_with_dino": 3,
+    "planner_with_mask": 0,
+    "state_used": 6,
+    "peak_system_fraction": 0.5684,
+    "first_life_wet_readings": 442,
+    "crafted_pick": 0,
+    "hold_transitions": 6,
+    "new_preview_predictions": 29,
+    "parallel_plans": 2,
+    "parallel_plans_used": 0
+  },
+  {
+    "run": "joy62e",
+    "complete_trace_sealed": false,
+    "verified_events": 6994,
+    "turns": 167,
+    "observed_seconds": 290.5,
+    "max_horizontal_per_life": 4.39,
+    "death": 0,
+    "empty_predictions": 56,
+    "responses": 213,
+    "walk_packets": 27,
+    "walk_under_point_one": 5,
+    "rejected": 0,
+    "dig_timeouts": 0,
+    "decisions": {
+      "n": 152,
+      "p50": 338.27,
+      "p95": 647.45
+    },
+    "actor": {
+      "n": 213,
+      "p50": 140.93,
+      "p95": 241.06
+    },
+    "commander": {
+      "n": 28,
+      "p50": 8090.5,
+      "p95": 10383
+    },
+    "dino": {
+      "n": 87,
+      "p50": 23.75,
+      "p95": 25.14
+    },
+    "sam": {
+      "n": 23,
+      "p50": 351.37,
+      "p95": 465.1
+    },
+    "segmentation_accepted": 17,
+    "planner_requests": 28,
+    "planner_with_dino": 12,
+    "planner_with_mask": 1,
+    "state_used": 28,
+    "peak_system_fraction": 0.5676,
+    "first_life_wet_readings": 0,
+    "crafted_pick": 0,
+    "hold_transitions": 106,
+    "new_preview_predictions": 149,
+    "parallel_plans": 8,
+    "parallel_plans_used": 4
+  }
+]

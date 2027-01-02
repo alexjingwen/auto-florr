@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const path=require('node:path');
+const source=fs.readFileSync(path.join(process.argv[2],'mc_bridge.js'),'utf8');
+const handlers={};
+const bot={health:20,oxygenLevel:0,on:(event,fn)=>handlers[event]=fn};
+const start=source.slice(source.indexOf('let life=0'),source.indexOf("bot.once('spawn'"));
+const line=source.split('\n').find(x=>x.includes('geometry.oxygen='));
+assert.ok(line);
+const sample=vm.runInNewContext(start+';(()=>{let geometry={};'+line+';return geometry.oxygen})',{bot,releaseAll(){},interactions:null,offers:[]});
+assert.equal(sample(),0);
+handlers.death();bot.oxygenLevel=-1;
+assert.equal(sample(),undefined);
+handlers.respawn();assert.equal(sample(),undefined);
+bot.oxygenLevel=18;handlers.breath();assert.equal(sample(),18);
+console.log('PASS reset age of oxygen metadata on death, respawn and fresh reading');

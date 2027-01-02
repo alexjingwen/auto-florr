@@ -173,12 +173,14 @@ class Latest:
     def __init__(self, service):
         self.service = service
         self.lock = threading.Lock()
+        self.changed = threading.Condition(self.lock)
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="scene")
         self.active = False
         self.closed = False
         self.waiting = {}
         self.current = {}
         self.cache = {}
+        self.mask_history = {}
         self.refine_at = 0.0
         self.fault = None
 
@@ -187,9 +189,19 @@ class Latest:
         with self.lock:
             if self.fault:
                 raise self.fault
-            if self.closed or self.current.get(slot) == tag:
+            if self.closed:
                 return
+            if self.current.get(slot) == tag:
+                hit = self.cache.get(slot)
+                if hit and hit[0] == tag:
+                    # The image is identical to the last observation. Do not keep
+                    # reporting an old change mask as a new visual change.
+                    self.cache[slot] = (tag, hit[1], 1.0, 0.0, hit[4], None)
+                    trace.event("scene.reuse", slot=slot, image=tag[1], similarity=1.0)
+                return
+            self.mask_history.pop(slot, None)
             self.current[slot] = tag
+            self.changed.notify_all()
             if slot in self.waiting:
                 trace.event(
                     "scene.skipped",
@@ -254,8 +266,11 @@ class Latest:
                                 float(np.clip(np.dot(vector, prev[1]), -1, 1)), 4
                             )
                         self.cache[slot] = (tag, vector, score, elapsed, scaled, region)
+                        if region and region.get("accepted"):
+                            self.mask_history[slot] = (tag, time.monotonic(), region["area"])
                     elif vector is None and fresh:
                         self.current.pop(slot, None)
+                    self.changed.notify_all()
                     trace.event(
                         "scene.result",
                         slot=slot,
@@ -270,11 +285,19 @@ class Latest:
             with self.lock:
                 self.fault = exc
                 self.active = False
+                self.changed.notify_all()
 
-    def evidence(self, slot, scope, raw):
-        with self.lock:
+    def evidence(self, slot, scope, raw, wait=0.0):
+        tag = (scope, digest(raw))
+        with self.changed:
+            if wait > 0:
+                self.changed.wait_for(lambda: self.closed or self.fault or
+                    self.current.get(slot) != tag or
+                    self.cache.get(slot, (None,))[0] == tag, timeout=wait)
+            if self.closed or self.current.get(slot) != tag:
+                return None
             found = self.cache.get(slot)
-            if found and found[0] == (scope, digest(raw)) and found[2] is not None:
+            if found and found[0] == tag and found[2] is not None:
                 cue = dict(
                     模型="DINOv2-S",
                     与前次画面余弦相似度=found[2],
@@ -282,6 +305,17 @@ class Latest:
                 )
                 if found[5] and found[5].get("accepted"):
                     cue["SAM2.1局部变化区域占画面比例"] = found[5]["area"]
+                else:
+                    # Only the bit-identical current image, never a different
+                    # frame, role or scene. Do not count reuse as another change.
+                    history = self.mask_history.get(slot)
+                    if history and history[0] == tag:
+                        age = time.monotonic() - history[1]
+                        if 0 <= age <= 12:
+                            cue["SAM2.1同帧首次出现时的历史区域"] = {
+                                "占比": history[2], "距今秒": round(age, 2),
+                                "说明": "同一画面的既有记录，不代表新的变化",
+                            }
                 return cue
         return None
 
@@ -289,8 +323,10 @@ class Latest:
         with self.lock:
             self.closed = True
             self.waiting.clear()
+            self.changed.notify_all()
         self.pool.shutdown(wait=True, cancel_futures=True)
         self.service.close()
         self.cache.clear()
+        self.mask_history.clear()
         if self.fault:
             raise self.fault

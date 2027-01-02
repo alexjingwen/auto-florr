@@ -68,9 +68,9 @@ class Engine:
         if not s.get("activeWindow") and (s.get("health") or 0) > 0:
             self.scenes.offer(k, scene(s), Path(path).read_bytes())
 
-    def evidence(self, k, view):
+    def evidence(self, k, view, wait=0.0):
         data = self.scenes.evidence(
-            k, scene(view["state"]), Path(view["path"]).read_bytes()
+            k, scene(view["state"]), Path(view["path"]).read_bytes(), wait=wait
         )
         return {
             **({"画面": data} if data else {}),
@@ -81,6 +81,12 @@ class Engine:
         self.serial += 1
         if reason in ("emergency", "terminal"):
             self.hints.clear()
+            with self.scenes.lock:
+                self.scenes.mask_history.clear()
+                self.scenes.waiting.clear()
+                self.scenes.current.clear()
+                self.scenes.cache.clear()
+                self.scenes.changed.notify_all()
         for k, lane in self.lanes.items():
             lane.switch(reason)
             self.discard(k, reason)
